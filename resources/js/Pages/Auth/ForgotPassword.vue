@@ -21,7 +21,7 @@ const submit = () => {
 </script>
 
 <template>
-    <Head title="Forgot Password" />
+    <Head title="Lupa kata sandi" />
 
     <AuthenticationCard>
         <template #logo>
@@ -29,7 +29,7 @@ const submit = () => {
         </template>
 
         <div class="mb-4 text-sm text-gray-600">
-            Forgot your password? Enter your username and we will email you a password reset link if an email address is associated with your account.
+            Masukkan nama pengguna Anda untuk meminta bantuan admin mengatur ulang kata sandi.
         </div>
 
         <div v-if="status" class="mb-4 font-medium text-sm text-green-600">
@@ -38,7 +38,7 @@ const submit = () => {
 
         <form @submit.prevent="submit">
             <div>
-                <InputLabel for="username" value="Username" />
+                <InputLabel for="username" value="Nama pengguna" />
                 <TextInput
                     id="username"
                     v-model="form.username"
@@ -53,7 +53,7 @@ const submit = () => {
 
             <div class="flex items-center justify-end mt-4">
                 <PrimaryButton :class="{ 'opacity-25': form.processing }" :disabled="form.processing">
-                    Email Password Reset Link
+                    Kirim Permintaan ke Admin
                 </PrimaryButton>
             </div>
         </form>

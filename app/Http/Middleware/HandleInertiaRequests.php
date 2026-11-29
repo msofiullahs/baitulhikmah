@@ -17,6 +17,12 @@ class HandleInertiaRequests extends Middleware
 
     public function share(Request $request): array
     {
+        $isSignIn = $request->routeIs('login', 'login.store', 'password.request', 'password.email');
+
+        if ($isSignIn) {
+            app()->setLocale('id');
+        }
+
         return array_merge(parent::share($request), [
             'auth' => [
                 'user' => $request->user() ? [
@@ -35,6 +41,9 @@ class HandleInertiaRequests extends Middleware
                     'nama_masjid', 'alamat', 'no_telepon', 'email', 'logo_url',
                     'facebook', 'instagram', 'youtube', 'tiktok',
                 ])),
+            ] : []),
+            ...($isSignIn ? [
+                'mosqueBranding' => fn () => array_intersect_key(Setting::mosqueProfile(), array_flip(['nama_masjid', 'logo_url'])),
             ] : []),
             'flash' => [
                 'success' => $request->session()->get('success'),

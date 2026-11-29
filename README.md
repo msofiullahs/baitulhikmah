@@ -40,6 +40,12 @@ Commit the source changes and all changes under `public/build` together, includi
 
 [Plesk Laravel Toolkit documentation](https://docs.plesk.com/en-US/obsidian/administrator-guide/website-management/laravel-toolkit.80010/)
 
+## Account sessions and password recovery
+
+Sessions expire after seven days without a request to the app. Use a persistent session driver such as the default `database` in production. The deployment script refreshes Laravel's configuration cache.
+
+Forgot Password sends an account-recovery notice to `admin@baitulhikmahkebonsari.com`. Configure the production `.env` with `MAIL_MAILER=smtp`, the mailbox provider's SMTP settings, and an authorized `MAIL_FROM_ADDRESS`. The default `log` mailer writes notices to the app log. An authorized administrator verifies the request before helping the user reset their password.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:

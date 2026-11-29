@@ -2,7 +2,6 @@
 import { useForm, Head, Link } from '@inertiajs/vue3';
 import AuthenticationCard from '@/Components/AuthenticationCard.vue';
 import AuthenticationCardLogo from '@/Components/AuthenticationCardLogo.vue';
-import Checkbox from '@/Components/Checkbox.vue';
 import InputError from '@/Components/InputError.vue';
 import TextInput from '@/Components/TextInput.vue';
 import InputLabel from '@/Components/InputLabel.vue';
@@ -15,14 +14,13 @@ defineProps({
 });
 
 const form = useForm({
-    username: '', // ✅ Harus 'username', bukan 'email'
+    username: '',
     password: '',
-    remember: false,
 });
 </script>
 
 <template>
-    <Head title="Log in" />
+    <Head title="Masuk" />
 
     <AuthenticationCard>
         <template #logo>
@@ -35,7 +33,7 @@ const form = useForm({
 
         <form @submit.prevent="form.post(route('login'))">
             <div>
-                <InputLabel for="username" value="Username" />
+                <InputLabel for="username" value="Nama pengguna" />
                 <TextInput
                     id="username"
                     v-model="form.username"
@@ -49,7 +47,7 @@ const form = useForm({
             </div>
 
             <div class="mt-4">
-                <InputLabel for="password" value="Password" />
+                <InputLabel for="password" value="Kata sandi" />
                 <PasswordInput
                     id="password"
                     v-model="form.password"
@@ -60,20 +58,13 @@ const form = useForm({
                 <InputError class="mt-2" :message="form.errors.password" />
             </div>
 
-            <div class="block mt-4">
-                <label class="flex items-center">
-                    <Checkbox v-model:checked="form.remember" name="remember" />
-                    <span class="ms-2 text-sm text-gray-600">Remember me</span>
-                </label>
-            </div>
-
-            <div class="flex items-center justify-end mt-4">
+            <div class="mt-4 flex flex-wrap items-center justify-end gap-4">
                 <Link v-if="canResetPassword" :href="route('password.request')" class="underline text-sm text-gray-600 hover:text-gray-900">
-                    Forgot your password?
+                    Lupa kata sandi?
                 </Link>
 
-                <PrimaryButton class="ms-4" :class="{ 'opacity-25': form.processing }" :disabled="form.processing">
-                    Log in
+                <PrimaryButton :class="{ 'opacity-25': form.processing }" :disabled="form.processing">
+                    {{ form.processing ? 'Sedang masuk…' : 'Masuk' }}
                 </PrimaryButton>
             </div>
         </form>

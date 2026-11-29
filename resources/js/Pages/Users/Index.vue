@@ -14,6 +14,7 @@ const props = defineProps({
 const search = ref(props.filters?.search || '');
 const roleFilter = ref(props.filters?.role || '');
 const modalOpen = ref(false);
+const showPassword = ref(false);
 const editMode = ref(false);
 const currentUser = ref(null);
 
@@ -27,6 +28,19 @@ const form = useForm({
   phone: '',
   is_active: true,
 });
+
+const generatePassword = () => {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  let password;
+  do {
+    const bytes = crypto.getRandomValues(new Uint8Array(24));
+    password = Array.from(bytes, byte => alphabet[byte & 63]).join('');
+  } while (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password) || !/[-_]/.test(password));
+
+  form.password = password;
+  form.password_confirmation = password;
+  form.clearErrors('password', 'password_confirmation');
+};
 
 const openEdit = (user) => {
   editMode.value = true;
@@ -54,6 +68,7 @@ const submit = () => {
 
 const closeModal = () => {
   modalOpen.value = false;
+  showPassword.value = false;
   editMode.value = false;
   currentUser.value = null;
   form.reset();
@@ -222,14 +237,26 @@ const statusBadge = (isActive) => {
         </div>
 
         <div v-if="!editMode">
-          <label class="block text-sm font-medium text-gray-700 mb-1">Password <span class="text-red-500">*</span></label>
-          <input v-model="form.password" type="password" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none">
+          <div class="mb-1 flex flex-wrap items-center justify-between gap-2">
+            <label for="new-user-password" class="text-sm font-medium text-gray-700">Password <span class="text-red-500">*</span></label>
+            <button type="button" @click="generatePassword" class="rounded-md border border-primary px-3 py-1.5 text-sm font-semibold text-primary hover:bg-gray-50">
+              Buat Password
+            </button>
+          </div>
+          <div class="flex gap-2">
+            <input id="new-user-password" v-model="form.password" :type="showPassword ? 'text' : 'password'" autocomplete="new-password"
+                   class="min-w-0 flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none">
+            <button type="button" :aria-pressed="showPassword" aria-controls="new-user-password" @click="showPassword = !showPassword"
+                    class="rounded-md border border-gray-300 px-3 text-sm font-medium text-gray-700 hover:bg-gray-50">
+              {{ showPassword ? 'Sembunyikan' : 'Lihat' }}
+            </button>
+          </div>
           <span v-if="form.errors.password" class="text-red-500 text-xs">{{ form.errors.password }}</span>
         </div>
 
         <div v-if="!editMode">
-          <label class="block text-sm font-medium text-gray-700 mb-1">Konfirmasi Password <span class="text-red-500">*</span></label>
-          <input v-model="form.password_confirmation" type="password" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none">
+          <label for="new-user-password-confirmation" class="block text-sm font-medium text-gray-700 mb-1">Konfirmasi Password <span class="text-red-500">*</span></label>
+          <input id="new-user-password-confirmation" v-model="form.password_confirmation" type="password" autocomplete="new-password" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none">
         </div>
 
         <div v-if="editMode" class="border-t pt-4">

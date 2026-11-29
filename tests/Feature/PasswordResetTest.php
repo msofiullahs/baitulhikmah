@@ -3,92 +3,50 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Notification;
-use Laravel\Fortify\Features;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class PasswordResetTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_reset_password_link_screen_can_be_rendered(): void
+    public function test_forgot_password_screen_can_be_rendered(): void
     {
-        if (! Features::enabled(Features::resetPasswords())) {
-            $this->markTestSkipped('Password updates are not enabled.');
-        }
-
-        $response = $this->get('/forgot-password');
-
-        $response->assertStatus(200);
+        $this->get(route('password.request'))->assertOk();
     }
 
-    public function test_reset_password_link_can_be_requested(): void
+    public function test_known_username_sends_only_an_admin_notice_without_a_reset_link(): void
     {
-        if (! Features::enabled(Features::resetPasswords())) {
-            $this->markTestSkipped('Password updates are not enabled.');
-        }
+        config(['mail.default' => 'array']);
+        $user = User::factory()->create(['email' => null]);
 
-        Notification::fake();
+        $this->from(route('password.request'))
+            ->post(route('password.email'), ['username' => $user->username])
+            ->assertRedirect(route('password.request'))
+            ->assertSessionHas('status');
 
-        $user = User::factory()->create();
-
-        $this->post('/forgot-password', [
-            'email' => $user->email,
-        ]);
-
-        Notification::assertSentTo($user, ResetPassword::class);
+        $messages = Mail::getSymfonyTransport()->messages();
+        $this->assertCount(1, $messages);
+        $message = $messages->first()->getOriginalMessage();
+        $this->assertSame(['admin@baitulhikmahkebonsari.com'], array_map(fn ($address) => $address->getAddress(), $message->getTo()));
+        $this->assertStringContainsString($user->username, $message->getTextBody());
+        $this->assertStringNotContainsString('http', $message->getTextBody());
+        $this->assertDatabaseCount('password_reset_tokens', 0);
+        $this->assertFalse(app('router')->has('password.update'));
     }
 
-    public function test_reset_password_screen_can_be_rendered(): void
+    public function test_unknown_username_gets_the_same_status_without_sending_mail(): void
     {
-        if (! Features::enabled(Features::resetPasswords())) {
-            $this->markTestSkipped('Password updates are not enabled.');
-        }
-
-        Notification::fake();
-
+        config(['mail.default' => 'array']);
         $user = User::factory()->create();
+        $this->post(route('password.email'), ['username' => $user->username]);
+        $status = session('status');
+        Mail::getSymfonyTransport()->flush();
 
-        $this->post('/forgot-password', [
-            'email' => $user->email,
-        ]);
+        $this->post(route('password.email'), ['username' => 'unknown-account'])
+            ->assertSessionHas('status', $status);
 
-        Notification::assertSentTo($user, ResetPassword::class, function (object $notification) {
-            $response = $this->get('/reset-password/'.$notification->token);
-
-            $response->assertStatus(200);
-
-            return true;
-        });
-    }
-
-    public function test_password_can_be_reset_with_valid_token(): void
-    {
-        if (! Features::enabled(Features::resetPasswords())) {
-            $this->markTestSkipped('Password updates are not enabled.');
-        }
-
-        Notification::fake();
-
-        $user = User::factory()->create();
-
-        $this->post('/forgot-password', [
-            'email' => $user->email,
-        ]);
-
-        Notification::assertSentTo($user, ResetPassword::class, function (object $notification) use ($user) {
-            $response = $this->post('/reset-password', [
-                'token' => $notification->token,
-                'email' => $user->email,
-                'password' => 'password',
-                'password_confirmation' => 'password',
-            ]);
-
-            $response->assertSessionHasNoErrors();
-
-            return true;
-        });
+        $this->assertCount(0, Mail::getSymfonyTransport()->messages());
     }
 }

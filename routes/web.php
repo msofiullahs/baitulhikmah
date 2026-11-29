@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\PasswordRecoveryController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -36,6 +37,13 @@ use App\Http\Controllers\CashboxController;
 //         'phpVersion' => PHP_VERSION,
 //     ]);
 // });
+
+Route::middleware('guest')->group(function () {
+    Route::get('/forgot-password', [PasswordRecoveryController::class, 'create'])->name('password.request');
+    Route::post('/forgot-password', [PasswordRecoveryController::class, 'store'])
+        ->middleware('throttle:5,15')
+        ->name('password.email');
+});
 
 Route::get('/', [PublicHomeController::class, 'index'])->name('public.home');
 
