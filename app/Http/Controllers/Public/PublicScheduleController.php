@@ -55,8 +55,7 @@ class PublicScheduleController extends Controller
 
         $activities = $query->get()
             ->map(fn (Activity $activity) => [$activity, $activity->nextOccurrence()])
-            ->filter(fn (array $entry) => $entry[1] !== null)
-            ->sortBy(fn (array $entry) => $entry[1]->timestamp);
+            ->sortBy(fn (array $entry) => $entry[1]?->timestamp ?? PHP_INT_MAX);
         $page = LengthAwarePaginator::resolveCurrentPage();
         $items = $activities->forPage($page, 12)
             ->map(fn (array $entry) => $entry[0]->publicSchedule($entry[1]))

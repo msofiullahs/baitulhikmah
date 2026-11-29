@@ -177,13 +177,13 @@ const sholatTimes = [
       </div>
     </section>
 
-    <!-- Kegiatan Mendatang -->
+    <!-- Kegiatan -->
     <section class="bg-gray-100 py-16">
       <div class="max-w-7xl mx-auto px-4">
         <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mb-8">
           <div class="flex items-center gap-3">
             <CalendarIcon class="w-6 h-6 text-[#0d5c3e]" />
-            <h2 class="text-2xl font-bold text-gray-800">Kegiatan Mendatang</h2>
+            <h2 class="text-2xl font-bold text-gray-800">Kegiatan</h2>
           </div>
           <Link :href="route('public.schedule.pengajian')" class="text-[#0d5c3e] font-semibold hover:underline text-sm">Lihat Semua →</Link>
         </div>
@@ -194,7 +194,9 @@ const sholatTimes = [
               <span class="text-xs text-[#0d5c3e] font-semibold uppercase">{{ act.kategori }}</span>
               <h3 class="font-bold text-lg text-gray-800 mt-1">{{ act.nama }}</h3>
               <p v-if="act.recurrence_label" class="mt-2 text-sm font-semibold text-[#0d5c3e]">{{ act.recurrence_label }}</p>
-              <p class="mt-2 text-sm text-gray-500">{{ act.tanggal }}<span v-if="act.waktu"> · {{ act.waktu }}</span></p>
+              <p v-if="act.tanggal || act.waktu" class="mt-2 text-sm text-gray-500">
+                {{ [act.tanggal, act.waktu].filter(Boolean).join(' · ') }}
+              </p>
               <p class="text-sm text-gray-500 flex items-center gap-1 mt-1"><MapPinIcon class="w-4 h-4" /> {{ act.lokasi }}</p>
             </div>
           </div>

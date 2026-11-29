@@ -32,10 +32,10 @@ class Activity extends Model
     {
         $today = today('Asia/Jakarta')->toDateString();
 
-        return $query->where('is_public', true)->where('status', 'dijadwalkan')
+        return $query->where('is_public', true)
             ->where(function (Builder $query) use ($today) {
-                $query->where(fn (Builder $oneOff) => $oneOff->whereNull('recurrence')->whereDate('tanggal_mulai', '>=', $today))
-                    ->orWhere(fn (Builder $routine) => $routine->whereNotNull('recurrence')
+                $query->where(fn (Builder $oneOff) => $oneOff->where('status', 'dijadwalkan')->whereNull('recurrence')->whereDate('tanggal_mulai', '>=', $today))
+                    ->orWhere(fn (Builder $routine) => $routine->whereIn('status', ['dijadwalkan', 'berlangsung'])->whereNotNull('recurrence')
                         ->where(fn (Builder $range) => $range->whereNull('tanggal_selesai')
                             ->orWhereDate('tanggal_selesai', '>=', $today)));
             });
@@ -81,15 +81,17 @@ class Activity extends Model
         return $this->tanggal_selesai && $next->toDateString() > $this->tanggal_selesai->toDateString() ? null : $next;
     }
 
-    public function publicSchedule(CarbonImmutable $occurrence): array
+    public function publicSchedule(?CarbonImmutable $occurrence): array
     {
+        $time = $occurrence?->format('H:i');
+
         return [
             'id' => $this->id,
             'nama' => $this->nama,
             'deskripsi' => $this->deskripsi,
             'kategori' => $this->kategori,
-            'tanggal' => $occurrence->locale('id')->translatedFormat('l, d F Y'),
-            'waktu' => $this->recurrence_time ?? ($occurrence->format('H:i') === '00:00' ? null : $occurrence->format('H:i').' WIB'),
+            'tanggal' => $occurrence?->locale('id')->translatedFormat('l, d F Y'),
+            'waktu' => $this->recurrence_time ?? ($time && $time !== '00:00' ? $time.' WIB' : null),
             'lokasi' => $this->lokasi,
             'recurrence_label' => $this->recurrenceLabel(),
             'poster' => $this->poster ? asset('storage/'.$this->poster) : null,

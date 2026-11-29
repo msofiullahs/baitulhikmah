@@ -67,6 +67,35 @@ class RecurringActivitiesTest extends TestCase
             ->where('items.data.0.nama', 'Kegiatan Hari Ini'));
     }
 
+    public function test_public_routines_are_not_capped_and_stay_visible_through_the_end_date(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-11-29 12:00', 'Asia/Jakarta'));
+        $user = User::factory()->create();
+        $routine = [
+            'created_by' => $user->id, 'recurrence' => 'weekly', 'recurrence_day' => 1, 'recurrence_time' => '19:30',
+        ] + $this->activityData();
+        for ($index = 1; $index <= 6; $index++) {
+            Activity::create(['nama' => "Rutin $index"] + $routine);
+        }
+        $ending = Activity::create([
+            'nama' => 'Rutin Terakhir', 'status' => 'berlangsung', 'tanggal_selesai' => '2026-11-29',
+        ] + $routine);
+        Activity::create(['nama' => 'Sudah Berakhir', 'tanggal_selesai' => '2026-11-28'] + $routine);
+        Activity::create(['nama' => 'Tidak Publik', 'is_public' => false] + $routine);
+
+        $this->get(route('public.home'))->assertInertia(fn (Assert $page) => $page
+            ->has('upcoming_activities', 7)
+            ->where('upcoming_activities.6.id', $ending->id)
+            ->where('upcoming_activities.6.tanggal', null));
+        $this->get(route('public.schedule.pengajian'))->assertInertia(fn (Assert $page) => $page
+            ->has('items.data', 7)
+            ->where('items.data.6.id', $ending->id));
+
+        $this->travel(1)->day();
+        $this->get(route('public.home'))->assertInertia(fn (Assert $page) => $page->has('upcoming_activities', 6));
+        $this->get(route('public.schedule.pengajian'))->assertInertia(fn (Assert $page) => $page->has('items.data', 6));
+    }
+
     public function test_recurrence_is_validated_and_can_be_removed(): void
     {
         $this->actingAs(User::factory()->create());

@@ -124,6 +124,22 @@ class PublicContentTest extends TestCase
             ->where('announcement.isi', 'Isi pengumuman'));
     }
 
+    public function test_homepage_shows_all_public_announcements_newest_first(): void
+    {
+        $user = User::factory()->create();
+        foreach ([4, 1, 3, 2, 5] as $daysAgo) {
+            Announcement::create([
+                'judul' => "Pengumuman $daysAgo", 'isi' => 'Informasi', 'tipe' => 'umum',
+                'status' => 'published', 'published_at' => now()->subDays($daysAgo), 'created_by' => $user->id,
+            ]);
+        }
+
+        $this->get(route('public.home'))->assertInertia(fn (Assert $page) => $page
+            ->has('announcements', 5)
+            ->where('announcements.0.judul', 'Pengumuman 1')
+            ->where('announcements.4.judul', 'Pengumuman 5'));
+    }
+
     public function test_draft_can_be_published_and_expired_announcements_are_hidden_everywhere(): void
     {
         $this->travelTo(\Carbon\CarbonImmutable::parse('2026-11-29 14:00', 'Asia/Jakarta'));

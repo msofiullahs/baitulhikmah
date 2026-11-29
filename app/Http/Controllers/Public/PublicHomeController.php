@@ -21,11 +21,10 @@ class PublicHomeController extends Controller
             // Jadwal Sholat Hari Ini
             'jadwal_sholat' => SholatSchedule::where('tanggal', $today)->first(),
 
-            // Pengumuman Terbaru (max 3)
+            // Pengumuman Terbaru
             'announcements' => Announcement::visibleOnWebsite()
                 ->latest('published_at')
                 ->latest('id')
-                ->limit(3)
                 ->get()
                 ->map(fn (Announcement $announcement) => $announcement->publicDetails()),
 
@@ -33,9 +32,7 @@ class PublicHomeController extends Controller
             'upcoming_activities' => Activity::upcomingPublic()
                 ->get()
                 ->map(fn (Activity $activity) => [$activity, $activity->nextOccurrence()])
-                ->filter(fn (array $entry) => $entry[1] !== null)
-                ->sortBy(fn (array $entry) => $entry[1]->timestamp)
-                ->take(5)
+                ->sortBy(fn (array $entry) => $entry[1]?->timestamp ?? PHP_INT_MAX)
                 ->map(fn (array $entry) => $entry[0]->publicSchedule($entry[1]))
                 ->values(),
 
