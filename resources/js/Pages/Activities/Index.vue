@@ -306,7 +306,7 @@ const applyFilter = () => {
 
         <div class="flex items-center gap-2">
           <input v-model="form.is_public" type="checkbox" id="is_public" class="text-primary focus:ring-primary">
-          <label for="is_public" class="text-sm text-gray-700">Tampilkan di website publik</label>
+          <label for="is_public" class="text-sm text-gray-700">Tampilkan di beranda</label>
         </div>
 
         <ul v-if="form.hasErrors" role="alert" class="list-disc pl-5 text-sm text-red-600">

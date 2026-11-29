@@ -98,6 +98,10 @@ const resetFilter = () => {
               {{ item.kategori }}
             </span>
 
+            <span v-if="item.status === 'dibatalkan'" class="inline-block self-start mb-3 mr-2 rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-800">
+              Dibatalkan
+            </span>
+
             <h3 class="font-bold text-xl text-gray-800 mb-2 line-clamp-2">{{ item.judul || item.nama }}</h3>
             
             <p class="text-gray-600 text-sm mb-4 line-clamp-3 flex-1">{{ item.deskripsi || item.isi }}</p>

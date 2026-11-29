@@ -43,7 +43,7 @@ class PublicScheduleController extends Controller
      */
     public function pengajian(Request $request)
     {
-        $query = Activity::upcomingPublic();
+        $query = Activity::where('status', '!=', 'draft');
 
         if ($request->filled('kategori')) {
             $query->where('kategori', $request->input('kategori'));
@@ -58,7 +58,7 @@ class PublicScheduleController extends Controller
             ->sortBy(fn (array $entry) => $entry[1]?->timestamp ?? PHP_INT_MAX);
         $page = LengthAwarePaginator::resolveCurrentPage();
         $items = $activities->forPage($page, 12)
-            ->map(fn (array $entry) => $entry[0]->publicSchedule($entry[1]))
+            ->map(fn (array $entry) => $entry[0]->publicSchedule($entry[1]) + ['status' => $entry[0]->status])
             ->values();
 
         return Inertia::render('Public/Schedule/Pengajian', [
@@ -67,7 +67,7 @@ class PublicScheduleController extends Controller
                 'query' => $request->query(),
             ]),
             'hero_title' => 'Jadwal Pengajian & Kegiatan',
-            'hero_description' => 'Jadwal kegiatan rutin dan acara mendatang di masjid.',
+            'hero_description' => 'Jadwal dan riwayat kegiatan masjid.',
             'filters' => [
                 'kategori' => $request->input('kategori'),
                 'search' => $request->input('search'),
@@ -77,6 +77,8 @@ class PublicScheduleController extends Controller
                     'phbi' => 'Peringatan Hari Besar Islam',
                     'rapat' => 'Rapat',
                     'sosial' => 'Kegiatan Sosial',
+                    'olahraga' => 'Olahraga',
+                    'lainnya' => 'Lainnya',
                 ],
             ],
         ]);

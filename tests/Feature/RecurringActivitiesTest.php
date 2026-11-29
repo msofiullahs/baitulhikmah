@@ -35,15 +35,16 @@ class RecurringActivitiesTest extends TestCase
 
         $this->get(route('public.schedule.pengajian'))->assertInertia(fn (Assert $page) => $page
             ->component('Public/Schedule/Pengajian')
-            ->has('items.data', 3)
+            ->has('items.data', 4)
             ->where('items.data.0.recurrence_label', 'Mingguan · Senin')
             ->where('items.data.0.tanggal', 'Senin, 30 November 2026')
             ->where('items.data.0.waktu', '19:30')
             ->where('items.data.1.recurrence_label', '2 Mingguan · Senin')
             ->where('items.data.1.tanggal', 'Senin, 30 November 2026')
             ->where('items.data.1.waktu', 'Ba’da Isya')
-            ->where('items.data.2.recurrence_label', 'Bulanan · Rabu ke-5')
-            ->where('items.data.2.tanggal', 'Rabu, 30 Desember 2026'));
+            ->where('items.data.2.nama', 'Kajian Pribadi')
+            ->where('items.data.3.recurrence_label', 'Bulanan · Rabu ke-5')
+            ->where('items.data.3.tanggal', 'Rabu, 30 Desember 2026'));
 
         $this->get(route('public.home'))->assertInertia(fn (Assert $page) => $page
             ->has('upcoming_activities', 3)
@@ -83,24 +84,29 @@ class RecurringActivitiesTest extends TestCase
         Activity::create(['nama' => 'Sudah Berakhir', 'tanggal_selesai' => '2026-11-28'] + $routine);
         Activity::create(['nama' => 'Tidak Publik', 'is_public' => false] + $routine);
         Activity::create(['nama' => 'Draf', 'status' => 'draft'] + $routine);
-        Activity::create(['nama' => 'Dibatalkan', 'status' => 'dibatalkan'] + $routine);
+        $canceled = Activity::create(['nama' => 'Dibatalkan', 'status' => 'dibatalkan'] + $routine);
+        Activity::create(['nama' => 'Dihapus'] + $routine)->delete();
+        $past = Activity::create(['nama' => 'Kegiatan Lampau', 'created_by' => $user->id] + $this->activityData());
 
         $this->get(route('public.home'))->assertInertia(fn (Assert $page) => $page
             ->has('upcoming_activities', 7)
             ->where('upcoming_activities.6.id', $ending->id)
             ->where('upcoming_activities.6.tanggal', null));
         $this->get(route('public.schedule.pengajian'))->assertInertia(fn (Assert $page) => $page
-            ->has('items.data', 7)
-            ->where('items.data.6.id', $ending->id));
+            ->has('items.data', 11)
+            ->where('items.data.0.id', $past->id)
+            ->where('items.data.8.id', $canceled->id)
+            ->where('items.data.8.status', 'dibatalkan')
+            ->where('items.data.9.id', $ending->id));
 
         $this->travelTo(CarbonImmutable::parse('2026-11-30 00:00', 'Asia/Jakarta'));
         $this->get(route('public.home'))->assertInertia(fn (Assert $page) => $page->has('upcoming_activities', 6));
-        $this->get(route('public.schedule.pengajian'))->assertInertia(fn (Assert $page) => $page->has('items.data', 6));
+        $this->get(route('public.schedule.pengajian'))->assertInertia(fn (Assert $page) => $page->has('items.data', 11));
 
         $this->travelTo(CarbonImmutable::parse('2027-11-29 12:00', 'Asia/Jakarta'));
         $this->get(route('public.schedule.pengajian'))->assertInertia(fn (Assert $page) => $page
-            ->has('items.data', 6)
-            ->where('items.data.0.tanggal', 'Senin, 29 November 2027'));
+            ->has('items.data', 11)
+            ->where('items.data.1.tanggal', 'Senin, 29 November 2027'));
     }
 
     public function test_recurrence_is_validated_and_can_be_removed(): void

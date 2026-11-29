@@ -1,1 +1,0 @@
-import{N as e,y as t}from"./app-D_VMmBKp.js";import n from"./Create-BD0TzbDg.js";var r={__name:`Edit`,props:{user:Object,roles:Array},setup(r){return(i,a)=>(e(),t(n,{user:r.user,roles:r.roles},null,8,[`user`,`roles`]))}};export{r as default};
