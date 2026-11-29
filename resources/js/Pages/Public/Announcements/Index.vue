@@ -13,13 +13,13 @@ const props = defineProps({
 });
 
 const search = ref(props.filters?.search || '');
-const selectedCategory = ref(props.filters?.selected_category || '');
+const selectedCategory = ref(props.filters?.tipe || '');
 
 // Fungsi filter menggunakan GET request (bukan POST/Form)
 const applyFilter = () => {
   router.get(route(route().current()), { 
     search: search.value, 
-    category: selectedCategory.value 
+    tipe: selectedCategory.value
   }, { 
     preserveState: true, 
     preserveScroll: true 
@@ -35,7 +35,7 @@ const resetFilter = () => {
 
 <template>
   <PublicLayout>
-    <Head :title="hero_title + ' - Baitul Hikmah'" />
+    <Head :title="hero_title" />
 
     <!-- 1. Hero Section -->
     <section class="bg-gradient-to-br from-primary to-primary-light text-white py-16">
@@ -62,14 +62,14 @@ const resetFilter = () => {
           </div>
           
           <!-- Dropdown Filter (Opsional, hapus jika tidak perlu) -->
-          <div v-if="filters?.categories" class="w-full md:w-64">
+          <div v-if="filters?.tipe_list" class="w-full md:w-64">
             <select 
               v-model="selectedCategory" 
               @change="applyFilter" 
               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none"
             >
               <option value="">Semua Kategori</option>
-              <option v-for="cat in filters.categories" :key="cat.id" :value="cat.id">{{ cat.nama }}</option>
+              <option v-for="(label, value) in filters.tipe_list" :key="value" :value="value">{{ label }}</option>
             </select>
           </div>
 

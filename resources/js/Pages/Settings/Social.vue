@@ -82,6 +82,12 @@
                             <input v-model="form.google_maps" type="url" placeholder="https://maps.google.com/..." 
                                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"/>
                         </div>
+                        <div>
+                            <label for="google-maps-embed" class="block text-sm font-medium text-gray-700">URL Sematan Google Maps</label>
+                            <input id="google-maps-embed" v-model="form.google_maps_embed" type="url" placeholder="https://www.google.com/maps/embed?pb=..."
+                                   class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"/>
+                            <p class="mt-1 text-xs text-gray-500">Di Google Maps, pilih Bagikan → Sematkan peta, lalu salin URL dari atribut src.</p>
+                        </div>
                     </div>
                 </div>
 
@@ -201,6 +207,7 @@ const form = useForm({
     telegram: props.settings?.telegram || '',
     linkedin: props.settings?.linkedin || '',
     google_maps: props.settings?.google_maps || '',
+    google_maps_embed: props.settings?.google_maps_embed || '',
     enable_wa_broadcast: props.settings?.enable_wa_broadcast || false,
     enable_email_broadcast: props.settings?.enable_email_broadcast || false,
     auto_post_facebook: props.settings?.auto_post_facebook || false,

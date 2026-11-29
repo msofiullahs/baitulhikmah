@@ -6,6 +6,7 @@ import { MapPinIcon, PhoneIcon, EnvelopeIcon, ClockIcon } from '@heroicons/vue/2
 
 defineProps({
   pengurus: Array,
+  map: Object,
 });
 
 const page = usePage();
@@ -170,19 +171,17 @@ const submitContact = () => {
 
       </div>
 
-      <!-- Map Section (Optional) -->
-      <div class="mt-12 bg-white rounded-xl shadow-lg overflow-hidden">
-        <div class="p-6 border-b">
-          <h2 class="text-2xl font-bold text-gray-800">Lokasi Kami</h2>
+      <section v-if="map?.embed || map?.directions" class="mt-12 overflow-hidden rounded-xl bg-white shadow-lg">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b p-5 sm:p-6">
+          <h2 class="text-xl font-bold text-gray-800 sm:text-2xl">Lokasi Kami</h2>
+          <a v-if="map.directions" :href="map.directions" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-2 font-semibold text-primary hover:underline">
+            <MapPinIcon class="h-5 w-5" /> Buka di Google Maps
+          </a>
         </div>
-        <div class="h-96 bg-gray-200 flex items-center justify-center">
-          <div class="text-center text-gray-500">
-            <MapPinIcon class="w-16 h-16 mx-auto mb-4 text-primary" />
-            <p class="text-lg font-medium">Google Maps akan ditampilkan di sini</p>
-            <p class="text-sm">Jl. Mawar No. 10, Bandung</p>
-          </div>
-        </div>
-      </div>
+        <iframe v-if="map.embed" :src="map.embed" title="Peta lokasi masjid" loading="lazy" allowfullscreen
+                referrerpolicy="strict-origin-when-cross-origin" class="block h-72 w-full border-0 sm:h-96"></iframe>
+      </section>
 
     </div>
   </PublicLayout>

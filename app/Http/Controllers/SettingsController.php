@@ -223,7 +223,7 @@ class SettingsController extends Controller
     public function social()
     {
         $settings = array_intersect_key(Setting::groupValues('social'), array_flip([
-            'telegram', 'linkedin', 'google_maps', ...self::SOCIAL_FLAGS,
+            'telegram', 'linkedin', 'google_maps', 'google_maps_embed', ...self::SOCIAL_FLAGS,
         ]));
 
         foreach (self::SOCIAL_FLAGS as $flag) {
@@ -241,6 +241,7 @@ class SettingsController extends Controller
     public function updateSocial(Request $request)
     {
         $links = array_fill_keys([...self::MOSQUE_LINKS, 'telegram', 'linkedin', 'google_maps'], 'nullable|url:http,https|max:2048');
+        $links['google_maps_embed'] = ['nullable', 'url:https', 'max:4096', 'regex:~^https://(?:www\.)?google\.com/maps/embed(?:\?|/)~'];
         $flags = array_fill_keys(self::SOCIAL_FLAGS, 'boolean');
         $secrets = array_fill_keys(self::SOCIAL_SECRETS, 'nullable|string|max:4096');
         $validated = $request->validate($links + $flags + $secrets);

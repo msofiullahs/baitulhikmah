@@ -6,28 +6,34 @@ use App\Http\Controllers\Controller;
 use App\Models\Announcement;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
-use Carbon\Carbon;
 
 class PublicAnnouncementController extends Controller
 {
     public function index(Request $request)
     {
         $query = Announcement::where('status', 'published')
-            ->where(function ($q) {
-                $q->whereNull('expired_at')
-                  ->orWhere('expired_at', '>=', Carbon::today());
-            });
+            ->where(fn ($q) => $q->whereNull('expired_at')->orWhere('expired_at', '>=', now()));
 
         if ($request->filled('tipe')) {
-            $query->where('tipe', $request->tipe);
+            $query->where('tipe', $request->input('tipe'));
         }
 
-        $announcements = $query->orderBy('published_at', 'desc')->paginate(12);
+        if ($request->filled('search')) {
+            $query->where('judul', 'like', '%'.$request->input('search').'%');
+        }
+
+        $announcements = $query->latest('published_at')->paginate(12)->withQueryString()
+            ->through(function (Announcement $announcement) {
+                $announcement->gambar = $announcement->gambar ? asset('storage/'.$announcement->gambar) : null;
+
+                return $announcement;
+            });
 
         return Inertia::render('Public/Announcements/Index', [
             'items' => $announcements,
             'filters' => [
-                'tipe' => $request->tipe,
+                'tipe' => $request->input('tipe'),
+                'search' => $request->input('search'),
                 'tipe_list' => [
                     'umum' => 'Pengumuman Umum',
                     'urgent' => 'Penting / Mendesak',
@@ -35,7 +41,7 @@ class PublicAnnouncementController extends Controller
                 ],
             ],
             'hero_title' => 'Pengumuman',
-            'hero_description' => 'Informasi terbaru dari Masjid Baitul Hikmah',
+            'hero_description' => 'Informasi terbaru dari masjid',
         ]);
     }
 
@@ -57,7 +63,7 @@ class PublicAnnouncementController extends Controller
                 'isi' => $announcement->isi,
                 'tipe' => $announcement->tipe,
                 'gambar' => $announcement->gambar ? asset('storage/' . $announcement->gambar) : null,
-                'published_at' => $announcement->published_at->translatedFormat('d F Y, H:i'),
+                'published_at' => $announcement->published_at?->translatedFormat('d F Y, H:i'),
             ],
         ]);
     }
