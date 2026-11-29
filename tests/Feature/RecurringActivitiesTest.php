@@ -75,13 +75,15 @@ class RecurringActivitiesTest extends TestCase
             'created_by' => $user->id, 'recurrence' => 'weekly', 'recurrence_day' => 1, 'recurrence_time' => '19:30',
         ] + $this->activityData();
         for ($index = 1; $index <= 6; $index++) {
-            Activity::create(['nama' => "Rutin $index"] + $routine);
+            Activity::create(['nama' => "Rutin $index", 'status' => 'selesai'] + $routine);
         }
         $ending = Activity::create([
-            'nama' => 'Rutin Terakhir', 'status' => 'berlangsung', 'tanggal_selesai' => '2026-11-29',
+            'nama' => 'Rutin Terakhir', 'status' => 'selesai', 'tanggal_selesai' => '2026-11-29',
         ] + $routine);
         Activity::create(['nama' => 'Sudah Berakhir', 'tanggal_selesai' => '2026-11-28'] + $routine);
         Activity::create(['nama' => 'Tidak Publik', 'is_public' => false] + $routine);
+        Activity::create(['nama' => 'Draf', 'status' => 'draft'] + $routine);
+        Activity::create(['nama' => 'Dibatalkan', 'status' => 'dibatalkan'] + $routine);
 
         $this->get(route('public.home'))->assertInertia(fn (Assert $page) => $page
             ->has('upcoming_activities', 7)
@@ -91,9 +93,14 @@ class RecurringActivitiesTest extends TestCase
             ->has('items.data', 7)
             ->where('items.data.6.id', $ending->id));
 
-        $this->travel(1)->day();
+        $this->travelTo(CarbonImmutable::parse('2026-11-30 00:00', 'Asia/Jakarta'));
         $this->get(route('public.home'))->assertInertia(fn (Assert $page) => $page->has('upcoming_activities', 6));
         $this->get(route('public.schedule.pengajian'))->assertInertia(fn (Assert $page) => $page->has('items.data', 6));
+
+        $this->travelTo(CarbonImmutable::parse('2027-11-29 12:00', 'Asia/Jakarta'));
+        $this->get(route('public.schedule.pengajian'))->assertInertia(fn (Assert $page) => $page
+            ->has('items.data', 6)
+            ->where('items.data.0.tanggal', 'Senin, 29 November 2027'));
     }
 
     public function test_recurrence_is_validated_and_can_be_removed(): void

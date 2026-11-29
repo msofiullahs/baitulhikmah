@@ -35,7 +35,7 @@ class Activity extends Model
         return $query->where('is_public', true)
             ->where(function (Builder $query) use ($today) {
                 $query->where(fn (Builder $oneOff) => $oneOff->where('status', 'dijadwalkan')->whereNull('recurrence')->whereDate('tanggal_mulai', '>=', $today))
-                    ->orWhere(fn (Builder $routine) => $routine->whereIn('status', ['dijadwalkan', 'berlangsung'])->whereNotNull('recurrence')
+                    ->orWhere(fn (Builder $routine) => $routine->whereIn('status', ['dijadwalkan', 'berlangsung', 'selesai'])->whereNotNull('recurrence')
                         ->where(fn (Builder $range) => $range->whereNull('tanggal_selesai')
                             ->orWhereDate('tanggal_selesai', '>=', $today)));
             });
