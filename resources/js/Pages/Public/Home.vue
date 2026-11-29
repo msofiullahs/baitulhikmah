@@ -192,6 +192,9 @@ const sholatTimes = [
             <img v-if="act.poster" :src="act.poster" alt="" loading="lazy" class="h-40 w-full object-cover" />
             <div class="p-5">
               <span class="text-xs text-[#0d5c3e] font-semibold uppercase">{{ act.kategori }}</span>
+              <span v-if="act.status === 'dibatalkan'" class="ml-2 rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-800">
+                Dibatalkan
+              </span>
               <h3 class="font-bold text-lg text-gray-800 mt-1">{{ act.nama }}</h3>
               <p v-if="act.recurrence_label" class="mt-2 text-sm font-semibold text-[#0d5c3e]">{{ act.recurrence_label }}</p>
               <p v-if="act.tanggal || act.waktu" class="mt-2 text-sm text-gray-500">

@@ -28,8 +28,8 @@ class PublicHomeController extends Controller
                 ->get()
                 ->map(fn (Announcement $announcement) => $announcement->publicDetails()),
 
-            // Kegiatan mendatang terdekat
-            'upcoming_activities' => Activity::upcomingPublic()
+            // Kegiatan masjid
+            'upcoming_activities' => Activity::visibleOnWebsite()
                 ->get()
                 ->map(fn (Activity $activity) => [$activity, $activity->nextOccurrence()])
                 ->sortBy(fn (array $entry) => $entry[1]?->timestamp ?? PHP_INT_MAX)

@@ -32,7 +32,6 @@ const form = useForm({
   anggaran: '',
   poster: null,
   status: 'dijadwalkan',
-  is_public: true,
   recurrence: '',
   recurrence_day: '',
   recurrence_week: '',
@@ -80,7 +79,6 @@ const openEdit = (act) => {
   form.penanggung_jawab = act.penanggung_jawab;
   form.anggaran = act.anggaran;
   form.status = act.status;
-  form.is_public = act.is_public;
   form.recurrence = act.recurrence ?? '';
   form.recurrence_day = act.recurrence_day ?? '';
   form.recurrence_week = act.recurrence_week ?? '';
@@ -302,11 +300,6 @@ const applyFilter = () => {
           <label for="activity-poster" class="block text-sm font-medium text-gray-700 mb-1">Poster (opsional)</label>
           <UploadField id="activity-poster" v-model="form.poster" accept="image/*"
                        :saved-path="editingItem?.poster" :error="form.errors.poster" />
-        </div>
-
-        <div class="flex items-center gap-2">
-          <input v-model="form.is_public" type="checkbox" id="is_public" class="text-primary focus:ring-primary">
-          <label for="is_public" class="text-sm text-gray-700">Tampilkan di beranda</label>
         </div>
 
         <ul v-if="form.hasErrors" role="alert" class="list-disc pl-5 text-sm text-red-600">

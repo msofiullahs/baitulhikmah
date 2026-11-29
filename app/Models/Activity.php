@@ -28,17 +28,9 @@ class Activity extends Model
         'recurrence_day' => 'integer', 'recurrence_week' => 'integer',
     ];
 
-    public function scopeUpcomingPublic(Builder $query): Builder
+    public function scopeVisibleOnWebsite(Builder $query): Builder
     {
-        $today = today('Asia/Jakarta')->toDateString();
-
-        return $query->where('is_public', true)
-            ->where(function (Builder $query) use ($today) {
-                $query->where(fn (Builder $oneOff) => $oneOff->where('status', 'dijadwalkan')->whereNull('recurrence')->whereDate('tanggal_mulai', '>=', $today))
-                    ->orWhere(fn (Builder $routine) => $routine->whereIn('status', ['dijadwalkan', 'berlangsung', 'selesai'])->whereNotNull('recurrence')
-                        ->where(fn (Builder $range) => $range->whereNull('tanggal_selesai')
-                            ->orWhereDate('tanggal_selesai', '>=', $today)));
-            });
+        return $query->where('status', '!=', 'draft');
     }
 
     public function recurrenceLabel(): ?string
@@ -90,6 +82,7 @@ class Activity extends Model
             'nama' => $this->nama,
             'deskripsi' => $this->deskripsi,
             'kategori' => $this->kategori,
+            'status' => $this->status,
             'tanggal' => $occurrence?->locale('id')->translatedFormat('l, d F Y'),
             'waktu' => $this->recurrence_time ?? ($time && $time !== '00:00' ? $time.' WIB' : null),
             'lokasi' => $this->lokasi,

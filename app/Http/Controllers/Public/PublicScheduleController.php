@@ -43,7 +43,7 @@ class PublicScheduleController extends Controller
      */
     public function pengajian(Request $request)
     {
-        $query = Activity::where('status', '!=', 'draft');
+        $query = Activity::visibleOnWebsite();
 
         if ($request->filled('kategori')) {
             $query->where('kategori', $request->input('kategori'));
@@ -58,7 +58,7 @@ class PublicScheduleController extends Controller
             ->sortBy(fn (array $entry) => $entry[1]?->timestamp ?? PHP_INT_MAX);
         $page = LengthAwarePaginator::resolveCurrentPage();
         $items = $activities->forPage($page, 12)
-            ->map(fn (array $entry) => $entry[0]->publicSchedule($entry[1]) + ['status' => $entry[0]->status])
+            ->map(fn (array $entry) => $entry[0]->publicSchedule($entry[1]))
             ->values();
 
         return Inertia::render('Public/Schedule/Pengajian', [

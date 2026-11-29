@@ -47,7 +47,7 @@ class RecurringActivitiesTest extends TestCase
             ->where('items.data.3.tanggal', 'Rabu, 30 Desember 2026'));
 
         $this->get(route('public.home'))->assertInertia(fn (Assert $page) => $page
-            ->has('upcoming_activities', 3)
+            ->has('upcoming_activities', 4)
             ->where('upcoming_activities.0.recurrence_label', 'Mingguan · Senin'));
     }
 
@@ -68,7 +68,7 @@ class RecurringActivitiesTest extends TestCase
             ->where('items.data.0.nama', 'Kegiatan Hari Ini'));
     }
 
-    public function test_public_routines_are_not_capped_and_stay_visible_through_the_end_date(): void
+    public function test_public_activity_lists_include_past_canceled_and_ended_activities(): void
     {
         $this->travelTo(CarbonImmutable::parse('2026-11-29 12:00', 'Asia/Jakarta'));
         $user = User::factory()->create();
@@ -89,9 +89,12 @@ class RecurringActivitiesTest extends TestCase
         $past = Activity::create(['nama' => 'Kegiatan Lampau', 'created_by' => $user->id] + $this->activityData());
 
         $this->get(route('public.home'))->assertInertia(fn (Assert $page) => $page
-            ->has('upcoming_activities', 7)
-            ->where('upcoming_activities.6.id', $ending->id)
-            ->where('upcoming_activities.6.tanggal', null));
+            ->has('upcoming_activities', 11)
+            ->where('upcoming_activities.0.id', $past->id)
+            ->where('upcoming_activities.8.id', $canceled->id)
+            ->where('upcoming_activities.8.status', 'dibatalkan')
+            ->where('upcoming_activities.9.id', $ending->id)
+            ->where('upcoming_activities.9.tanggal', null));
         $this->get(route('public.schedule.pengajian'))->assertInertia(fn (Assert $page) => $page
             ->has('items.data', 11)
             ->where('items.data.0.id', $past->id)
@@ -100,7 +103,7 @@ class RecurringActivitiesTest extends TestCase
             ->where('items.data.9.id', $ending->id));
 
         $this->travelTo(CarbonImmutable::parse('2026-11-30 00:00', 'Asia/Jakarta'));
-        $this->get(route('public.home'))->assertInertia(fn (Assert $page) => $page->has('upcoming_activities', 6));
+        $this->get(route('public.home'))->assertInertia(fn (Assert $page) => $page->has('upcoming_activities', 11));
         $this->get(route('public.schedule.pengajian'))->assertInertia(fn (Assert $page) => $page->has('items.data', 11));
 
         $this->travelTo(CarbonImmutable::parse('2027-11-29 12:00', 'Asia/Jakarta'));
