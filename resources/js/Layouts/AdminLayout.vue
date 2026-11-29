@@ -77,7 +77,7 @@ const navigation = computed(() => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-gray-100 flex max-w-screen overflow-x-hidden">
+  <div class="min-h-screen bg-gray-100 flex max-w-screen overflow-x-clip">
     <!-- Mobile Sidebar Overlay -->
     <div v-if="sidebarOpen" class="fixed inset-0 z-40 lg:hidden" @click="sidebarOpen = false">
       <div class="fixed inset-0 bg-gray-600 bg-opacity-75"></div>
@@ -86,7 +86,7 @@ const navigation = computed(() => {
     <!-- Sidebar -->
     <aside 
       :class="[
-        'fixed inset-y-0 left-0 z-50 w-64 flex flex-col transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0',
+        'fixed inset-y-0 left-0 z-50 w-64 shrink-0 flex flex-col transform transition-transform duration-300 ease-in-out lg:sticky lg:inset-y-auto lg:top-0 lg:h-screen lg:h-[100dvh] lg:self-start lg:translate-x-0',
         isSuperAdmin ? 'bg-gray-900' : 'bg-[#0d5c3e]',
         sidebarOpen ? 'translate-x-0' : '-translate-x-full'
       ]"
@@ -108,7 +108,7 @@ const navigation = computed(() => {
       </div>
 
       <!-- Navigation Menu -->
-      <nav class="flex-1 px-4 py-6 space-y-1 overflow-y-auto">
+      <nav class="min-h-0 flex-1 space-y-1 overflow-y-auto px-4 py-6">
         <Link
           v-for="item in navigation"
           :key="item.name"
