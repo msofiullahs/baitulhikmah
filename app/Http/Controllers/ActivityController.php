@@ -54,7 +54,7 @@ class ActivityController extends Controller
         $validated = $request->validate([
             'nama' => 'required|string|max:255',
             'deskripsi' => 'nullable|string',
-            'kategori' => 'required|in:pengajian,rapat,phbi,kajian_akbar,sosial,olahraga,lainnya',
+            'kategori' => 'required|in:pengajian,kelas-tahsin,rapat,phbi,kajian_akbar,sosial,olahraga,lainnya',
             'tanggal_mulai' => 'required|date',
             'tanggal_selesai' => 'nullable|date|after_or_equal:tanggal_mulai',
             'lokasi' => 'required|string|max:255',
