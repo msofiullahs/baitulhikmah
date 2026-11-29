@@ -63,6 +63,46 @@ class PublicContentTest extends TestCase
             ->where('pengurus.0.no_hp', '628111222333'));
     }
 
+    public function test_public_header_and_footer_receive_saved_mosque_contact_details(): void
+    {
+        config(['masjid.no_hp' => '08123456789', 'masjid.email' => 'old@example.com']);
+        $user = User::factory()->create();
+        $user->givePermissionTo(Permission::findOrCreate('manage-settings', 'web'));
+        $this->actingAs($user);
+
+        $this->post(route('settings.masjid.update'), [
+            'nama_masjid' => 'Masjid Uji',
+            'alamat' => 'Pesona Sari Residence, Kebonsari, Candi',
+            'kelurahan' => 'Kebonsari',
+            'kecamatan' => 'Candi',
+            'kota' => 'Sidoarjo',
+            'provinsi' => 'Jawa Timur',
+            'kode_pos' => '61271',
+            'no_telepon' => '0857-1234-5678',
+            'email' => null,
+        ])->assertSessionHasNoErrors();
+
+        foreach (['public.home', 'public.contact'] as $route) {
+            $this->get(route($route))->assertInertia(fn (Assert $page) => $page
+                ->where('mosqueProfile.nama_masjid', 'Masjid Uji')
+                ->where('mosqueProfile.alamat_lengkap', 'Pesona Sari Residence, Kebonsari, Candi, Sidoarjo, Jawa Timur, 61271')
+                ->where('mosqueProfile.no_telepon', '0857-1234-5678')
+                ->where('mosqueProfile.whatsapp_url', 'https://wa.me/6285712345678')
+                ->where('mosqueProfile.email', null)
+                ->where('mosqueProfile.email_url', null));
+        }
+    }
+
+    public function test_public_email_link_encodes_the_address_and_invalid_phones_have_no_link(): void
+    {
+        Setting::set('masjid.email', 'info+masjid@example.com', 'masjid');
+        Setting::set('masjid.no_telepon', 'Tanya pengurus', 'masjid');
+
+        $this->get(route('public.contact'))->assertInertia(fn (Assert $page) => $page
+            ->where('mosqueProfile.email_url', 'mailto:info%2Bmasjid@example.com')
+            ->where('mosqueProfile.whatsapp_url', null));
+    }
+
     public function test_published_announcement_data_is_available_on_the_list_and_detail_pages(): void
     {
         $announcement = Announcement::create([

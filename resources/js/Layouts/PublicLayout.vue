@@ -6,6 +6,7 @@ import { Bars3Icon, XMarkIcon, PhoneIcon, MapPinIcon, EnvelopeIcon } from '@hero
 const page = usePage();
 const profile = computed(() => page.props.mosqueProfile);
 const mobileMenuOpen = ref(false);
+const hasContactDetails = computed(() => profile.value.alamat_lengkap || profile.value.no_telepon || profile.value.email);
 
 const navItems = [
   { name: 'Keuangan', href: 'public.finance' },
@@ -18,15 +19,19 @@ const navItems = [
 <template>
   <div class="min-h-screen bg-gray-50 flex flex-col">
     <!-- Top Bar - Warna Hijau Tua -->
-    <div class="bg-[#0d5c3e] text-white text-xs py-2 hidden md:block">
-      <div class="max-w-7xl mx-auto px-4 flex justify-between">
-        <div class="flex items-center gap-4">
-          <span v-if="profile.alamat" class="flex items-center gap-1"><MapPinIcon class="w-3 h-3" /> {{ profile.alamat }}</span>
-          <span v-if="profile.no_telepon" class="flex items-center gap-1"><PhoneIcon class="w-3 h-3" /> {{ profile.no_telepon }}</span>
-        </div>
-        <div class="flex items-center gap-4">
-          <span v-if="profile.email" class="flex items-center gap-1"><EnvelopeIcon class="w-3 h-3" /> {{ profile.email }}</span>
-        </div>
+    <div v-if="hasContactDetails" class="hidden bg-[#0d5c3e] py-2 text-xs text-white md:block">
+      <div class="mx-auto flex max-w-7xl flex-wrap gap-x-4 gap-y-1 px-4">
+        <span v-if="profile.alamat_lengkap" class="flex items-start gap-1 [overflow-wrap:anywhere]">
+          <MapPinIcon class="mt-0.5 h-3 w-3 shrink-0" /> {{ profile.alamat_lengkap }}
+        </span>
+        <component :is="profile.whatsapp_url ? 'a' : 'span'" v-if="profile.no_telepon" :href="profile.whatsapp_url"
+                   class="flex items-center gap-1 hover:underline">
+          <PhoneIcon class="h-3 w-3 shrink-0" /> {{ profile.no_telepon }}
+        </component>
+        <component :is="profile.email_url ? 'a' : 'span'" v-if="profile.email" :href="profile.email_url"
+                   class="flex items-center gap-1 [overflow-wrap:anywhere] hover:underline">
+          <EnvelopeIcon class="h-3 w-3 shrink-0" /> {{ profile.email }}
+        </component>
       </div>
     </div>
 
@@ -110,12 +115,20 @@ const navItems = [
                 <li v-for="item in navItems" :key="item.href"><Link :href="route(item.href)" class="hover:text-[#c9a96e] transition">{{ item.name }}</Link></li>
               </ul>
             </div>
-            <div>
+            <div v-if="hasContactDetails">
               <h4 class="font-semibold mb-4">Kontak</h4>
               <ul class="space-y-2 text-sm text-gray-300 [overflow-wrap:anywhere]">
-                <li v-if="profile.alamat">{{ profile.alamat }}</li>
-                <li v-if="profile.no_telepon">{{ profile.no_telepon }}</li>
-                <li v-if="profile.email">{{ profile.email }}</li>
+                <li v-if="profile.alamat_lengkap">{{ profile.alamat_lengkap }}</li>
+                <li v-if="profile.no_telepon">
+                  <component :is="profile.whatsapp_url ? 'a' : 'span'" :href="profile.whatsapp_url" class="hover:underline">
+                    {{ profile.no_telepon }}
+                  </component>
+                </li>
+                <li v-if="profile.email">
+                  <component :is="profile.email_url ? 'a' : 'span'" :href="profile.email_url" class="hover:underline">
+                    {{ profile.email }}
+                  </component>
+                </li>
               </ul>
             </div>
           </div>

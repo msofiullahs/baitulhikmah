@@ -19,14 +19,14 @@ class AuthenticationTest extends TestCase
         $response->assertStatus(200);
     }
 
-    public function test_login_uses_the_public_mosque_logo_and_indonesian_errors(): void
+    public function test_login_uses_the_mosque_name_and_indonesian_errors(): void
     {
-        Setting::set('masjid.logo_url', '/storage/masjid/logo.png', 'masjid');
+        Setting::set('masjid.nama_masjid', 'Masjid Uji', 'masjid');
         $this->get(route('login'))
             ->assertSee('lang="id"', false)
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Auth/Login')
-                ->where('mosqueBranding.logo_url', '/storage/masjid/logo.png'));
+                ->where('mosqueBranding.nama_masjid', 'Masjid Uji'));
 
         $this->post(route('login.store'), ['username' => 'unknown-user', 'password' => 'wrong-password'])
             ->assertSessionHasErrors(['username' => 'Nama pengguna atau kata sandi salah.']);

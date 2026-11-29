@@ -71,7 +71,10 @@ const submitContact = () => {
               </div>
               <div>
                 <h3 class="font-semibold text-gray-800 mb-1">Telepon / WhatsApp</h3>
-                <p class="text-gray-600 [overflow-wrap:anywhere]">{{ profile.no_telepon || '-' }}</p>
+                <component :is="profile.whatsapp_url ? 'a' : 'span'" :href="profile.whatsapp_url"
+                           class="text-gray-600 [overflow-wrap:anywhere] hover:underline">
+                  {{ profile.no_telepon || '-' }}
+                </component>
               </div>
             </div>
 
@@ -81,7 +84,10 @@ const submitContact = () => {
               </div>
               <div>
                 <h3 class="font-semibold text-gray-800 mb-1">Email</h3>
-                <p class="text-gray-600 [overflow-wrap:anywhere]">{{ profile.email || '-' }}</p>
+                <component :is="profile.email_url ? 'a' : 'span'" :href="profile.email_url"
+                           class="text-gray-600 [overflow-wrap:anywhere] hover:underline">
+                  {{ profile.email || '-' }}
+                </component>
               </div>
             </div>
           </div>

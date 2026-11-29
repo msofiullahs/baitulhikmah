@@ -3,9 +3,9 @@
 
 return [
     'nama' => env('MASJID_NAMA', 'Masjid Baitul Hikmah'),
-    'alamat' => env('MASJID_ALAMAT', 'Jl. Contoh No. 123, Kota'),
-    'no_hp' => env('MASJID_NO_HP', '08123456789'),
-    'email' => env('MASJID_EMAIL', 'info@baitulhikmah.id'),
+    'alamat' => env('MASJID_ALAMAT'),
+    'no_hp' => env('MASJID_NO_HP'),
+    'email' => env('MASJID_EMAIL'),
     
     'maps_embed_url' => env('MASJID_MAPS_EMBED'),
     'maps_url' => env('MASJID_MAPS_URL'),
