@@ -9,10 +9,13 @@ import Pagination from '@/Components/Pagination.vue';
 const props = defineProps({
   activities: Object,
   filters: Object,
+  recurrences: Object,
+  weekdays: Object,
 });
 
 const formatRupiah = (num) => 'Rp ' + Number(num).toLocaleString('id-ID');
 const search = ref(props.filters?.search || '');
+const statusFilter = ref(props.filters?.status || '');
 const modalOpen = ref(false);
 const editMode = ref(false);
 const editingItem = ref(null);
@@ -29,6 +32,10 @@ const form = useForm({
   poster: null,
   status: 'dijadwalkan',
   is_public: true,
+  recurrence: '',
+  recurrence_day: '',
+  recurrence_week: '',
+  recurrence_time: '',
 });
 
 const categories = [
@@ -52,7 +59,7 @@ const statusOptions = [
 const openCreate = () => {
   editMode.value = false;
   editingItem.value = null;
-  form.reset();
+  form.resetAndClearErrors();
   form.tanggal_mulai = new Date().toISOString().split('T')[0];
   form.kategori = 'pengajian';
   form.status = 'dijadwalkan';
@@ -60,30 +67,40 @@ const openCreate = () => {
 };
 
 const openEdit = (act) => {
+  form.resetAndClearErrors();
   editMode.value = true;
   editingItem.value = act;
   form.nama = act.nama;
   form.deskripsi = act.deskripsi;
   form.kategori = act.kategori;
-  form.tanggal_mulai = act.tanggal_mulai;
-  form.tanggal_selesai = act.tanggal_selesai;
+  form.tanggal_mulai = act.tanggal_mulai?.slice(0, 10) ?? '';
+  form.tanggal_selesai = act.tanggal_selesai?.slice(0, 10) ?? '';
   form.lokasi = act.lokasi;
   form.penanggung_jawab = act.penanggung_jawab;
   form.anggaran = act.anggaran;
   form.status = act.status;
   form.is_public = act.is_public;
+  form.recurrence = act.recurrence ?? '';
+  form.recurrence_day = act.recurrence_day ?? '';
+  form.recurrence_week = act.recurrence_week ?? '';
+  form.recurrence_time = act.recurrence_time ?? '';
   modalOpen.value = true;
 };
 
 const submit = () => {
-  if (editMode.value) {
-    form.put(route('activities.update', editingItem.value.id), {
-      onSuccess: () => { modalOpen.value = false; form.reset(); },
+  const options = {
+    onSuccess: () => { modalOpen.value = false; form.resetAndClearErrors(); },
+  };
+
+  if (editMode.value && form.poster) {
+    form.transform(data => ({ ...data, _method: 'PUT' })).post(route('activities.update', editingItem.value.id), {
+      ...options,
+      onFinish: () => form.transform(data => data),
     });
+  } else if (editMode.value) {
+    form.put(route('activities.update', editingItem.value.id), options);
   } else {
-    form.post(route('activities.store'), {
-      onSuccess: () => { modalOpen.value = false; form.reset(); },
-    });
+    form.post(route('activities.store'), options);
   }
 };
 
@@ -94,7 +111,7 @@ const deleteItem = (act) => {
 };
 
 const applyFilter = () => {
-  router.get(route('activities.index'), { search: search.value, status: props.filters?.status }, { preserveState: true, preserveScroll: true });
+  router.get(route('activities.index'), { search: search.value, status: statusFilter.value }, { preserveState: true, preserveScroll: true });
 };
 </script>
 
@@ -120,7 +137,7 @@ const applyFilter = () => {
           <MagnifyingGlassIcon class="w-5 h-5 absolute left-3 top-2.5 text-gray-400" />
           <input v-model="search" @keyup.enter="applyFilter" type="text" placeholder="Cari kegiatan..." class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none">
         </div>
-        <select v-model="$parent.status" @change="applyFilter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none">
+        <select v-model="statusFilter" @change="applyFilter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none">
           <option value="">Semua Status</option>
           <option v-for="opt in statusOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
         </select>
@@ -154,8 +171,9 @@ const applyFilter = () => {
                 <span class="px-2 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-700 capitalize">{{ act.kategori.replace('_', ' ') }}</span>
               </td>
               <td class="px-6 py-4 text-gray-700">
-                <div class="text-sm">{{ act.tanggal_mulai }}</div>
-                <div v-if="act.tanggal_selesai" class="text-xs text-gray-500">s/d {{ act.tanggal_selesai }}</div>
+                <div v-if="act.recurrence_label" class="text-sm font-medium">{{ act.recurrence_label }} · {{ act.recurrence_time }}</div>
+                <div class="text-sm">{{ act.tanggal_mulai?.slice(0, 10) }}</div>
+                <div v-if="act.tanggal_selesai" class="text-xs text-gray-500">s/d {{ act.tanggal_selesai?.slice(0, 10) }}</div>
               </td>
               <td class="px-6 py-4 text-gray-700">{{ act.lokasi }}</td>
               <td class="px-6 py-4 text-gray-700">{{ act.penanggung_jawab || '-' }}</td>
@@ -219,10 +237,41 @@ const applyFilter = () => {
           </div>
         </div>
 
+        <div>
+          <label for="activity-recurrence" class="mb-1 block text-sm font-medium text-gray-700">Jadwal Kegiatan</label>
+          <select id="activity-recurrence" v-model="form.recurrence" class="w-full rounded-lg border-gray-300">
+            <option value="">Sekali</option>
+            <option v-for="(label, value) in recurrences" :key="value" :value="value">{{ label }}</option>
+          </select>
+        </div>
+
+        <div v-if="form.recurrence" class="grid gap-4 sm:grid-cols-2">
+          <div v-if="form.recurrence === 'monthly'">
+            <label for="activity-week" class="mb-1 block text-sm font-medium text-gray-700">Minggu ke</label>
+            <select id="activity-week" v-model="form.recurrence_week" required class="w-full rounded-lg border-gray-300">
+              <option value="">Pilih minggu</option>
+              <option v-for="week in 5" :key="week" :value="week">{{ week }}</option>
+            </select>
+          </div>
+          <div>
+            <label for="activity-day" class="mb-1 block text-sm font-medium text-gray-700">Hari</label>
+            <select id="activity-day" v-model="form.recurrence_day" required class="w-full rounded-lg border-gray-300">
+              <option value="">Pilih hari</option>
+              <option v-for="(label, value) in weekdays" :key="value" :value="Number(value)">{{ label }}</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="activity-time" class="mb-1 block text-sm font-medium text-gray-700">Waktu</label>
+            <input id="activity-time" v-model="form.recurrence_time" type="text" required maxlength="100"
+                   placeholder="Contoh: 19:30 atau Ba’da Isya" class="w-full rounded-lg border-gray-300" />
+          </div>
+        </div>
+
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal Mulai</label>
             <input v-model="form.tanggal_mulai" type="date" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none">
+            <p v-if="form.recurrence === 'biweekly'" class="mt-1 text-xs text-gray-500">Jadwal berulang setiap dua minggu sejak hari pilihan pertama pada atau setelah tanggal mulai.</p>
             <span v-if="form.errors.tanggal_mulai" class="text-red-500 text-xs">{{ form.errors.tanggal_mulai }}</span>
           </div>
           <div>
@@ -259,6 +308,9 @@ const applyFilter = () => {
           <label for="is_public" class="text-sm text-gray-700">Tampilkan di website publik</label>
         </div>
 
+        <ul v-if="form.hasErrors" role="alert" class="list-disc pl-5 text-sm text-red-600">
+          <li v-for="(message, field) in form.errors" :key="field">{{ message }}</li>
+        </ul>
         <div class="flex justify-end gap-3 pt-4 border-t">
           <button type="button" @click="modalOpen = false" class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition">Batal</button>
           <button type="submit" :disabled="form.processing" class="px-4 py-2 bg-primary hover:bg-primary-light text-white rounded-lg transition shadow-md disabled:opacity-50">

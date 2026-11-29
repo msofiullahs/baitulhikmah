@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { router, Link, Head } from '@inertiajs/vue3';
+import { router, Head } from '@inertiajs/vue3';
 import { MagnifyingGlassIcon, CalendarIcon, MapPinIcon, ClockIcon } from '@heroicons/vue/24/outline';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
 import Pagination from '@/Components/Pagination.vue';
@@ -13,13 +13,13 @@ const props = defineProps({
 });
 
 const search = ref(props.filters?.search || '');
-const selectedCategory = ref(props.filters?.selected_category || '');
+const selectedCategory = ref(props.filters?.kategori || '');
 
 // Fungsi filter menggunakan GET request (bukan POST/Form)
 const applyFilter = () => {
   router.get(route(route().current()), { 
     search: search.value, 
-    category: selectedCategory.value 
+    kategori: selectedCategory.value
   }, { 
     preserveState: true, 
     preserveScroll: true 
@@ -62,14 +62,14 @@ const resetFilter = () => {
           </div>
           
           <!-- Dropdown Filter (Opsional, hapus jika tidak perlu) -->
-          <div v-if="filters?.categories" class="w-full md:w-64">
+          <div v-if="filters?.kategori_list" class="w-full md:w-64">
             <select 
               v-model="selectedCategory" 
               @change="applyFilter" 
               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none"
             >
               <option value="">Semua Kategori</option>
-              <option v-for="cat in filters.categories" :key="cat.id" :value="cat.id">{{ cat.nama }}</option>
+              <option v-for="(label, value) in filters.kategori_list" :key="value" :value="value">{{ label }}</option>
             </select>
           </div>
 
@@ -104,6 +104,7 @@ const resetFilter = () => {
 
             <!-- Meta Info (Tanggal, Lokasi, dll) -->
             <div class="space-y-2 text-sm text-gray-500 border-t pt-4 mt-auto">
+              <p v-if="item.recurrence_label" class="font-medium text-primary">{{ item.recurrence_label }}</p>
               <p v-if="item.tanggal" class="flex items-center gap-2">
                 <CalendarIcon class="w-4 h-4 text-primary" /> {{ item.tanggal }}
               </p>
@@ -116,16 +117,7 @@ const resetFilter = () => {
             </div>
           </div>
 
-          <!-- Tombol Detail (Opsional) -->
-          <div class="px-6 pb-6">
-            <Link 
-              v-if="route().has('public.announcements.show')" 
-              :href="route('public.announcements.show', item.id)" 
-              class="block w-full text-center py-2 border border-primary text-primary rounded-lg hover:bg-primary hover:text-white transition font-semibold text-sm"
-            >
-              Baca Selengkapnya
-            </Link>
-          </div>
+
         </div>
       </div>
 

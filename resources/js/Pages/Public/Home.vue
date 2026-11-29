@@ -193,7 +193,8 @@ const sholatTimes = [
             <div class="p-5">
               <span class="text-xs text-[#0d5c3e] font-semibold uppercase">{{ act.kategori }}</span>
               <h3 class="font-bold text-lg text-gray-800 mt-1">{{ act.nama }}</h3>
-              <p class="text-sm text-gray-500 mt-2">{{ act.tanggal_mulai }}</p>
+              <p v-if="act.recurrence_label" class="mt-2 text-sm font-semibold text-[#0d5c3e]">{{ act.recurrence_label }}</p>
+              <p class="mt-2 text-sm text-gray-500">{{ act.tanggal }} · {{ act.waktu }}</p>
               <p class="text-sm text-gray-500 flex items-center gap-1 mt-1"><MapPinIcon class="w-4 h-4" /> {{ act.lokasi }}</p>
             </div>
           </div>

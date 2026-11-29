@@ -16,6 +16,7 @@ class PublicHomeController extends Controller
     public function index()
     {
         $today = Carbon::today();
+        $activityHorizon = now('Asia/Jakarta')->addDays(7)->endOfDay();
 
         return Inertia::render('Public/Home', [
             // Jadwal Sholat Hari Ini
@@ -32,13 +33,15 @@ class PublicHomeController extends Controller
                 ->get(['id', 'judul', 'isi', 'gambar', 'tipe', 'published_at']),
 
             // Kegiatan Mendatang (7 hari ke depan)
-            'upcoming_activities' => Activity::where('tanggal_mulai', '>=', now())
-                ->where('tanggal_mulai', '<=', now()->addDays(7))
-                ->where('is_public', true)
-                ->where('status', 'dijadwalkan')
-                ->orderBy('tanggal_mulai')
-                ->limit(5)
-                ->get(['id', 'nama', 'deskripsi', 'tanggal_mulai', 'lokasi', 'poster']),
+            'upcoming_activities' => Activity::upcomingPublic()
+                ->where('tanggal_mulai', '<=', $activityHorizon->toDateTimeString())
+                ->get()
+                ->map(fn (Activity $activity) => [$activity, $activity->nextOccurrence()])
+                ->filter(fn (array $entry) => $entry[1] && $entry[1]->lessThanOrEqualTo($activityHorizon))
+                ->sortBy(fn (array $entry) => $entry[1]->timestamp)
+                ->take(5)
+                ->map(fn (array $entry) => $entry[0]->publicSchedule($entry[1]))
+                ->values(),
 
             // Jadwal Khatib Jumat Berikutnya
             'next_jumat' => JumahSchedule::with(['khatib', 'imam', 'muadzin'])

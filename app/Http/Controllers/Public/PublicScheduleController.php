@@ -8,6 +8,7 @@ use App\Models\Activity;
 use App\Models\JumahSchedule;
 use App\Models\Khatib;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Inertia\Inertia;
 use Carbon\Carbon;
 
@@ -42,31 +43,35 @@ class PublicScheduleController extends Controller
      */
     public function pengajian(Request $request)
     {
-        $query = Activity::where('is_public', true)
-            ->where('status', 'dijadwalkan')
-            ->where('tanggal_mulai', '>=', now());
+        $query = Activity::upcomingPublic();
 
-        // Filter kategori
         if ($request->filled('kategori')) {
-            $query->where('kategori', $request->kategori);
+            $query->where('kategori', $request->input('kategori'));
+        }
+        if ($request->filled('search')) {
+            $pattern = '%'.$request->input('search').'%';
+            $query->where(fn ($query) => $query->where('nama', 'like', $pattern)->orWhere('deskripsi', 'like', $pattern));
         }
 
-        $activities = $query->orderBy('tanggal_mulai')->paginate(12);
+        $activities = $query->get()
+            ->map(fn (Activity $activity) => [$activity, $activity->nextOccurrence()])
+            ->filter(fn (array $entry) => $entry[1] !== null)
+            ->sortBy(fn (array $entry) => $entry[1]->timestamp);
+        $page = LengthAwarePaginator::resolveCurrentPage();
+        $items = $activities->forPage($page, 12)
+            ->map(fn (array $entry) => $entry[0]->publicSchedule($entry[1]))
+            ->values();
 
         return Inertia::render('Public/Schedule/Pengajian', [
-            'activities' => $activities->map(fn($a) => [
-                'id' => $a->id,
-                'nama' => $a->nama,
-                'deskripsi' => $a->deskripsi,
-                'kategori' => $a->kategori,
-                'tanggal' => $a->tanggal_mulai->translatedFormat('l, d F Y'),
-                'waktu' => $a->tanggal_mulai->format('H:i') . ' WIB',
-                'lokasi' => $a->lokasi,
-                'penanggung_jawab' => $a->penanggung_jawab,
-                'poster' => $a->poster ? asset('storage/' . $a->poster) : null,
+            'items' => new LengthAwarePaginator($items, $activities->count(), 12, $page, [
+                'path' => $request->url(),
+                'query' => $request->query(),
             ]),
+            'hero_title' => 'Jadwal Pengajian & Kegiatan',
+            'hero_description' => 'Jadwal kegiatan rutin dan acara mendatang di masjid.',
             'filters' => [
-                'kategori' => $request->kategori,
+                'kategori' => $request->input('kategori'),
+                'search' => $request->input('search'),
                 'kategori_list' => [
                     'pengajian' => 'Pengajian Rutin',
                     'kajian_akbar' => 'Kajian Akbar',
