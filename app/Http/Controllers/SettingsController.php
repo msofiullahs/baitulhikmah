@@ -152,6 +152,7 @@ class SettingsController extends Controller
     {
         return Inertia::render('Settings/Masjid', [
             'settings' => Setting::mosqueProfile(),
+            'officers' => Setting::MOSQUE_OFFICERS,
         ]);
     }
 
@@ -159,6 +160,12 @@ class SettingsController extends Controller
     {
         $link = 'nullable|url:http,https|max:2048';
         $image = 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048';
+        $officerRules = [];
+        foreach (array_keys(Setting::MOSQUE_OFFICERS) as $role) {
+            $officerRules[$role.'_nama'] = 'nullable|string|max:255';
+            $officerRules[$role.'_hp'] = ['nullable', 'string', 'regex:/^[1-9][0-9]{7,14}$/D'];
+        }
+
         $validated = $request->validate([
             'nama_masjid' => 'required|string|max:255',
             'nama_tamir' => 'nullable|string|max:255',
@@ -184,7 +191,7 @@ class SettingsController extends Controller
             'foto' => $image,
             'jam_buka' => 'nullable|date_format:H:i',
             'jam_tutup' => 'nullable|date_format:H:i',
-        ]);
+        ] + $officerRules);
 
         $disk = Storage::disk('public');
         $uploads = [];

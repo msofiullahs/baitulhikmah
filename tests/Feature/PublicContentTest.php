@@ -34,6 +34,35 @@ class PublicContentTest extends TestCase
         $this->get(route('public.contact'))->assertInertia(fn (Assert $page) => $page->where('map.embed', $embed));
     }
 
+    public function test_dashboard_officer_details_override_and_can_clear_legacy_contact_details(): void
+    {
+        config(['masjid.ketua.nama' => 'Ketua Lama', 'masjid.ketua.no_hp' => '0812-3456-7890']);
+        $user = User::factory()->create();
+        $user->givePermissionTo(Permission::findOrCreate('manage-settings', 'web'));
+        $this->actingAs($user);
+
+        $this->get(route('settings.masjid'))->assertInertia(fn (Assert $page) => $page
+            ->where('settings.ketua_nama', 'Ketua Lama')
+            ->where('settings.ketua_hp', '6281234567890'));
+
+        $this->post(route('settings.masjid.update'), [
+            'nama_masjid' => 'Masjid Uji',
+            'alamat' => 'Jalan Uji',
+            'kota' => 'Sidoarjo',
+            'provinsi' => 'Jawa Timur',
+            'ketua_nama' => null,
+            'ketua_hp' => null,
+            'sekretaris_nama' => 'Sekretaris Baru',
+            'sekretaris_hp' => '628111222333',
+        ])->assertSessionHasNoErrors();
+
+        $this->get(route('public.contact'))->assertInertia(fn (Assert $page) => $page
+            ->has('pengurus', 1)
+            ->where('pengurus.0.jabatan', 'Sekretaris')
+            ->where('pengurus.0.nama', 'Sekretaris Baru')
+            ->where('pengurus.0.no_hp', '628111222333'));
+    }
+
     public function test_published_announcement_data_is_available_on_the_list_and_detail_pages(): void
     {
         $announcement = Announcement::create([

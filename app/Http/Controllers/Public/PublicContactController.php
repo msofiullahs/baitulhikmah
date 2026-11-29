@@ -10,31 +10,28 @@ class PublicContactController extends Controller
 {
     public function index()
     {
+        $profile = Setting::mosqueProfile();
+        $officers = [];
+
+        foreach (Setting::MOSQUE_OFFICERS as $role => $label) {
+            $name = $profile[$role.'_nama'];
+            $phone = $profile[$role.'_hp'];
+            $phone = is_string($phone) && preg_match('/^[1-9][0-9]{7,14}$/D', $phone) ? $phone : null;
+
+            if (filled($name) || $phone) {
+                $officers[] = ['jabatan' => $label, 'nama' => $name, 'no_hp' => $phone];
+            }
+        }
+
         return Inertia::render('Public/Contact', [
-            'map' => $this->map(),
-            'pengurus' => [
-                [
-                    'jabatan' => 'Ketua Ta\'mir',
-                    'nama' => config('masjid.ketua.nama'),
-                    'no_hp' => config('masjid.ketua.no_hp'),
-                ],
-                [
-                    'jabatan' => 'Sekretaris',
-                    'nama' => config('masjid.sekretaris.nama'),
-                    'no_hp' => config('masjid.sekretaris.no_hp'),
-                ],
-                [
-                    'jabatan' => 'Bendahara',
-                    'nama' => config('masjid.bendahara.nama'),
-                    'no_hp' => config('masjid.bendahara.no_hp'),
-                ],
-            ],
+            'map' => $this->map($profile),
+            'pengurus' => $officers,
         ]);
     }
-    private function map(): array
+
+    private function map(array $profile): array
     {
         $social = Setting::groupValues('social');
-        $profile = Setting::mosqueProfile();
         $latitude = $profile['latitude'] ?? null;
         $longitude = $profile['longitude'] ?? null;
         $location = is_numeric($latitude) && is_numeric($longitude)

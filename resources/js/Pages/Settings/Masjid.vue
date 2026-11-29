@@ -104,6 +104,26 @@
                     </div>
                 </div>
 
+                <fieldset class="border-t pt-6">
+                    <legend class="px-1 text-lg font-medium">Pengurus Ta’mir</legend>
+                    <p class="mb-4 text-sm text-gray-600">
+                        Data ini tampil di halaman Kontak. Gunakan kode negara untuk WhatsApp, misalnya 6281234567890.
+                    </p>
+                    <div v-for="(label, role) in officers" :key="role" class="mb-4 grid gap-3 sm:grid-cols-2">
+                        <div>
+                            <label :for="role + '-nama'" class="block text-sm font-medium text-gray-700">Nama {{ label }}</label>
+                            <input :id="role + '-nama'" v-model="form[role + '_nama']" type="text" maxlength="255"
+                                   class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                        </div>
+                        <div>
+                            <label :for="role + '-hp'" class="block text-sm font-medium text-gray-700">WhatsApp {{ label }}</label>
+                            <input :id="role + '-hp'" v-model="form[role + '_hp']" type="tel" inputmode="numeric" pattern="[1-9][0-9]{7,14}"
+                                   placeholder="6281234567890"
+                                   class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+                        </div>
+                    </div>
+                </fieldset>
+
                 <!-- Social Media -->
                 <div class="border-b pb-4">
                     <h3 class="text-lg font-medium mb-4">Social Media</h3>
@@ -205,12 +225,16 @@ import AdminLayout from '@/Layouts/AdminLayout.vue';
 
 const props = defineProps({
     settings: Object,
+    officers: Object,
 });
 
 const logoInput = ref(null);
 const fotoInput = ref(null);
 
+const officerFields = Object.keys(props.officers).flatMap(role => [role + '_nama', role + '_hp']);
+
 const form = useForm({
+    ...Object.fromEntries(officerFields.map(field => [field, props.settings[field] ?? ''])),
     nama_masjid: props.settings.nama_masjid ?? '',
     nama_tamir: props.settings.nama_tamir ?? '',
     sejarah: props.settings.sejarah ?? '',

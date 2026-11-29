@@ -6,6 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 
 class Setting extends Model
 {
+    public const MOSQUE_OFFICERS = [
+        'ketua' => "Ketua Ta’mir",
+        'sekretaris' => 'Sekretaris',
+        'bendahara' => 'Bendahara',
+    ];
+
     protected $fillable = ['key', 'value', 'type', 'group', 'description'];
 
     protected $casts = [
@@ -79,6 +85,12 @@ class Setting extends Model
             'jam_buka' => '04:00',
             'jam_tutup' => '22:00',
         ];
+
+        foreach (array_keys(self::MOSQUE_OFFICERS) as $role) {
+            $defaults[$role.'_nama'] = config("masjid.$role.nama");
+            $phone = preg_replace('/[+\s().-]+/', '', (string) config("masjid.$role.no_hp"));
+            $defaults[$role.'_hp'] = str_starts_with($phone, '0') ? '62'.substr($phone, 1) : $phone;
+        }
 
         $legacyFields = array_flip([
             'nama_masjid', 'nama_tamir', 'alamat', 'kota', 'provinsi', 'kode_pos',

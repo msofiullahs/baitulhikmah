@@ -81,15 +81,15 @@ const submitContact = () => {
           </div>
 
           <!-- Pengurus -->
-          <div class="mt-8 pt-8 border-t">
+          <div v-if="pengurus.length" class="mt-8 pt-8 border-t">
             <h3 class="font-semibold text-gray-800 mb-4">Pengurus Ta'mir</h3>
             <div class="space-y-3">
-              <div v-for="(p, index) in pengurus" :key="index" class="flex justify-between items-center pb-2 border-b last:border-0">
+              <div v-for="p in pengurus" :key="p.jabatan" class="flex justify-between items-center pb-2 border-b last:border-0">
                 <div>
                   <p class="font-medium text-gray-800">{{ p.jabatan }}</p>
-                  <p class="text-sm text-gray-600">{{ p.nama }}</p>
+                  <p v-if="p.nama" class="text-sm text-gray-600">{{ p.nama }}</p>
                 </div>
-                <a v-if="p.no_hp" :href="'https://wa.me/' + p.no_hp" target="_blank" class="text-primary hover:text-primary-light text-sm font-medium">Hubungi</a>
+                <a v-if="p.no_hp" :href="'https://wa.me/' + p.no_hp" target="_blank" rel="noopener noreferrer" class="text-primary hover:text-primary-light text-sm font-medium">Hubungi</a>
               </div>
             </div>
           </div>
