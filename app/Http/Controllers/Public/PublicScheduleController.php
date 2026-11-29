@@ -73,7 +73,6 @@ class PublicScheduleController extends Controller
                 'search' => $request->input('search'),
                 'kategori_list' => [
                     'pengajian' => 'Pengajian Rutin',
-                    'kelas-tahsin' => 'Kelas Tahsin',
                     'kajian_akbar' => 'Kajian Akbar',
                     'phbi' => 'Peringatan Hari Besar Islam',
                     'rapat' => 'Rapat',

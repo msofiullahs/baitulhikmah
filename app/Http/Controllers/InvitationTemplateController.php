@@ -28,7 +28,7 @@ class InvitationTemplateController extends Controller
     {
         $validated = $request->validate([
             'nama' => 'required|string|max:255',
-            'kategori' => 'required|in:pengajian,kelas-tahsin,rapat,phbi,maulid,nikahan,halal_bihalal,kajian_akbar',
+            'kategori' => 'required|in:pengajian,rapat,phbi,maulid,nikahan,halal_bihalal,kajian_akbar',
             'deskripsi' => 'nullable|string',
             'warna_tema' => 'nullable|string|max:20',
             'preview_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
@@ -47,7 +47,7 @@ class InvitationTemplateController extends Controller
     {
         $validated = $request->validate([
             'nama' => 'required|string|max:255',
-            'kategori' => 'required|in:pengajian,kelas-tahsin,rapat,phbi,maulid,nikahan,halal_bihalal,kajian_akbar',
+            'kategori' => 'required|in:pengajian,rapat,phbi,maulid,nikahan,halal_bihalal,kajian_akbar',
             'deskripsi' => 'nullable|string',
             'warna_tema' => 'nullable|string|max:20',
             'preview_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',

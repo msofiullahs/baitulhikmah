@@ -40,7 +40,6 @@ const form = useForm({
 
 const categories = [
   { value: 'pengajian', label: 'Pengajian' },
-  { value: 'kelas-tahsin', label: 'Kelas Tahsin' },
   { value: 'rapat', label: 'Rapat' },
   { value: 'phbi', label: 'PHBI' },
   { value: 'kajian_akbar', label: 'Kajian Akbar' },
