@@ -11,6 +11,12 @@ defineProps({
 
 const page = usePage();
 const profile = computed(() => page.props.mosqueProfile);
+const socialLinks = computed(() => [
+  { key: 'facebook', label: 'Facebook' },
+  { key: 'instagram', label: 'Instagram' },
+  { key: 'youtube', label: 'YouTube' },
+  { key: 'tiktok', label: 'TikTok' },
+].filter(({ key }) => profile.value[key]));
 
 const form = useForm({
   nama: '',
@@ -95,13 +101,14 @@ const submitContact = () => {
           </div>
 
           <!-- Social Media -->
-          <div class="mt-8 pt-8 border-t">
-            <h3 class="font-semibold text-gray-800 mb-4">Ikuti Kami di Media Sosial</h3>
-            <div class="flex gap-3">
-              <a v-if="profile.facebook" :href="profile.facebook" target="_blank" class="w-10 h-10 bg-primary text-white rounded-full flex items-center justify-center hover:bg-primary-light transition">FB</a>
-              <a v-if="profile.instagram" :href="profile.instagram" target="_blank" class="w-10 h-10 bg-primary text-white rounded-full flex items-center justify-center hover:bg-primary-light transition">IG</a>
-              <a v-if="profile.youtube" :href="profile.youtube" target="_blank" class="w-10 h-10 bg-primary text-white rounded-full flex items-center justify-center hover:bg-primary-light transition">YT</a>
-              <a v-if="profile.tiktok" :href="profile.tiktok" target="_blank" class="w-10 h-10 bg-primary text-white rounded-full flex items-center justify-center hover:bg-primary-light transition">TT</a>
+          <div v-if="socialLinks.length" class="mt-8 border-t pt-8">
+            <h3 class="mb-4 font-semibold text-gray-800">Ikuti Kami di Media Sosial</h3>
+            <div class="flex flex-wrap gap-3">
+              <a v-for="{ key, label } in socialLinks" :key="key" :href="profile[key]" :aria-label="label" :title="label"
+                 target="_blank" rel="noopener noreferrer"
+                 class="flex h-11 w-11 items-center justify-center rounded-full bg-primary transition hover:bg-primary-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                <img :src="`/assets/social/${key}.svg`" alt="" class="h-5 w-5" />
+              </a>
             </div>
           </div>
         </div>

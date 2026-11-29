@@ -35,7 +35,7 @@ const navItems = [
       <div class="max-w-7xl mx-auto px-4">
         <div class="flex h-16 items-center justify-between gap-3">
           <Link :href="route('public.home')" class="flex min-w-0 items-center">
-            <img :src="profile.logo_url || '/assets/mbh-horizontal.png'" :alt="profile.nama_masjid" class="h-11 w-auto max-w-full object-contain object-left sm:h-14" />
+            <img src="/assets/mbh-horizontal.png" :alt="profile.nama_masjid" class="h-11 w-auto max-w-full object-contain object-left sm:h-14" />
           </Link>
 
           <!-- Desktop Menu -->
