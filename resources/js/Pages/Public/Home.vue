@@ -235,7 +235,7 @@ const sholatTimes = [
     </section>
 
     <!-- Pengumuman -->
-    <section class="max-w-7xl mx-auto px-4 pb-16">
+    <section class="max-w-7xl mx-auto px-4 py-16">
       <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mb-8">
         <div class="flex items-center gap-3">
           <MegaphoneIcon class="w-6 h-6 text-[#0d5c3e]" />
