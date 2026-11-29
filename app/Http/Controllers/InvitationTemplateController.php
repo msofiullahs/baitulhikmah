@@ -3,12 +3,18 @@
 namespace App\Http\Controllers;
 
 use App\Models\InvitationTemplate;
+use App\Support\PublicUploads;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Storage;
 
 class InvitationTemplateController extends Controller
 {
+    private const UPLOADS = [
+        'preview_image' => 'templates/invitations/previews',
+        'file_template' => 'templates/invitations/files',
+    ];
+
     public function index()
     {
         $templates = InvitationTemplate::orderBy('kategori')->orderBy('nama')->get();
@@ -22,7 +28,7 @@ class InvitationTemplateController extends Controller
     {
         $validated = $request->validate([
             'nama' => 'required|string|max:255',
-            'kategori' => 'required|string|max:100',
+            'kategori' => 'required|in:pengajian,rapat,phbi,maulid,nikahan,halal_bihalal,kajian_akbar',
             'deskripsi' => 'nullable|string',
             'warna_tema' => 'nullable|string|max:20',
             'preview_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
@@ -30,17 +36,9 @@ class InvitationTemplateController extends Controller
             'is_active' => 'boolean',
         ]);
 
-        $validated['is_active'] = $request->has('is_active');
+        $validated['is_active'] = $request->boolean('is_active', true);
 
-        if ($request->hasFile('preview_image')) {
-            $validated['preview_image'] = $request->file('preview_image')->store('templates/invitations/previews', 'public');
-        }
-
-        if ($request->hasFile('file_template')) {
-            $validated['file_template'] = $request->file('file_template')->store('templates/invitations/files', 'public');
-        }
-
-        InvitationTemplate::create($validated);
+        PublicUploads::save(new InvitationTemplate, $validated, self::UPLOADS);
 
         return redirect()->route('invitation-templates.index')->with('success', 'Template undangan berhasil ditambahkan.');
     }
@@ -49,7 +47,7 @@ class InvitationTemplateController extends Controller
     {
         $validated = $request->validate([
             'nama' => 'required|string|max:255',
-            'kategori' => 'required|string|max:100',
+            'kategori' => 'required|in:pengajian,rapat,phbi,maulid,nikahan,halal_bihalal,kajian_akbar',
             'deskripsi' => 'nullable|string',
             'warna_tema' => 'nullable|string|max:20',
             'preview_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
@@ -57,25 +55,7 @@ class InvitationTemplateController extends Controller
             'is_active' => 'boolean',
         ]);
 
-        $validated['is_active'] = $request->has('is_active');
-
-        if ($request->hasFile('preview_image')) {
-            // Hapus file lama jika ada
-            if ($invitationTemplate->preview_image) {
-                Storage::disk('public')->delete($invitationTemplate->preview_image);
-            }
-            $validated['preview_image'] = $request->file('preview_image')->store('templates/invitations/previews', 'public');
-        }
-
-        if ($request->hasFile('file_template')) {
-            // Hapus file lama jika ada
-            if ($invitationTemplate->file_template) {
-                Storage::disk('public')->delete($invitationTemplate->file_template);
-            }
-            $validated['file_template'] = $request->file('file_template')->store('templates/invitations/files', 'public');
-        }
-
-        $invitationTemplate->update($validated);
+        PublicUploads::save($invitationTemplate, $validated, self::UPLOADS);
 
         return redirect()->route('invitation-templates.index')->with('success', 'Template undangan berhasil diperbarui.');
     }

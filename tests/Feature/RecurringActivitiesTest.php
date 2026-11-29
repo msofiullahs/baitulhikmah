@@ -46,8 +46,25 @@ class RecurringActivitiesTest extends TestCase
             ->where('items.data.2.tanggal', 'Rabu, 30 Desember 2026'));
 
         $this->get(route('public.home'))->assertInertia(fn (Assert $page) => $page
-            ->has('upcoming_activities', 2)
+            ->has('upcoming_activities', 3)
             ->where('upcoming_activities.0.recurrence_label', 'Mingguan · Senin'));
+    }
+
+    public function test_public_one_off_activity_is_visible_for_its_scheduled_day(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-11-29 12:00', 'Asia/Jakarta'));
+        $this->actingAs(User::factory()->create());
+
+        $this->post(route('activities.store'), [
+            'nama' => 'Kegiatan Hari Ini',
+            'tanggal_mulai' => '2026-11-29',
+        ] + $this->activityData())->assertSessionHasNoErrors();
+
+        $this->get(route('public.home'))->assertInertia(fn (Assert $page) => $page
+            ->where('upcoming_activities.0.nama', 'Kegiatan Hari Ini')
+            ->where('upcoming_activities.0.waktu', null));
+        $this->get(route('public.schedule.pengajian'))->assertInertia(fn (Assert $page) => $page
+            ->where('items.data.0.nama', 'Kegiatan Hari Ini'));
     }
 
     public function test_recurrence_is_validated_and_can_be_removed(): void

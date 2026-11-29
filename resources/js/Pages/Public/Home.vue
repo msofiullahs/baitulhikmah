@@ -189,12 +189,12 @@ const sholatTimes = [
         </div>
         <div v-if="upcoming_activities.length" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           <div v-for="act in upcoming_activities" :key="act.id" class="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-lg transition border border-gray-100">
-            <div class="h-40 bg-gradient-to-br from-[#0d5c3e] to-[#1a7a52] flex items-center justify-center text-white text-4xl"></div>
+            <img v-if="act.poster" :src="act.poster" alt="" loading="lazy" class="h-40 w-full object-cover" />
             <div class="p-5">
               <span class="text-xs text-[#0d5c3e] font-semibold uppercase">{{ act.kategori }}</span>
               <h3 class="font-bold text-lg text-gray-800 mt-1">{{ act.nama }}</h3>
               <p v-if="act.recurrence_label" class="mt-2 text-sm font-semibold text-[#0d5c3e]">{{ act.recurrence_label }}</p>
-              <p class="mt-2 text-sm text-gray-500">{{ act.tanggal }} · {{ act.waktu }}</p>
+              <p class="mt-2 text-sm text-gray-500">{{ act.tanggal }}<span v-if="act.waktu"> · {{ act.waktu }}</span></p>
               <p class="text-sm text-gray-500 flex items-center gap-1 mt-1"><MapPinIcon class="w-4 h-4" /> {{ act.lokasi }}</p>
             </div>
           </div>
@@ -238,14 +238,17 @@ const sholatTimes = [
         </div>
         <Link :href="route('public.announcements')" class="text-[#0d5c3e] font-semibold hover:underline text-sm">Lihat Semua →</Link>
       </div>
-      <div class="grid md:grid-cols-3 gap-6">
+      <div v-if="announcements.length" class="grid md:grid-cols-3 gap-6">
         <div v-for="ann in announcements" :key="ann.id" class="bg-white rounded-xl shadow-sm p-6 border-l-4" :class="ann.tipe === 'urgent' ? 'border-red-500' : 'border-[#0d5c3e]'">
           <span v-if="ann.tipe === 'urgent'" class="inline-block px-2 py-1 bg-red-100 text-red-700 text-xs font-semibold rounded mb-2">PENTING</span>
-          <h3 class="font-bold text-lg text-gray-800 mb-2">{{ ann.judul }}</h3>
+          <h3 class="mb-2 text-lg font-bold text-gray-800">
+            <Link :href="route('public.announcements.show', ann.id)" class="hover:underline">{{ ann.judul }}</Link>
+          </h3>
           <p class="text-sm text-gray-600 line-clamp-3">{{ ann.isi }}</p>
-          <p class="text-xs text-gray-400 mt-4">{{ ann.published_at }}</p>
+          <p v-if="ann.published_at" class="mt-4 text-xs text-gray-500">{{ ann.published_at }} WIB</p>
         </div>
       </div>
+      <p v-else class="py-8 text-center text-gray-500">Belum ada pengumuman yang terbit.</p>
     </section>
   </PublicLayout>
 </template>

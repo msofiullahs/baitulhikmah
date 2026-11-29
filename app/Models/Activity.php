@@ -30,12 +30,14 @@ class Activity extends Model
 
     public function scopeUpcomingPublic(Builder $query): Builder
     {
+        $today = today('Asia/Jakarta')->toDateString();
+
         return $query->where('is_public', true)->where('status', 'dijadwalkan')
-            ->where(function (Builder $query) {
-                $query->where(fn (Builder $oneOff) => $oneOff->whereNull('recurrence')->where('tanggal_mulai', '>=', now()))
+            ->where(function (Builder $query) use ($today) {
+                $query->where(fn (Builder $oneOff) => $oneOff->whereNull('recurrence')->whereDate('tanggal_mulai', '>=', $today))
                     ->orWhere(fn (Builder $routine) => $routine->whereNotNull('recurrence')
                         ->where(fn (Builder $range) => $range->whereNull('tanggal_selesai')
-                            ->orWhereDate('tanggal_selesai', '>=', today('Asia/Jakarta')->toDateString())));
+                            ->orWhereDate('tanggal_selesai', '>=', $today)));
             });
     }
 
@@ -87,7 +89,7 @@ class Activity extends Model
             'deskripsi' => $this->deskripsi,
             'kategori' => $this->kategori,
             'tanggal' => $occurrence->locale('id')->translatedFormat('l, d F Y'),
-            'waktu' => $this->recurrence_time ?? $occurrence->format('H:i').' WIB',
+            'waktu' => $this->recurrence_time ?? ($occurrence->format('H:i') === '00:00' ? null : $occurrence->format('H:i').' WIB'),
             'lokasi' => $this->lokasi,
             'recurrence_label' => $this->recurrenceLabel(),
             'poster' => $this->poster ? asset('storage/'.$this->poster) : null,

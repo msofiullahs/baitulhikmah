@@ -4,6 +4,7 @@ import { router, Link, Head, useForm } from '@inertiajs/vue3';
 import { PlusIcon, MagnifyingGlassIcon, PencilIcon, TrashIcon, EyeIcon, XMarkIcon } from '@heroicons/vue/24/outline';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
 import Modal from '@/Components/Modal.vue';
+import UploadField from '@/Components/UploadField.vue';
 import Pagination from '@/Components/Pagination.vue';
 
 const props = defineProps({
@@ -298,14 +299,14 @@ const applyFilter = () => {
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Poster (opsional)</label>
-          <input type="file" @input="form.poster = $event.target.files[0]" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white hover:file:bg-primary-light">
-          <span v-if="form.errors.poster" class="text-red-500 text-xs">{{ form.errors.poster }}</span>
+          <label for="activity-poster" class="block text-sm font-medium text-gray-700 mb-1">Poster (opsional)</label>
+          <UploadField id="activity-poster" v-model="form.poster" accept="image/*"
+                       :saved-path="editingItem?.poster" :error="form.errors.poster" />
         </div>
 
         <div class="flex items-center gap-2">
           <input v-model="form.is_public" type="checkbox" id="is_public" class="text-primary focus:ring-primary">
-          <label for="is_public" class="text-sm text-gray-700">Tampilkan di website publik</label>
+          <label for="is_public" class="text-sm text-gray-700">Tampilkan di website publik saat status Dijadwalkan</label>
         </div>
 
         <ul v-if="form.hasErrors" role="alert" class="list-disc pl-5 text-sm text-red-600">

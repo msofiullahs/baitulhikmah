@@ -6,6 +6,7 @@ use App\Models\Transaction;
 use App\Models\Cashbox;
 use App\Models\TransactionCategory;
 use App\Models\Jamaah;
+use App\Support\PublicUploads;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Auth;
@@ -67,18 +68,13 @@ class TransactionController extends Controller
             'metode' => 'required|in:tunai,transfer,qris,lainnya',
         ]);
 
-        // Handle file upload
-        if ($request->hasFile('bukti')) {
-            $validated['bukti'] = $request->file('bukti')->store('transactions', 'public');
-        }
-
         $validated['no_transaksi'] = 'TRX-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4));
         $validated['status'] = 'approved'; // Bisa diubah jadi 'pending' jika butuh approval workflow
         $validated['created_by'] = Auth::id();
         $validated['approved_by'] = Auth::id();
         $validated['approved_at'] = now();
 
-        Transaction::create($validated);
+        PublicUploads::save(new Transaction, $validated, ['bukti' => 'transactions']);
 
         return redirect()->route('transactions.index')->with('success', 'Transaksi berhasil ditambahkan.');
     }
@@ -96,15 +92,7 @@ class TransactionController extends Controller
             'metode' => 'required|in:tunai,transfer,qris,lainnya',
         ]);
 
-        if ($request->hasFile('bukti')) {
-            // Hapus file lama jika ada
-            if ($transaction->bukti) {
-                \Storage::disk('public')->delete($transaction->bukti);
-            }
-            $validated['bukti'] = $request->file('bukti')->store('transactions', 'public');
-        }
-
-        $transaction->update($validated);
+        PublicUploads::save($transaction, $validated, ['bukti' => 'transactions']);
 
         return redirect()->route('transactions.index')->with('success', 'Transaksi berhasil diperbarui.');
     }

@@ -4,6 +4,7 @@ import { router, Link, Head, useForm } from '@inertiajs/vue3';
 import { PlusIcon, MagnifyingGlassIcon, EyeIcon, PencilIcon, TrashIcon, XMarkIcon, CogIcon } from '@heroicons/vue/24/outline';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
 import Modal from '@/Components/Modal.vue';
+import UploadField from '@/Components/UploadField.vue';
 import Pagination from '@/Components/Pagination.vue';
 
 const props = defineProps({
@@ -36,34 +37,38 @@ const form = useForm({
 const openCreate = () => {
   editMode.value = false;
   editingItem.value = null;
-  form.reset();
+  form.resetAndClearErrors();
   form.jenis = 'pemasukan';
   form.tanggal = new Date().toISOString().split('T')[0];
   modalOpen.value = true;
 };
 
 const openEdit = (trx) => {
+  form.resetAndClearErrors();
   editMode.value = true;
   editingItem.value = trx;
-  form.cashbox_id = trx.cashbox.id;
-  form.category_id = trx.category.id;
+  form.cashbox_id = trx.cashbox_id;
+  form.category_id = trx.category_id;
   form.jenis = trx.jenis;
   form.jumlah = trx.jumlah;
-  form.tanggal = trx.tanggal;
+  form.tanggal = trx.tanggal?.slice(0, 10) ?? '';
   form.keterangan = trx.keterangan;
   form.metode = trx.metode;
   modalOpen.value = true;
 };
 
 const submit = () => {
-  if (editMode.value) {
-    form.put(route('transactions.update', editingItem.value.id), {
-      onSuccess: () => { modalOpen.value = false; form.reset(); },
+  const options = { onSuccess: () => { modalOpen.value = false; form.resetAndClearErrors(); } };
+
+  if (editMode.value && form.bukti) {
+    form.transform(data => ({ ...data, _method: 'PUT' })).post(route('transactions.update', editingItem.value.id), {
+      ...options,
+      onFinish: () => form.transform(data => data),
     });
+  } else if (editMode.value) {
+    form.put(route('transactions.update', editingItem.value.id), options);
   } else {
-    form.post(route('transactions.store'), {
-      onSuccess: () => { modalOpen.value = false; form.reset(); },
-    });
+    form.post(route('transactions.store'), options);
   }
 };
 
@@ -250,9 +255,9 @@ const filteredCategories = computed(() => {
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Bukti (opsional)</label>
-          <input type="file" @input="form.bukti = $event.target.files[0]" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white hover:file:bg-primary-light">
-          <span v-if="form.errors.bukti" class="text-red-500 text-xs">{{ form.errors.bukti }}</span>
+          <label for="transaction-proof" class="block text-sm font-medium text-gray-700 mb-1">Bukti (opsional)</label>
+          <UploadField id="transaction-proof" v-model="form.bukti" accept="image/jpeg,image/png,application/pdf"
+                       :saved-path="editingItem?.bukti" :error="form.errors.bukti" />
         </div>
 
         <div class="flex justify-end gap-3 pt-4 border-t">

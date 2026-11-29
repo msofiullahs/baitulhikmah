@@ -4,6 +4,7 @@ import { router, Head, useForm } from '@inertiajs/vue3';
 import { PlusIcon, MagnifyingGlassIcon, PencilIcon, TrashIcon, UserIcon, PhoneIcon, MapPinIcon } from '@heroicons/vue/24/outline';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
 import Modal from '@/Components/Modal.vue';
+import UploadField from '@/Components/UploadField.vue';
 import Pagination from '@/Components/Pagination.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
@@ -45,12 +46,13 @@ const form = useForm({
 const openCreateModal = () => {
   editMode.value = false;
   selectedJamaah.value = null;
-  form.reset();
+  form.resetAndClearErrors();
   form.category_ids = [];
   modalOpen.value = true;
 };
 
 const openEditModal = (jamaah) => {
+  form.resetAndClearErrors();
   editMode.value = true;
   selectedJamaah.value = jamaah;
   form.nama = jamaah.nama;
@@ -73,16 +75,17 @@ const openEditModal = (jamaah) => {
 };
 
 const submit = () => {
-  if (editMode.value && selectedJamaah.value) {
-    form.put(route('jamaah.update', selectedJamaah.value.id), {
-      onSuccess: () => { modalOpen.value = false; form.reset(); },
-      onError: () => {},
+  const options = { onSuccess: () => { modalOpen.value = false; form.resetAndClearErrors(); } };
+
+  if (editMode.value && form.foto) {
+    form.transform(data => ({ ...data, _method: 'PUT' })).post(route('jamaah.update', selectedJamaah.value.id), {
+      ...options,
+      onFinish: () => form.transform(data => data),
     });
+  } else if (editMode.value) {
+    form.put(route('jamaah.update', selectedJamaah.value.id), options);
   } else {
-    form.post(route('jamaah.store'), {
-      onSuccess: () => { modalOpen.value = false; form.reset(); },
-      onError: () => {},
-    });
+    form.post(route('jamaah.store'), options);
   }
 };
 
@@ -322,11 +325,8 @@ const searchJamaah = () => {
         <!-- Foto -->
         <div>
           <InputLabel for="foto" value="Foto Jamaah" />
-          <input id="foto" type="file" @input="form.foto = $event.target.files[0]" accept="image/*" class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-primary-light file:text-white hover:file:bg-primary" />
-          <InputError :message="form.errors.foto" class="mt-1" />
-          <div v-if="editMode && selectedJamaah?.foto" class="mt-2">
-            <img :src="`/storage/${selectedJamaah.foto}`" alt="Foto saat ini" class="w-20 h-20 object-cover rounded-lg">
-          </div>
+          <UploadField id="foto" v-model="form.foto" accept="image/*"
+                       :saved-path="selectedJamaah?.foto" :error="form.errors.foto" />
         </div>
 
         <div class="flex justify-end gap-3 pt-4 border-t">

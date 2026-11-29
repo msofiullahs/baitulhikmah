@@ -3,6 +3,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Jamaah;
 use App\Models\CategoryJamaah;
+use App\Support\PublicUploads;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Auth;
@@ -48,14 +49,11 @@ class JamaahController extends Controller
             'foto' => 'nullable|image|max:2048',
         ]);
 
-        if ($request->hasFile('foto')) {
-            $validated['foto'] = $request->file('foto')->store('jamaah', 'public');
-        }
         
         $validated['status'] = $validated['status'] ?? 'aktif';
         $validated['created_by'] = Auth::id();
 
-        $jamaah = Jamaah::create($validated);
+        $jamaah = PublicUploads::save(new Jamaah, $validated, ['foto' => 'jamaah']);
         if (!empty($validated['category_ids'])) {
             $jamaah->categories()->sync($validated['category_ids']);
         }
@@ -85,12 +83,7 @@ class JamaahController extends Controller
             'foto' => 'nullable|image|max:2048',
         ]);
 
-        if ($request->hasFile('foto')) {
-            if ($jamaah->foto) \Storage::disk('public')->delete($jamaah->foto);
-            $validated['foto'] = $request->file('foto')->store('jamaah', 'public');
-        }
-
-        $jamaah->update($validated);
+        PublicUploads::save($jamaah, $validated, ['foto' => 'jamaah']);
         if (isset($validated['category_ids'])) {
             $jamaah->categories()->sync($validated['category_ids']);
         }

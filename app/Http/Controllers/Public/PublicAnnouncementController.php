@@ -11,8 +11,7 @@ class PublicAnnouncementController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Announcement::where('status', 'published')
-            ->where(fn ($q) => $q->whereNull('expired_at')->orWhere('expired_at', '>=', now()));
+        $query = Announcement::visibleOnWebsite();
 
         if ($request->filled('tipe')) {
             $query->where('tipe', $request->input('tipe'));
@@ -22,12 +21,8 @@ class PublicAnnouncementController extends Controller
             $query->where('judul', 'like', '%'.$request->input('search').'%');
         }
 
-        $announcements = $query->latest('published_at')->paginate(12)->withQueryString()
-            ->through(function (Announcement $announcement) {
-                $announcement->gambar = $announcement->gambar ? asset('storage/'.$announcement->gambar) : null;
-
-                return $announcement;
-            });
+        $announcements = $query->latest('published_at')->latest('id')->paginate(12)->withQueryString()
+            ->through(fn (Announcement $announcement) => $announcement->publicDetails());
 
         return Inertia::render('Public/Announcements/Index', [
             'items' => $announcements,
@@ -45,26 +40,12 @@ class PublicAnnouncementController extends Controller
         ]);
     }
 
-    public function show(Announcement $announcement)
+    public function show(string $announcement)
     {
-        // Validasi bahwa pengumuman masih aktif
-        if ($announcement->status !== 'published') {
-            abort(404);
-        }
-
-        if ($announcement->expired_at && $announcement->expired_at->isPast()) {
-            abort(404);
-        }
+        $record = Announcement::visibleOnWebsite()->findOrFail($announcement);
 
         return Inertia::render('Public/Announcements/Show', [
-            'announcement' => [
-                'id' => $announcement->id,
-                'judul' => $announcement->judul,
-                'isi' => $announcement->isi,
-                'tipe' => $announcement->tipe,
-                'gambar' => $announcement->gambar ? asset('storage/' . $announcement->gambar) : null,
-                'published_at' => $announcement->published_at?->translatedFormat('d F Y, H:i'),
-            ],
+            'announcement' => $record->publicDetails(),
         ]);
     }
 }

@@ -86,6 +86,12 @@ const filterUsers = () => {
   }, { preserveState: true });
 };
 
+const loginDateFormatter = new Intl.DateTimeFormat('id-ID', {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+  timeZone: 'Asia/Jakarta',
+});
+
 const roleBadge = (roles) => {
   if (!roles || roles.length === 0) return '<span class="text-gray-400">-</span>';
   return roles.map(r => `<span class="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-medium">${r.name}</span>`).join(' ');
@@ -149,7 +155,7 @@ const statusBadge = (isActive) => {
             <th class="px-6 py-3 text-left">Username</th>
             <th class="px-6 py-3 text-left">Role</th>
             <th class="px-6 py-3 text-center">Status</th>
-            <th class="px-6 py-3 text-center">Last Login</th>
+            <th class="px-6 py-3 text-center">Login Terakhir</th>
             <th class="px-6 py-3 text-center">Aksi</th>
           </tr>
         </thead>
@@ -170,8 +176,8 @@ const statusBadge = (isActive) => {
             <td class="px-6 py-4" v-html="roleBadge(user.roles)"></td>
             <td class="px-6 py-4 text-center" v-html="statusBadge(user.is_active)"></td>
             <td class="px-6 py-4 text-center text-xs">
-              <div v-if="user.last_login_at">{{ new Date(user.last_login_at).toLocaleDateString('id-ID') }}</div>
-              <div v-else class="text-gray-400">Belum pernah</div>
+              <div v-if="user.last_login_at">{{ loginDateFormatter.format(new Date(user.last_login_at)) }} WIB</div>
+              <div v-else class="text-gray-400">Belum tercatat</div>
             </td>
             <td class="px-6 py-4 text-center">
               <button @click="openEdit(user)" class="text-gray-400 hover:text-primary mx-1" title="Edit"><PencilIcon class="w-5 h-5 inline" /></button>

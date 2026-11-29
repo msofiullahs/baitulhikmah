@@ -84,6 +84,7 @@ Route::middleware([
 
     Route::resource('jamaah', JamaahController::class)->except(['create', 'show', 'edit']);
     Route::resource('transactions', TransactionController::class)->except(['create', 'show', 'edit']);
+    Route::get('assets/{asset}/qr', [AssetController::class, 'qr'])->name('assets.qr');
     Route::resource('assets', AssetController::class)->except(['create', 'show', 'edit']);
     Route::resource('activities', ActivityController::class)->except(['create', 'show', 'edit']);
     Route::resource('announcements', AnnouncementController::class)->except(['create', 'show', 'edit']);

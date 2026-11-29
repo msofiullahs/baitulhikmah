@@ -6,6 +6,7 @@ use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
@@ -36,13 +37,17 @@ class AuthenticationTest extends TestCase
     {
         $user = User::factory()->create();
 
+        $user->assignRole(Role::findOrCreate('Super Admin', 'web'));
+        $this->freezeSecond();
+
         $response = $this->post('/login', [
-            'email' => $user->email,
+            'username' => $user->username,
             'password' => 'password',
         ]);
 
         $this->assertAuthenticated();
         $response->assertRedirect(route('dashboard', absolute: false));
+        $this->assertTrue($user->fresh()->last_login_at->equalTo(now()));
     }
 
     public function test_users_can_not_authenticate_with_invalid_password(): void
@@ -50,10 +55,11 @@ class AuthenticationTest extends TestCase
         $user = User::factory()->create();
 
         $this->post('/login', [
-            'email' => $user->email,
+            'username' => $user->username,
             'password' => 'wrong-password',
         ]);
 
         $this->assertGuest();
+        $this->assertNull($user->fresh()->last_login_at);
     }
 }

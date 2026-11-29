@@ -6,11 +6,11 @@ use App\Models\Jamaah;
 use App\Models\Setting;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Support\PublicUploads;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Spatie\Activitylog\Models\Activity;
 use Throwable;
@@ -210,11 +210,7 @@ class SettingsController extends Controller
                 unset($validated[$field]);
 
                 if ($request->hasFile($field)) {
-                    $path = $request->file($field)->store('masjid', 'public');
-
-                    if ($path === false) {
-                        throw ValidationException::withMessages([$field => 'Gambar gagal diunggah.']);
-                    }
+                    $path = PublicUploads::store($request->file($field), 'masjid', $field);
 
                     $uploads[] = $path;
                     $validated[$field.'_url'] = '/storage/'.$path;

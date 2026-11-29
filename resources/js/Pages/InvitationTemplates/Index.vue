@@ -4,7 +4,7 @@
             <!-- Header -->
             <div class="flex justify-between items-center">
                 <h1 class="text-2xl font-bold text-gray-900">Kelola Template Undangan</h1>
-                <button @click="showModal = true" class="btn-primary">
+                <button @click="resetForm(); showModal = true" class="btn-primary">
                     <i class="fas fa-plus mr-2"></i>Tambah Template Baru
                 </button>
             </div>
@@ -32,7 +32,7 @@
                            class="flex-1 min-w-[200px] px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"/>
                     <select v-model="filterCategory" class="px-4 py-2 border rounded-lg">
                         <option value="">Semua Kategori</option>
-                        <option v-for="cat in uniqueCategories" :key="cat" :value="cat">{{ cat }}</option>
+                        <option v-for="cat in uniqueCategories" :key="cat" :value="cat">{{ categoryLabels[cat] || cat }}</option>
                     </select>
                 </div>
             </div>
@@ -58,7 +58,7 @@
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <span class="px-2 py-1 text-xs rounded-full bg-purple-100 text-purple-800">
-                                    {{ tpl.kategori }}
+                                    {{ categoryLabels[tpl.kategori] || tpl.kategori }}
                                 </span>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap">
@@ -115,15 +115,7 @@
                             <select v-model="form.kategori" required 
                                     class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
                                 <option value="">Pilih Kategori</option>
-                                <option value="Pengajian Rutin">Pengajian Rutin</option>
-                                <option value="Maulid/Isra Mi'raj">Maulid/Isra Mi'raj</option>
-                                <option value="Rapat Ta'mir">Rapat Ta'mir</option>
-                                <option value="Halal Bihalal">Halal Bihalal</option>
-                                <option value="Kajian Akbar">Kajian Akbar</option>
-                                <option value="Pernikahan">Pernikahan</option>
-                                <option value="Khitanan">Khitanan</option>
-                                <option value="Tahlilan">Tahlilan</option>
-                                <option value="Lainnya">Lainnya</option>
+                                <option v-for="(label, value) in categoryLabels" :key="value" :value="value">{{ label }}</option>
                             </select>
                         </div>
                     </div>
@@ -158,22 +150,23 @@
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-sm font-medium text-gray-700">Preview Image</label>
-                            <input type="file" @change="handlePreviewImage" accept="image/*"
-                                   class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"/>
+                            <label for="template-preview" class="block text-sm font-medium text-gray-700">Pratinjau gambar</label>
+                            <UploadField id="template-preview" v-model="form.preview_image" accept="image/jpeg,image/png,image/gif"
+                                         :saved-path="editingTemplate?.preview_image" :error="form.errors.preview_image" />
                             <p class="text-xs text-gray-500 mt-1">JPEG, PNG, GIF (max 2MB)</p>
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-gray-700">File Template</label>
-                            <input type="file" @change="handleFileTemplate" accept=".pdf,.doc,.docx"
-                                   class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"/>
+                            <label for="template-file" class="block text-sm font-medium text-gray-700">File Template</label>
+                            <UploadField id="template-file" v-model="form.file_template" accept=".pdf,.doc,.docx"
+                                         :saved-path="editingTemplate?.file_template" :error="form.errors.file_template" />
                             <p class="text-xs text-gray-500 mt-1">PDF, DOC, DOCX (max 5MB)</p>
                         </div>
                     </div>
 
                     <div class="flex justify-end gap-3 pt-4">
                         <button type="button" @click="showModal = false" class="btn-secondary">Batal</button>
-                        <button type="submit" class="btn-primary">{{ isEditing ? 'Update' : 'Simpan' }} Template</button>
+                        <p v-if="form.errors.kategori || form.errors.warna_tema" role="alert" class="text-sm text-red-600">{{ form.errors.kategori || form.errors.warna_tema }}</p>
+                        <button type="submit" :disabled="form.processing" class="btn-primary">{{ isEditing ? 'Update' : 'Simpan' }} Template</button>
                     </div>
                 </form>
             </Modal>
@@ -183,9 +176,10 @@
 
 <script setup>
 import { ref, computed } from 'vue';
-import { router } from '@inertiajs/vue3';
+import { router, useForm } from '@inertiajs/vue3';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
 import Modal from '@/Components/Modal.vue';
+import UploadField from '@/Components/UploadField.vue';
 
 const props = defineProps({
     templates: Array,
@@ -195,9 +189,9 @@ const showModal = ref(false);
 const search = ref('');
 const filterCategory = ref('');
 const isEditing = ref(false);
-const editingId = ref(null);
+const editingTemplate = ref(null);
 
-const form = ref({
+const form = useForm({
     nama: '',
     kategori: '',
     deskripsi: '',
@@ -206,6 +200,16 @@ const form = ref({
     preview_image: null,
     file_template: null,
 });
+
+const categoryLabels = {
+    pengajian: 'Pengajian Rutin',
+    rapat: "Rapat Ta'mir",
+    phbi: 'Hari Besar Islam',
+    maulid: 'Maulid',
+    nikahan: 'Pernikahan',
+    halal_bihalal: 'Halal Bihalal',
+    kajian_akbar: 'Kajian Akbar',
+};
 
 const uniqueCategories = computed(() => {
     const categories = new Set(props.templates.map(t => t.kategori));
@@ -234,71 +238,40 @@ const getStatusClass = (isActive) => {
 };
 
 const resetForm = () => {
-    form.value = {
-        nama: '',
-        kategori: '',
-        deskripsi: '',
-        warna_tema: '#4F46E5',
-        is_active: true,
-        preview_image: null,
-        file_template: null,
-    };
+    form.resetAndClearErrors();
     isEditing.value = false;
-    editingId.value = null;
-};
-
-const handlePreviewImage = (event) => {
-    form.value.preview_image = event.target.files[0];
-};
-
-const handleFileTemplate = (event) => {
-    form.value.file_template = event.target.files[0];
+    editingTemplate.value = null;
 };
 
 const submitForm = () => {
-    const formData = new FormData();
-    formData.append('nama', form.value.nama);
-    formData.append('kategori', form.value.kategori);
-    formData.append('deskripsi', form.value.deskripsi || '');
-    formData.append('warna_tema', form.value.warna_tema || '');
-    formData.append('is_active', form.value.is_active);
-    
-    if (form.value.preview_image) {
-        formData.append('preview_image', form.value.preview_image);
-    }
-    if (form.value.file_template) {
-        formData.append('file_template', form.value.file_template);
-    }
+    const options = {
+        onSuccess: () => {
+            showModal.value = false;
+            resetForm();
+        },
+    };
 
-    if (isEditing.value) {
-        router.put(route('invitation-templates.update', editingId.value), formData, {
-            onSuccess: () => {
-                showModal.value = false;
-                resetForm();
-            },
+    if (editingTemplate.value) {
+        form.transform(data => ({ ...data, _method: 'PUT' })).post(route('invitation-templates.update', editingTemplate.value.id), {
+            ...options,
+            onFinish: () => form.transform(data => data),
         });
     } else {
-        router.post(route('invitation-templates.store'), formData, {
-            onSuccess: () => {
-                showModal.value = false;
-                resetForm();
-            },
-        });
+        form.post(route('invitation-templates.store'), options);
     }
 };
 
 const editTemplate = (tpl) => {
-    form.value = {
+    resetForm();
+    Object.assign(form, {
         nama: tpl.nama,
         kategori: tpl.kategori,
         deskripsi: tpl.deskripsi || '',
         warna_tema: tpl.warna_tema || '#4F46E5',
         is_active: tpl.is_active,
-        preview_image: null,
-        file_template: null,
-    };
+    });
     isEditing.value = true;
-    editingId.value = tpl.id;
+    editingTemplate.value = tpl;
     showModal.value = true;
 };
 

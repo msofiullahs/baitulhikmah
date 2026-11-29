@@ -4,15 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\Asset;
 use App\Models\AssetCategory;
+use App\Support\PublicUploads;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Str;
 use Endroid\QrCode\Builder\Builder;
 use Endroid\QrCode\Encoding\Encoding;
-use Endroid\QrCode\ErrorCorrectionLevel\ErrorCorrectionLevelHigh;
-use Endroid\QrCode\Label\Label;
-use Endroid\QrCode\Logo\Logo;
-use Endroid\QrCode\RoundBlockSizeMode\RoundBlockSizeModeMargin;
+use Endroid\QrCode\ErrorCorrectionLevel;
+use Endroid\QrCode\RoundBlockSizeMode;
 use Endroid\QrCode\Writer\PngWriter;
 
 class AssetController extends Controller
@@ -66,51 +65,27 @@ class AssetController extends Controller
             'foto' => 'nullable|image|max:2048',
         ]);
 
-        $validated['kode_aset'] = 'AST-' . str_pad(Asset::count() + 1, 4, '0', STR_PAD_LEFT);
+        $validated['kode_aset'] = 'AST-'.strtoupper(Str::random(16));
         $validated['nilai_sisa'] = $validated['harga_perolehan'];
 
-        if ($request->hasFile('foto')) {
-            $validated['foto'] = $request->file('foto')->store('assets', 'public');
-        }
-
-        $asset = Asset::create($validated);
-
-        // ✅ Generate QR Code dengan endroid/qr-code
-        $this->generateAssetQrCode($asset);
+        PublicUploads::save(new Asset, $validated, ['foto' => 'assets']);
 
         return redirect()->route('assets.index')->with('success', 'Aset berhasil ditambahkan.');
     }
 
-    /**
-     * Generate QR Code untuk aset
-     */
-    private function generateAssetQrCode(Asset $asset): void
+    public function qr(Asset $asset)
     {
-        $qrContent = route('assets.show', $asset); // URL halaman detail aset
-        $qrFolder = 'qrcodes';
-        $qrFileName = "asset_{$asset->id}.png";
-        $qrRelativePath = "{$qrFolder}/{$qrFileName}";
-
-        // Pastikan folder ada
-        \Storage::disk('public')->makeDirectory($qrFolder);
-
-        // Build QR Code
         $result = Builder::create()
             ->writer(new PngWriter())
-            ->writerOptions([])
-            ->data($qrContent)
+            ->data(route('assets.index', ['search' => $asset->kode_aset]))
             ->encoding(new Encoding('UTF-8'))
-            ->errorCorrectionLevel(new ErrorCorrectionLevelHigh())
+            ->errorCorrectionLevel(ErrorCorrectionLevel::High)
             ->size(300)
             ->margin(10)
-            ->roundBlockSizeMode(new RoundBlockSizeModeMargin())
+            ->roundBlockSizeMode(RoundBlockSizeMode::Margin)
             ->build();
 
-        // Simpan ke storage
-        \Storage::disk('public')->put($qrRelativePath, $result->getString());
-
-        // Update path di database
-        $asset->update(['qr_code' => $qrRelativePath]);
+        return response($result->getString(), 200, ['Content-Type' => $result->getMimeType()]);
     }
 
     public function update(Request $request, Asset $asset)
@@ -128,12 +103,7 @@ class AssetController extends Controller
             'foto' => 'nullable|image|max:2048',
         ]);
 
-        if ($request->hasFile('foto')) {
-            if ($asset->foto) \Storage::disk('public')->delete($asset->foto);
-            $validated['foto'] = $request->file('foto')->store('assets', 'public');
-        }
-
-        $asset->update($validated);
+        PublicUploads::save($asset, $validated, ['foto' => 'assets']);
 
         return redirect()->route('assets.index')->with('success', 'Aset berhasil diperbarui.');
     }

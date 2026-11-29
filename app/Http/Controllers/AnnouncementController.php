@@ -2,8 +2,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Announcement;
+use Carbon\CarbonImmutable;
+use App\Support\PublicUploads;
 use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Auth;
 
@@ -27,18 +28,23 @@ class AnnouncementController extends Controller
 
     public function store(Request $request)
     {
-        Announcement::create($this->announcementData($request) + [
+        $data = $this->announcementData($request) + ['status' => 'published'];
+        PublicUploads::save(new Announcement, $data + [
             'created_by' => Auth::id(),
-            'status' => 'published',
-            'published_at' => now(),
-        ]);
+            'published_at' => $data['status'] === 'published' ? now() : null,
+        ], ['gambar' => 'announcements']);
 
-        return back()->with('success', 'Pengumuman berhasil dipublikasikan.');
+        return back()->with('success', 'Pengumuman berhasil disimpan.');
     }
 
     public function update(Request $request, Announcement $announcement)
     {
-        $announcement->update($this->announcementData($request));
+        $data = $this->announcementData($request);
+        $status = $data['status'] ?? $announcement->status;
+        if ($status === 'published' && (! $announcement->published_at || $announcement->status !== 'published')) {
+            $data['published_at'] = now();
+        }
+        PublicUploads::save($announcement, $data, ['gambar' => 'announcements']);
 
         return back()->with('success', 'Pengumuman berhasil diperbarui.');
     }
@@ -49,19 +55,17 @@ class AnnouncementController extends Controller
             'judul' => 'required|string|max:255',
             'isi' => 'required|string',
             'tipe' => 'required|in:umum,urgent,info_sholat',
+            'status' => 'sometimes|required|in:draft,published,archived',
+            'expired_at' => 'nullable|date_format:Y-m-d',
             'is_running_text' => 'boolean',
             'send_whatsapp' => 'boolean',
             'send_email' => 'boolean',
             'gambar' => 'nullable|image|max:2048',
         ]);
 
-        unset($validated['gambar']);
-        if ($request->hasFile('gambar')) {
-            $path = $request->file('gambar')->store('announcements', 'public');
-            if ($path === false) {
-                throw ValidationException::withMessages(['gambar' => 'Gambar gagal diunggah.']);
-            }
-            $validated['gambar'] = $path;
+        if (! empty($validated['expired_at'])) {
+            $validated['expired_at'] = CarbonImmutable::parse($validated['expired_at'], 'Asia/Jakarta')
+                ->endOfDay()->setTimezone(config('app.timezone'));
         }
 
         return $validated;

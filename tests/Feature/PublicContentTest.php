@@ -123,4 +123,28 @@ class PublicContentTest extends TestCase
             ->where('announcement.judul', 'Jadwal baru')
             ->where('announcement.isi', 'Isi pengumuman'));
     }
+
+    public function test_draft_can_be_published_and_expired_announcements_are_hidden_everywhere(): void
+    {
+        $this->travelTo(\Carbon\CarbonImmutable::parse('2026-11-29 14:00', 'Asia/Jakarta'));
+        $this->actingAs(User::factory()->create());
+        $data = ['judul' => 'Informasi Uji', 'isi' => 'Isi pengumuman', 'tipe' => 'umum'];
+
+        $this->post(route('announcements.store'), $data + ['status' => 'draft'])->assertSessionHasNoErrors();
+        $announcement = Announcement::firstOrFail();
+        $this->get(route('public.announcements.show', $announcement))->assertNotFound();
+
+        $this->put(route('announcements.update', $announcement), $data + [
+            'status' => 'published', 'expired_at' => '2026-11-29',
+        ])->assertSessionHasNoErrors();
+        $this->assertNotNull($announcement->fresh()->published_at);
+        $this->get(route('public.announcements.show', $announcement))->assertOk();
+        $this->get(route('public.home'))->assertInertia(fn (Assert $page) => $page
+            ->where('announcements.0.judul', 'Informasi Uji'));
+
+        $this->travelTo(\Carbon\CarbonImmutable::parse('2026-11-30 00:01', 'Asia/Jakarta'));
+        $this->get(route('public.announcements.show', $announcement))->assertNotFound();
+        $this->get(route('public.announcements'))->assertInertia(fn (Assert $page) => $page->has('items.data', 0));
+        $this->get(route('public.home'))->assertInertia(fn (Assert $page) => $page->has('announcements', 0));
+    }
 }

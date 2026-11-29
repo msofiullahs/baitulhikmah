@@ -166,19 +166,17 @@
                     <h3 class="text-lg font-medium mb-4">Logo & Foto Masjid</h3>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div>
-                            <label class="block text-sm font-medium text-gray-700">Logo Masjid</label>
+                            <label for="mosque-logo" class="block text-sm font-medium text-gray-700">Logo Masjid</label>
                             <div class="mt-1">
-                                <img v-if="settings.logo_url" :src="settings.logo_url" alt="Logo" class="h-20 w-20 object-contain mb-2"/>
-                                <input ref="logoInput" type="file" @change="form.logo = $event.target.files[0] ?? null" accept="image/jpeg,image/png,image/webp"
-                                       class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"/>
+                                <UploadField id="mosque-logo" v-model="form.logo" accept="image/jpeg,image/png,image/webp"
+                                             :saved-path="settings.logo_url" :error="form.errors.logo" />
                             </div>
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-gray-700">Foto Masjid</label>
+                            <label for="mosque-foto" class="block text-sm font-medium text-gray-700">Foto Masjid</label>
                             <div class="mt-1">
-                                <img v-if="settings.foto_url" :src="settings.foto_url" alt="Foto Masjid" class="h-20 w-32 object-cover mb-2"/>
-                                <input ref="fotoInput" type="file" @change="form.foto = $event.target.files[0] ?? null" accept="image/jpeg,image/png,image/webp"
-                                       class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"/>
+                                <UploadField id="mosque-foto" v-model="form.foto" accept="image/jpeg,image/png,image/webp"
+                                             :saved-path="settings.foto_url" :error="form.errors.foto" />
                             </div>
                         </div>
                     </div>
@@ -219,17 +217,14 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
+import UploadField from '@/Components/UploadField.vue';
 
 const props = defineProps({
     settings: Object,
     officers: Object,
 });
-
-const logoInput = ref(null);
-const fotoInput = ref(null);
 
 const officerFields = Object.keys(props.officers).flatMap(role => [role + '_nama', role + '_hp']);
 
@@ -263,8 +258,6 @@ const form = useForm({
 
 const resetForm = () => {
     form.resetAndClearErrors();
-    logoInput.value.value = '';
-    fotoInput.value.value = '';
 };
 
 const submitForm = () => {

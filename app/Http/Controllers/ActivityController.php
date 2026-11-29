@@ -2,6 +2,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Activity;
+use App\Support\PublicUploads;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Auth;
@@ -28,12 +29,9 @@ class ActivityController extends Controller
     {
         $validated = $this->validatedData($request);
 
-        if ($request->hasFile('poster')) {
-            $validated['poster'] = $request->file('poster')->store('activities', 'public');
-        }
         $validated['created_by'] = Auth::id();
 
-        Activity::create($validated);
+        PublicUploads::save(new Activity, $validated, ['poster' => 'activities']);
         return redirect()->route('activities.index')->with('success', 'Kegiatan berhasil ditambahkan.');
     }
 
@@ -47,12 +45,7 @@ class ActivityController extends Controller
             }
         }
 
-        if ($request->hasFile('poster')) {
-            if ($activity->poster) \Storage::disk('public')->delete($activity->poster);
-            $validated['poster'] = $request->file('poster')->store('activities', 'public');
-        }
-
-        $activity->update($validated);
+        PublicUploads::save($activity, $validated, ['poster' => 'activities']);
         return redirect()->route('activities.index')->with('success', 'Kegiatan berhasil diperbarui.');
     }
 
@@ -75,8 +68,6 @@ class ActivityController extends Controller
             'recurrence_week' => ['exclude_unless:recurrence,monthly', 'required', 'integer', 'between:1,5'],
             'recurrence_time' => ['exclude_unless:recurrence,monthly,biweekly,weekly', 'required', 'string', 'max:100'],
         ]);
-
-        unset($validated['poster']);
 
         return $validated + ['recurrence' => null, 'recurrence_day' => null, 'recurrence_week' => null, 'recurrence_time' => null];
     }

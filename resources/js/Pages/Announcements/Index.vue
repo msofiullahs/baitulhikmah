@@ -4,6 +4,7 @@ import { router, Link, Head, useForm } from '@inertiajs/vue3';
 import { PlusIcon, MagnifyingGlassIcon, PencilIcon, TrashIcon, ExclamationTriangleIcon, InformationCircleIcon } from '@heroicons/vue/24/outline';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
 import Modal from '@/Components/Modal.vue';
+import UploadField from '@/Components/UploadField.vue';
 import Pagination from '@/Components/Pagination.vue';
 
 const props = defineProps({
@@ -21,6 +22,8 @@ const form = useForm({
   judul: '',
   isi: '',
   tipe: 'umum',
+  status: 'published',
+  expired_at: '',
   is_running_text: false,
   send_whatsapp: false,
   send_email: false,
@@ -34,6 +37,10 @@ const openEdit = (announcement) => {
   form.judul = announcement.judul;
   form.isi = announcement.isi;
   form.tipe = announcement.tipe;
+  form.status = announcement.status;
+  form.expired_at = announcement.expired_at
+    ? new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(announcement.expired_at))
+    : '';
   form.is_running_text = announcement.is_running_text;
   form.send_whatsapp = announcement.send_whatsapp;
   form.send_email = announcement.send_email;
@@ -95,8 +102,8 @@ const statusBadge = (status) => {
   };
   const labels = {
     draft: 'Draft',
-    published: 'Published',
-    archived: 'Archived',
+    published: 'Terbit',
+    archived: 'Arsip',
   };
   return `<span class="px-2 py-1 rounded-full text-xs font-medium ${badges[status] || badges.draft}">${labels[status] || status}</span>`;
 };
@@ -206,8 +213,25 @@ const statusBadge = (status) => {
           </div>
           <div>
             <label for="announcement-image" class="block text-sm font-medium text-gray-700 mb-1">{{ editMode ? 'Ganti Gambar (Opsional)' : 'Gambar (Opsional)' }}</label>
-            <input id="announcement-image" type="file" @change="form.gambar = $event.target.files[0] ?? null" accept="image/*" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none">
-            <span v-if="form.errors.gambar" class="text-red-500 text-xs">{{ form.errors.gambar }}</span>
+            <UploadField id="announcement-image" v-model="form.gambar" accept="image/*"
+                         :saved-path="currentAnnouncement?.gambar" :error="form.errors.gambar" />
+          </div>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="announcement-status" class="mb-1 block text-sm font-medium text-gray-700">Status Publikasi</label>
+            <select id="announcement-status" v-model="form.status" class="w-full rounded-lg border-gray-300">
+              <option value="published">Terbit di website</option>
+              <option value="draft">Draf</option>
+              <option value="archived">Arsip</option>
+            </select>
+            <span v-if="form.errors.status" class="text-xs text-red-500">{{ form.errors.status }}</span>
+          </div>
+          <div>
+            <label for="announcement-expiry" class="mb-1 block text-sm font-medium text-gray-700">Tayang sampai (opsional)</label>
+            <input id="announcement-expiry" v-model="form.expired_at" type="date" class="w-full rounded-lg border-gray-300">
+            <span v-if="form.errors.expired_at" class="text-xs text-red-500">{{ form.errors.expired_at }}</span>
           </div>
         </div>
 

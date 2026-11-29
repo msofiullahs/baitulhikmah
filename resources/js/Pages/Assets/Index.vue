@@ -4,6 +4,7 @@ import { router, Link, Head, useForm } from '@inertiajs/vue3';
 import { PlusIcon, MagnifyingGlassIcon, PencilIcon, TrashIcon, QrCodeIcon, BuildingOfficeIcon, CogIcon } from '@heroicons/vue/24/outline';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
 import Modal from '@/Components/Modal.vue';
+import UploadField from '@/Components/UploadField.vue';
 import Pagination from '@/Components/Pagination.vue';
 import StatCard from '@/Components/StatCard.vue';
 
@@ -34,6 +35,7 @@ const form = useForm({
 });
 
 const openEdit = (asset) => {
+  form.resetAndClearErrors();
   editMode.value = true;
   currentAsset.value = asset;
   form.category_id = asset.category_id;
@@ -41,7 +43,7 @@ const openEdit = (asset) => {
   form.merk = asset.merk || '';
   form.model = asset.model || '';
   form.jumlah = asset.jumlah;
-  form.tanggal_perolehan = asset.tanggal_perolehan;
+  form.tanggal_perolehan = asset.tanggal_perolehan?.slice(0, 10) ?? '';
   form.harga_perolehan = asset.harga_perolehan;
   form.kondisi = asset.kondisi;
   form.lokasi = asset.lokasi;
@@ -49,16 +51,17 @@ const openEdit = (asset) => {
 };
 
 const submit = () => {
-  if (editMode.value && currentAsset.value) {
-    form.put(route('assets.update', currentAsset.value.id), {
-      onSuccess: () => { closeModal(); },
-      onError: () => {},
+  const options = { onSuccess: closeModal };
+
+  if (editMode.value && form.foto) {
+    form.transform(data => ({ ...data, _method: 'PUT' })).post(route('assets.update', currentAsset.value.id), {
+      ...options,
+      onFinish: () => form.transform(data => data),
     });
+  } else if (editMode.value) {
+    form.put(route('assets.update', currentAsset.value.id), options);
   } else {
-    form.post(route('assets.store'), {
-      onSuccess: () => { closeModal(); },
-      onError: () => {},
-    });
+    form.post(route('assets.store'), options);
   }
 };
 
@@ -66,7 +69,7 @@ const closeModal = () => {
   modalOpen.value = false;
   editMode.value = false;
   currentAsset.value = null;
-  form.reset();
+  form.resetAndClearErrors();
 };
 
 const deleteItem = (item) => {
@@ -179,7 +182,7 @@ const kondisiBadge = (kondisi) => {
             <td class="px-6 py-4">{{ asset.lokasi }}</td>
             <td class="px-6 py-4 text-center">
               <button @click="openEdit(asset)" class="text-gray-400 hover:text-primary mx-1" title="Edit"><PencilIcon class="w-5 h-5 inline" /></button>
-              <a :href="`/storage/${asset.qr_code}`" target="_blank" class="text-gray-400 hover:text-primary mx-1" title="QR Code"><QrCodeIcon class="w-5 h-5 inline" /></a>
+              <a :href="route('assets.qr', asset.id)" target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:text-primary mx-1" title="QR Code"><QrCodeIcon class="w-5 h-5 inline" /></a>
               <button @click="deleteItem(asset)" class="text-gray-400 hover:text-red-600 mx-1" title="Hapus"><TrashIcon class="w-5 h-5 inline" /></button>
             </td>
           </tr>
@@ -260,9 +263,9 @@ const kondisiBadge = (kondisi) => {
         </div>
 
         <div v-if="!editMode">
-          <label class="block text-sm font-medium text-gray-700 mb-1">Foto Aset</label>
-          <input type="file" @input="form.foto = $event.target.files[0]" accept="image/*" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none">
-          <span v-if="form.errors.foto" class="text-red-500 text-xs">{{ form.errors.foto }}</span>
+          <label for="asset-photo" class="block text-sm font-medium text-gray-700 mb-1">Foto Aset</label>
+          <UploadField id="asset-photo" v-model="form.foto" accept="image/*"
+                       :saved-path="currentAsset?.foto" :error="form.errors.foto" />
         </div>
 
         <div class="flex justify-end gap-3 pt-4 border-t">
