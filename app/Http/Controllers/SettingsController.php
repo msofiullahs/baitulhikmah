@@ -2,13 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Jamaah;
 use App\Models\Setting;
+use App\Models\Transaction;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
+use Spatie\Activitylog\Models\Activity;
 use Throwable;
 
 class SettingsController extends Controller
@@ -21,21 +25,26 @@ class SettingsController extends Controller
 
     public function index()
     {
-        // Check permission inline
-        if (!auth()->user()->can('manage-settings')) {
-            abort(403);
-        }
-        
-        $settings = Setting::whereNotIn('key', [...self::SOCIAL_SECRETS, ...array_map(fn ($key) => 'social.'.$key, self::SOCIAL_SECRETS)])->get()->groupBy('group');
-        
+        $user = auth()->user();
+        abort_unless($user->can('manage-settings'), 403);
+
+        $canViewAuditLog = $user->hasRole('Super Admin') || $user->can('view-audit-log');
+
         return Inertia::render('Settings/Index', [
-            'settings' => $settings->map(fn($items) => $items->map(fn($item) => [
-                'id' => $item->id,
-                'key' => $item->key,
-                'value' => $item->value,
-                'type' => $item->type,
-                'description' => $item->description,
-            ])),
+            'totalUsers' => User::count(),
+            'totalTransactions' => Transaction::count(),
+            'totalJamaah' => Jamaah::count(),
+            'canViewAuditLog' => $canViewAuditLog,
+            'auditLogs' => $canViewAuditLog
+                ? Activity::inLog('dashboard')->with('causer')->latest('id')->limit(20)->get()
+                    ->map(fn (Activity $activity) => [
+                        'id' => $activity->id,
+                        'created_at' => $activity->created_at?->toIso8601String(),
+                        'actor' => $activity->properties?->get('actor_name') ?? $activity->causer?->name,
+                        'event' => $activity->event,
+                        'description' => $activity->description,
+                    ])
+                : [],
         ]);
     }
 

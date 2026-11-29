@@ -4,6 +4,7 @@ import { router, Link, Head, useForm } from '@inertiajs/vue3';
 import { PlusIcon, MagnifyingGlassIcon, PencilIcon, TrashIcon, UserCircleIcon, ShieldCheckIcon } from '@heroicons/vue/24/outline';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
 import Modal from '@/Components/Modal.vue';
+import PasswordInput from '@/Components/PasswordInput.vue';
 import Pagination from '@/Components/Pagination.vue';
 
 const props = defineProps({
@@ -14,7 +15,6 @@ const props = defineProps({
 const search = ref(props.filters?.search || '');
 const roleFilter = ref(props.filters?.role || '');
 const modalOpen = ref(false);
-const showPassword = ref(false);
 const editMode = ref(false);
 const currentUser = ref(null);
 
@@ -33,7 +33,7 @@ const generatePassword = () => {
   const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
   let password;
   do {
-    const bytes = crypto.getRandomValues(new Uint8Array(24));
+    const bytes = crypto.getRandomValues(new Uint8Array(10));
     password = Array.from(bytes, byte => alphabet[byte & 63]).join('');
   } while (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password) || !/[-_]/.test(password));
 
@@ -68,7 +68,6 @@ const submit = () => {
 
 const closeModal = () => {
   modalOpen.value = false;
-  showPassword.value = false;
   editMode.value = false;
   currentUser.value = null;
   form.reset();
@@ -243,20 +242,13 @@ const statusBadge = (isActive) => {
               Buat Password
             </button>
           </div>
-          <div class="flex gap-2">
-            <input id="new-user-password" v-model="form.password" :type="showPassword ? 'text' : 'password'" autocomplete="new-password"
-                   class="min-w-0 flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none">
-            <button type="button" :aria-pressed="showPassword" aria-controls="new-user-password" @click="showPassword = !showPassword"
-                    class="rounded-md border border-gray-300 px-3 text-sm font-medium text-gray-700 hover:bg-gray-50">
-              {{ showPassword ? 'Sembunyikan' : 'Lihat' }}
-            </button>
-          </div>
+          <PasswordInput id="new-user-password" v-model="form.password" autocomplete="new-password" />
           <span v-if="form.errors.password" class="text-red-500 text-xs">{{ form.errors.password }}</span>
         </div>
 
         <div v-if="!editMode">
           <label for="new-user-password-confirmation" class="block text-sm font-medium text-gray-700 mb-1">Konfirmasi Password <span class="text-red-500">*</span></label>
-          <input id="new-user-password-confirmation" v-model="form.password_confirmation" type="password" autocomplete="new-password" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none">
+          <PasswordInput id="new-user-password-confirmation" v-model="form.password_confirmation" autocomplete="new-password" />
         </div>
 
         <div v-if="editMode" class="border-t pt-4">

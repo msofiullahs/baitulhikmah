@@ -1,10 +1,8 @@
 <script setup>
-import { ref } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
-import SecondaryButton from '@/Components/SecondaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
 import ActionMessage from '@/Components/ActionMessage.vue';
 
@@ -25,20 +23,17 @@ const updateProfileInformation = () => {
     });
 };
 
-const sendEmailVerification = () => {
-    // Email verification logic can be added here if needed
-};
 </script>
 
 <template>
     <div>
-        <h3 class="text-lg font-medium text-gray-900 mb-4">Profile Information</h3>
-        <p class="text-sm text-gray-600 mb-6">Update your account's profile information.</p>
+        <h3 class="text-lg font-medium text-gray-900 mb-4">Informasi Profil</h3>
+        <p class="text-sm text-gray-600 mb-6">Perbarui informasi profil akun Anda.</p>
 
         <form @submit.prevent="updateProfileInformation" class="space-y-4">
             <!-- Name -->
             <div>
-                <InputLabel for="name" value="Name" />
+                <InputLabel for="name" value="Nama lengkap" />
                 <TextInput
                     id="name"
                     v-model="form.name"
@@ -52,7 +47,7 @@ const sendEmailVerification = () => {
 
             <!-- Username -->
             <div>
-                <InputLabel for="username" value="Username" />
+                <InputLabel for="username" value="Nama pengguna" />
                 <TextInput
                     id="username"
                     v-model="form.username"
@@ -66,7 +61,7 @@ const sendEmailVerification = () => {
 
             <!-- Email -->
             <div>
-                <InputLabel for="email" value="Email" />
+                <InputLabel for="email" value="Alamat email" />
                 <TextInput
                     id="email"
                     v-model="form.email"
@@ -79,11 +74,11 @@ const sendEmailVerification = () => {
 
             <div class="flex items-center gap-3 pt-4">
                 <ActionMessage :on="form.recentlySuccessful" class="me-3">
-                    Saved.
+                    Tersimpan.
                 </ActionMessage>
 
                 <PrimaryButton :class="{ 'opacity-25': form.processing }" :disabled="form.processing">
-                    Save
+                    Simpan
                 </PrimaryButton>
             </div>
         </form>

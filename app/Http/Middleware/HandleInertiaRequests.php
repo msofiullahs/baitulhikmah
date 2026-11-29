@@ -19,7 +19,7 @@ class HandleInertiaRequests extends Middleware
     {
         $isSignIn = $request->routeIs('login', 'login.store', 'password.request', 'password.email');
 
-        if ($isSignIn) {
+        if ($isSignIn || $request->routeIs('profile.show', 'user-profile-information.update', 'user-password.update')) {
             app()->setLocale('id');
         }
 

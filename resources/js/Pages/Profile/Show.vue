@@ -10,11 +10,11 @@ defineProps({
 </script>
 
 <template>
-    <AdminLayout title="Profile">
+    <AdminLayout title="Profil">
         <div class="max-w-4xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
             <div class="mb-6">
                 <h2 class="text-2xl font-semibold text-gray-800">
-                    Profile
+                    Profil
                 </h2>
             </div>
 

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\UserController;
+use App\Http\Middleware\RecordDashboardActivity;
 use App\Http\Controllers\PasswordRecoveryController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
@@ -67,6 +68,7 @@ Route::get('/kontak', [PublicContactController::class, 'index'])->name('public.c
 Route::middleware([
     'auth:sanctum',
     config('jetstream.auth_session'),
+    RecordDashboardActivity::class,
 ])->group(function () {
     Route::get('/user/profile', [UserController::class, 'showProfile'])->name('profile.show');
     Route::put('/user/profile-information', [UserController::class, 'updateProfileInformation'])->name('user-profile-information.update');
@@ -76,6 +78,7 @@ Route::middleware([
 Route::middleware([
     'auth:sanctum',
     config('jetstream.auth_session'),
+    RecordDashboardActivity::class,
 ])->prefix('admin/')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 

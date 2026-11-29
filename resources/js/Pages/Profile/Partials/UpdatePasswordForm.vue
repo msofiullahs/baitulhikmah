@@ -23,12 +23,12 @@ const updatePassword = () => {
 
 <template>
     <div>
-        <h3 class="text-lg font-medium text-gray-900 mb-4">Update Password</h3>
-        <p class="text-sm text-gray-600 mb-6">Ensure your account is using a long, random password to stay secure.</p>
+        <h3 class="text-lg font-medium text-gray-900 mb-4">Ubah Kata Sandi</h3>
+        <p class="text-sm text-gray-600 mb-6">Gunakan kata sandi yang panjang dan sulit ditebak untuk menjaga keamanan akun.</p>
 
         <form @submit.prevent="updatePassword" class="space-y-4">
             <div>
-                <InputLabel for="current_password" value="Current Password" />
+                <InputLabel for="current_password" value="Kata sandi saat ini" />
                 <PasswordInput
                     id="current_password"
                     v-model="form.current_password"
@@ -39,7 +39,7 @@ const updatePassword = () => {
             </div>
 
             <div>
-                <InputLabel for="password" value="New Password" />
+                <InputLabel for="password" value="Kata sandi baru" />
                 <PasswordInput
                     id="password"
                     v-model="form.password"
@@ -50,7 +50,7 @@ const updatePassword = () => {
             </div>
 
             <div>
-                <InputLabel for="password_confirmation" value="Confirm Password" />
+                <InputLabel for="password_confirmation" value="Konfirmasi kata sandi" />
                 <PasswordInput
                     id="password_confirmation"
                     v-model="form.password_confirmation"
@@ -62,11 +62,11 @@ const updatePassword = () => {
 
             <div class="flex items-center gap-3 pt-4">
                 <ActionMessage :on="form.recentlySuccessful" class="me-3">
-                    Saved.
+                    Tersimpan.
                 </ActionMessage>
 
                 <PrimaryButton :class="{ 'opacity-25': form.processing }" :disabled="form.processing">
-                    Save
+                    Simpan
                 </PrimaryButton>
             </div>
         </form>

@@ -112,14 +112,14 @@
             </div>
 
             <!-- System Logs -->
-            <div class="bg-white rounded-lg shadow p-6">
+            <div v-if="canViewAuditLog" class="bg-white rounded-lg shadow p-6">
                 <h2 class="text-lg font-bold mb-4">Audit Log Terakhir</h2>
                 <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-200">
                         <thead class="bg-gray-50">
                             <tr>
                                 <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Waktu</th>
-                                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">User</th>
+                                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Pengguna</th>
                                 <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Aksi</th>
                                 <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Deskripsi</th>
                             </tr>
@@ -127,11 +127,14 @@
                         <tbody class="divide-y divide-gray-200">
                             <tr v-for="log in auditLogs" :key="log.id">
                                 <td class="px-4 py-2 text-sm">{{ formatDate(log.created_at) }}</td>
-                                <td class="px-4 py-2 text-sm">{{ log.causer?.name || 'System' }}</td>
+                                <td class="px-4 py-2 text-sm">{{ log.actor || 'Sistem' }}</td>
                                 <td class="px-4 py-2 text-sm">
-                                    <span class="px-2 py-1 text-xs rounded-full bg-blue-100 text-blue-800">{{ log.description }}</span>
+                                    <span class="px-2 py-1 text-xs rounded-full bg-blue-100 text-blue-800">{{ actionLabels[log.event] || log.event }}</span>
                                 </td>
-                                <td class="px-4 py-2 text-sm text-gray-600 truncate max-w-xs">{{ log.properties?.description || '-' }}</td>
+                                <td class="px-4 py-2 text-sm text-gray-600 truncate max-w-xs">{{ log.description }}</td>
+                            </tr>
+                            <tr v-if="!auditLogs.length">
+                                <td colspan="4" class="px-4 py-6 text-center text-sm text-gray-500">Belum ada aktivitas tercatat.</td>
                             </tr>
                         </tbody>
                     </table>
@@ -142,17 +145,18 @@
 </template>
 
 <script setup>
-import { computed } from 'vue';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
 
 const props = defineProps({
     totalUsers: Number,
     totalTransactions: Number,
     totalJamaah: Number,
+    canViewAuditLog: Boolean,
     auditLogs: Array,
 });
 
 const systemVersion = '1.0.0';
+const actionLabels = { created: 'Tambah', updated: 'Ubah', deleted: 'Hapus' };
 
 const formatDate = (date) => {
     if (!date) return '-';
