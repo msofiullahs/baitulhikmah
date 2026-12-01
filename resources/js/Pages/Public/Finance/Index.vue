@@ -1,6 +1,6 @@
 <script setup>
 import PublicLayout from '@/Layouts/PublicLayout.vue';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, router } from '@inertiajs/vue3';
 import { ref, computed } from 'vue';
 import { ArrowDownTrayIcon } from '@heroicons/vue/24/outline';
 import {
@@ -84,9 +84,9 @@ const pengeluaranChart = computed(() => ({
               <option v-for="(name, idx) in filters.months" :key="idx" :value="parseInt(idx)">{{ name }}</option>
             </select>
           </div>
-          <Link :href="route('public.finance.download', { year: selectedYear, month: selectedMonth })" class="bg-[#c9a96e] text-[#0d5c3e] px-6 py-2 rounded-lg font-semibold hover:bg-[#b8944f] transition flex items-center justify-center gap-2">
+          <a :href="route('public.finance.download', { year: selectedYear, month: selectedMonth })" class="bg-[#c9a96e] text-[#0d5c3e] px-6 py-2 rounded-lg font-semibold hover:bg-[#b8944f] transition flex items-center justify-center gap-2">
             <ArrowDownTrayIcon class="w-5 h-5" /> Download PDF
-          </Link>
+          </a>
         </div>
       </div>
 

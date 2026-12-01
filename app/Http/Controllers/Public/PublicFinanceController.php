@@ -4,63 +4,43 @@ namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use App\Models\Transaction;
-use App\Models\TransactionCategory;
-use App\Models\Cashbox;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
-use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
 
 class PublicFinanceController extends Controller
 {
     public function index(Request $request)
     {
-        $year = $request->input('year', Carbon::now()->year);
-        $month = $request->input('month'); // null = semua bulan
-
-        // === STATISTIK RINGKAS ===
-        $query = Transaction::where('status', 'approved')
-            ->where('is_public', true)
-            ->whereYear('tanggal', $year);
-
-        if ($month) {
-            $query->whereMonth('tanggal', $month);
-        }
+        [$year, $month] = $this->filters($request);
+        $query = $this->publicTransactions($year, $month);
 
         $stats = [
             'total_pemasukan' => (clone $query)->where('jenis', 'pemasukan')->sum('jumlah'),
             'total_pengeluaran' => (clone $query)->where('jenis', 'pengeluaran')->sum('jumlah'),
             'jumlah_transaksi' => (clone $query)->count(),
             'tahun' => $year,
-            'bulan' => $month ? Carbon::create()->month($month)->translatedFormat('F') : 'Semua Bulan',
+            'bulan' => $month ? Carbon::create($year, $month, 1)->locale('id')->translatedFormat('F') : 'Semua Bulan',
         ];
         $stats['saldo'] = $stats['total_pemasukan'] - $stats['total_pengeluaran'];
 
         // === GRAFIK BULANAN (12 bulan) ===
-        $monthlyChart = Transaction::where('status', 'approved')
-            ->where('is_public', true)
-            ->whereYear('tanggal', $year)
-            ->selectRaw('
-                MONTH(tanggal) as month,
-                SUM(CASE WHEN jenis = "pemasukan" THEN jumlah ELSE 0 END) as pemasukan,
-                SUM(CASE WHEN jenis = "pengeluaran" THEN jumlah ELSE 0 END) as pengeluaran
-            ')
-            ->groupBy('month')
-            ->orderBy('month')
+        $monthlyChart = $this->publicTransactions($year)
+            ->select('tanggal')
+            ->selectRaw('SUM(CASE WHEN jenis = ? THEN jumlah ELSE 0 END) as pemasukan', ['pemasukan'])
+            ->selectRaw('SUM(CASE WHEN jenis = ? THEN jumlah ELSE 0 END) as pengeluaran', ['pengeluaran'])
+            ->groupBy('tanggal')
+            ->orderBy('tanggal')
             ->get()
-            ->mapWithKeys(fn($item) => [
-                Carbon::create()->month($item->month)->translatedFormat('M') => [
-                    'pemasukan' => (float) $item->pemasukan,
-                    'pengeluaran' => (float) $item->pengeluaran,
-                ]
+            ->groupBy(fn (Transaction $transaction) => $transaction->tanggal->locale('id')->translatedFormat('M'))
+            ->map(fn ($days) => [
+                'pemasukan' => (float) $days->sum('pemasukan'),
+                'pengeluaran' => (float) $days->sum('pengeluaran'),
             ]);
 
         // === BREAKDOWN PER KATEGORI ===
-        $categoriesBreakdown = Transaction::with('category')
-            ->where('status', 'approved')
-            ->where('is_public', true)
-            ->whereYear('tanggal', $year)
-            ->when($month, fn($q) => $q->whereMonth('tanggal', $month))
+        $categoriesBreakdown = (clone $query)->with('category')
             ->selectRaw('category_id, jenis, SUM(jumlah) as total')
             ->groupBy('category_id', 'jenis')
             ->get()
@@ -73,11 +53,7 @@ class PublicFinanceController extends Controller
             ]));
 
         // === TRANSAKSI TERAKHIR (tanpa info sensitif) ===
-        $recentTransactions = Transaction::with('category')
-            ->where('status', 'approved')
-            ->where('is_public', true)
-            ->whereYear('tanggal', $year)
-            ->when($month, fn($q) => $q->whereMonth('tanggal', $month))
+        $recentTransactions = (clone $query)->with('category')
             ->orderBy('tanggal', 'desc')
             ->orderBy('created_at', 'desc')
             ->limit(20)
@@ -85,7 +61,7 @@ class PublicFinanceController extends Controller
             ->map(fn($t) => [
                 'id' => $t->id,
                 'no_transaksi' => $t->no_transaksi,
-                'tanggal' => $t->tanggal->translatedFormat('d M Y'),
+                'tanggal' => $t->tanggal->locale('id')->translatedFormat('d M Y'),
                 'jenis' => $t->jenis,
                 'jumlah' => (float) $t->jumlah,
                 'keterangan' => $t->keterangan,
@@ -96,15 +72,18 @@ class PublicFinanceController extends Controller
             ]);
 
         // === DAFTAR TAHUN & BULAN UNTUK FILTER ===
-        $availableYears = Transaction::where('status', 'approved')
-            ->where('is_public', true)
-            ->selectRaw('YEAR(tanggal) as year')
+        $availableYears = $this->publicTransactions()
+            ->orderByDesc('tanggal')
             ->distinct()
-            ->orderByDesc('year')
-            ->pluck('year');
+            ->pluck('tanggal')
+            ->map(fn (Carbon $date) => $date->year)
+            ->push($year, Carbon::now('Asia/Jakarta')->year)
+            ->unique()
+            ->sortDesc()
+            ->values();
 
-        $months = collect(range(1, 12))->mapWithKeys(fn($m) => [
-            $m => Carbon::create()->month($m)->translatedFormat('F')
+        $months = collect(range(1, 12))->mapWithKeys(fn ($m) => [
+            $m => Carbon::create($year, $m, 1)->locale('id')->translatedFormat('F'),
         ]);
 
         return Inertia::render('Public/Finance/Index', [
@@ -129,16 +108,11 @@ class PublicFinanceController extends Controller
      */
     public function download(Request $request)
     {
-        $year = $request->input('year', Carbon::now()->year);
-        $month = $request->input('month');
-
-        // Ambil data yang sama dengan index()
-        $transactions = Transaction::with('category')
-            ->where('status', 'approved')
-            ->where('is_public', true)
-            ->whereYear('tanggal', $year)
-            ->when($month, fn($q) => $q->whereMonth('tanggal', $month))
+        [$year, $month] = $this->filters($request);
+        $transactions = $this->publicTransactions($year, $month)
+            ->with('category')
             ->orderBy('tanggal')
+            ->orderBy('id')
             ->get();
 
         $pemasukan = $transactions->where('jenis', 'pemasukan')->sum('jumlah');
@@ -150,15 +124,42 @@ class PublicFinanceController extends Controller
             'pemasukan' => $pemasukan,
             'pengeluaran' => $pengeluaran,
             'saldo' => $pemasukan - $pengeluaran,
-            'periode' => $month 
-                ? Carbon::create()->month($month)->translatedFormat('F Y') 
+            'periode' => $month
+                ? Carbon::create($year, $month, 1)->locale('id')->translatedFormat('F Y')
                 : "Tahun {$year}",
             'masjid' => config('app.name', 'Masjid Baitul Hikmah'),
-            'generated_at' => Carbon::now()->translatedFormat('d F Y, H:i'),
+            'generated_at' => Carbon::now('Asia/Jakarta')->locale('id')->translatedFormat('d F Y, H:i'),
         ]);
 
         $filename = 'laporan_keuangan_' . ($month ? "{$year}_{$month}" : $year) . '.pdf';
-        
+
         return $pdf->download($filename);
+    }
+
+    private function filters(Request $request): array
+    {
+        $year = filter_var($request->query('year'), FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1000, 'max_range' => 9998],
+        ]);
+        $month = filter_var($request->query('month'), FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1, 'max_range' => 12],
+        ]);
+
+        return [$year ?: Carbon::now('Asia/Jakarta')->year, $month ?: null];
+    }
+
+    private function publicTransactions(?int $year = null, ?int $month = null): Builder
+    {
+        $query = Transaction::where('status', 'approved')->where('is_public', true);
+
+        if ($year !== null) {
+            $start = Carbon::create($year, $month ?? 1, 1)->startOfDay();
+            $end = $month === null ? $start->copy()->addYear() : $start->copy()->addMonth();
+
+            $query->where('tanggal', '>=', $start->toDateString())
+                ->where('tanggal', '<', $end->toDateString());
+        }
+
+        return $query;
     }
 }

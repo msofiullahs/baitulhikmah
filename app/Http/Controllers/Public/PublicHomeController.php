@@ -15,7 +15,7 @@ class PublicHomeController extends Controller
 {
     public function index()
     {
-        $today = Carbon::today();
+        $today = Carbon::today('Asia/Jakarta')->locale('id');
 
         return Inertia::render('Public/Home', [
             // Jadwal Sholat Hari Ini
@@ -45,18 +45,18 @@ class PublicHomeController extends Controller
 
             // Highlight Keuangan Bulan Ini (agregat, tanpa detail)
             'finance_highlight' => [
-                'bulan' => Carbon::now()->translatedFormat('F Y'),
+                'bulan' => $today->translatedFormat('F Y'),
                 'total_pemasukan' => Transaction::where('jenis', 'pemasukan')
                     ->where('status', 'approved')
                     ->where('is_public', true)
-                    ->whereMonth('tanggal', Carbon::now()->month)
-                    ->whereYear('tanggal', Carbon::now()->year)
+                    ->whereMonth('tanggal', $today->month)
+                    ->whereYear('tanggal', $today->year)
                     ->sum('jumlah'),
                 'total_pengeluaran' => Transaction::where('jenis', 'pengeluaran')
                     ->where('status', 'approved')
                     ->where('is_public', true)
-                    ->whereMonth('tanggal', Carbon::now()->month)
-                    ->whereYear('tanggal', Carbon::now()->year)
+                    ->whereMonth('tanggal', $today->month)
+                    ->whereYear('tanggal', $today->year)
                     ->sum('jumlah'),
             ],
         ]);
