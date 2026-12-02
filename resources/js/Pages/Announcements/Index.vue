@@ -24,9 +24,6 @@ const form = useForm({
   tipe: 'umum',
   status: 'published',
   expired_at: '',
-  is_running_text: false,
-  send_whatsapp: false,
-  send_email: false,
   gambar: null,
 });
 
@@ -41,9 +38,6 @@ const openEdit = (announcement) => {
   form.expired_at = announcement.expired_at
     ? new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(announcement.expired_at))
     : '';
-  form.is_running_text = announcement.is_running_text;
-  form.send_whatsapp = announcement.send_whatsapp;
-  form.send_email = announcement.send_email;
   modalOpen.value = true;
 };
 
@@ -117,7 +111,7 @@ const statusBadge = (status) => {
     <div class="mb-6 flex justify-between items-center">
       <div>
         <h1 class="text-2xl font-bold text-gray-800">Pengumuman</h1>
-        <p class="text-gray-500 text-sm">Kelola pengumuman dan broadcast ke jamaah</p>
+        <p class="text-gray-500 text-sm">Kelola pengumuman untuk jamaah</p>
       </div>
       <button @click="modalOpen = true; editMode = false; form.resetAndClearErrors()" class="bg-primary hover:bg-primary-light text-white px-4 py-2 rounded-lg flex items-center gap-2 transition shadow-md">
         <PlusIcon class="w-5 h-5" /> Buat Pengumuman
@@ -232,24 +226,6 @@ const statusBadge = (status) => {
             <label for="announcement-expiry" class="mb-1 block text-sm font-medium text-gray-700">Tayang sampai (opsional)</label>
             <input id="announcement-expiry" v-model="form.expired_at" type="date" class="w-full rounded-lg border-gray-300">
             <span v-if="form.errors.expired_at" class="text-xs text-red-500">{{ form.errors.expired_at }}</span>
-          </div>
-        </div>
-
-        <div class="border-t pt-4">
-          <h4 class="text-sm font-semibold text-gray-700 mb-3">Opsi Broadcast</h4>
-          <div class="space-y-2">
-            <label class="flex items-center gap-2">
-              <input v-model="form.is_running_text" type="checkbox" class="rounded border-gray-300 text-primary focus:ring-primary">
-              <span class="text-sm text-gray-700">Tampilkan sebagai Running Text (TV Masjid)</span>
-            </label>
-            <label class="flex items-center gap-2">
-              <input v-model="form.send_whatsapp" type="checkbox" class="rounded border-gray-300 text-primary focus:ring-primary">
-              <span class="text-sm text-gray-700">Kirim via WhatsApp Broadcast</span>
-            </label>
-            <label class="flex items-center gap-2">
-              <input v-model="form.send_email" type="checkbox" class="rounded border-gray-300 text-primary focus:ring-primary">
-              <span class="text-sm text-gray-700">Kirim via Email</span>
-            </label>
           </div>
         </div>
 
