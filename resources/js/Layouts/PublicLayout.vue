@@ -10,6 +10,8 @@ const hasContactDetails = computed(() => profile.value.alamat_lengkap || profile
 
 const navItems = [
   { name: 'Keuangan', href: 'public.finance' },
+  { name: 'Jadwal Sholat', href: 'public.schedule.sholat' },
+  { name: 'Jumat Berkah', href: 'public.jumat-berkah' },
   { name: 'Jadwal', href: 'public.schedule.pengajian' },
   { name: 'Pengumuman', href: 'public.announcements' },
   { name: 'Kontak', href: 'public.contact' },
@@ -44,13 +46,13 @@ const navItems = [
           </Link>
 
           <!-- Desktop Menu -->
-          <div class="hidden md:flex items-center gap-1">
+          <div class="hidden xl:flex items-center gap-1">
             <Link
               v-for="item in navItems"
               :key="item.name"
               :href="route(item.href)"
               :class="[
-                'px-4 py-2 rounded-lg text-sm font-medium transition',
+                'whitespace-nowrap px-3 py-2 rounded-lg text-sm font-medium transition',
                 route().current(item.href)
                   ? 'bg-[#0d5c3e] text-white'
                   : 'text-gray-700 hover:bg-gray-100'
@@ -70,7 +72,7 @@ const navItems = [
             :aria-expanded="mobileMenuOpen"
             aria-controls="public-mobile-menu"
             @click="mobileMenuOpen = !mobileMenuOpen"
-            class="grid h-11 w-11 shrink-0 place-items-center rounded-md text-gray-700 md:hidden"
+            class="grid h-11 w-11 shrink-0 place-items-center rounded-md text-gray-700 xl:hidden"
           >
             <Bars3Icon v-if="!mobileMenuOpen" class="w-6 h-6" />
             <XMarkIcon v-else class="w-6 h-6" />
@@ -78,7 +80,7 @@ const navItems = [
         </div>
 
         <!-- Mobile Menu -->
-        <div v-show="mobileMenuOpen" id="public-mobile-menu" class="md:hidden py-4 border-t">
+        <div v-show="mobileMenuOpen" id="public-mobile-menu" class="xl:hidden py-4 border-t">
           <Link
             v-for="item in navItems"
             :key="item.name"

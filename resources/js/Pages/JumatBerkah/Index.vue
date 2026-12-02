@@ -1,0 +1,147 @@
+<script setup>
+import { nextTick, ref, watch } from 'vue';
+import { Head, router, useForm } from '@inertiajs/vue3';
+import AdminLayout from '@/Layouts/AdminLayout.vue';
+import JumatBerkahReport from '@/Components/JumatBerkahReport.vue';
+
+const props = defineProps({ friday: String, currentFriday: String, weeks: Array, summary: Object, meals: Array, entries: Array });
+const types = { donation: 'Donasi uang', expense: 'Pengeluaran', meal: 'Makanan / minuman' };
+const units = ['bungkus', 'pack', 'cup', 'kotak', 'botol', 'porsi', 'buah', 'loyang'];
+const rupiah = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
+const form = useForm({ friday: props.friday, type: 'meal', quantity: '', item: '', unit: '', donor: '', note: '' });
+const editingId = ref(null);
+const mealInput = ref(null);
+const quantityInput = ref(null);
+
+function reset(friday = props.friday) {
+  const type = form.type;
+  form.reset();
+  form.friday = friday;
+  form.type = type;
+  form.clearErrors();
+  editingId.value = null;
+}
+
+watch(() => props.friday, (friday) => reset(friday));
+
+function startEdit(entry) {
+  form.clearErrors();
+  editingId.value = entry.id;
+  Object.assign(form, { friday: props.friday, type: entry.type, quantity: entry.quantity, item: entry.item ?? '', unit: entry.unit ?? '', donor: entry.donor ?? '', note: entry.note ?? '' });
+  document.getElementById('jumat-entry-form')?.scrollIntoView({ block: 'start' });
+}
+
+function save() {
+  const options = {
+    preserveScroll: true,
+    onSuccess: async (page) => {
+      const wasEditing = Boolean(editingId.value);
+      reset(page.props.friday);
+      if (!wasEditing) {
+        await nextTick();
+        (form.type === 'meal' ? mealInput.value : quantityInput.value)?.focus({ preventScroll: true });
+      }
+    },
+  };
+
+  if (editingId.value) {
+    form.put(route('jumat-berkah.update', editingId.value), options);
+  } else {
+    form.post(route('jumat-berkah.store'), options);
+  }
+}
+
+function remove(entry) {
+  if (window.confirm('Hapus catatan ini dari laporan?')) {
+    router.delete(route('jumat-berkah.destroy', entry.id), {
+      preserveScroll: true,
+      onSuccess: () => { if (editingId.value === entry.id) reset(); },
+    });
+  }
+}
+</script>
+
+<template>
+  <AdminLayout>
+    <Head title="Kelola Jumat Berkah" />
+    <div class="mx-auto max-w-5xl space-y-6">
+      <h1 class="text-2xl font-bold text-gray-900 sm:text-3xl">Jumat Berkah</h1>
+
+      <form id="jumat-entry-form" @submit.prevent="save" class="scroll-mt-20 rounded-xl border border-gray-200 bg-white p-4 sm:p-6">
+        <h2 class="text-lg font-bold">{{ editingId ? 'Ubah catatan' : 'Tambah catatan' }}</h2>
+        <div class="mt-4 grid gap-4 sm:grid-cols-2">
+          <fieldset :disabled="form.processing" class="min-w-0 sm:col-span-2">
+            <legend class="mb-2 text-sm font-semibold">Jenis catatan</legend>
+            <div class="grid gap-2 sm:grid-cols-3">
+              <label v-for="(label, type) in types" :key="type" class="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium" :class="form.type === type ? 'border-[#0d5c3e] bg-green-50' : 'border-gray-300'">
+                <input v-model="form.type" type="radio" name="type" :value="type" />
+                {{ label }}
+              </label>
+            </div>
+            <p v-if="form.errors.type" class="mt-1 text-sm text-red-700" role="alert">{{ form.errors.type }}</p>
+          </fieldset>
+
+          <label class="block min-w-0">
+            <span class="block text-sm font-semibold">Tanggal Jumat</span>
+            <input v-model="form.friday" type="date" :max="currentFriday" required class="mt-1 block min-h-11 w-full min-w-0 rounded-lg border-gray-300" />
+            <span v-if="form.errors.friday" class="block text-sm text-red-700" role="alert">{{ form.errors.friday }}</span>
+          </label>
+          <label v-if="form.type === 'meal'" class="block min-w-0">
+            <span class="block text-sm font-semibold">Nama makanan atau minuman</span>
+            <input ref="mealInput" v-model="form.item" type="text" maxlength="100" required placeholder="Contoh: Nasi campur" class="mt-1 min-h-11 w-full rounded-lg border-gray-300" />
+            <span v-if="form.errors.item" class="block text-sm text-red-700" role="alert">{{ form.errors.item }}</span>
+          </label>
+          <label class="block min-w-0">
+            <span class="block text-sm font-semibold">{{ form.type === 'meal' ? 'Jumlah' : 'Nominal (Rp)' }}</span>
+            <input ref="quantityInput" v-model="form.quantity" type="text" inputmode="numeric" pattern="[0-9]+" required placeholder="Contoh: 100" class="mt-1 min-h-11 w-full rounded-lg border-gray-300" />
+            <span v-if="form.errors.quantity" class="block text-sm text-red-700" role="alert">{{ form.errors.quantity }}</span>
+          </label>
+          <label v-if="form.type === 'meal'" class="block min-w-0">
+            <span class="block text-sm font-semibold">Satuan</span>
+            <input v-model="form.unit" list="jumat-meal-units" required maxlength="30" placeholder="Contoh: bungkus, pack, cup" class="mt-1 min-h-11 w-full rounded-lg border-gray-300" />
+            <datalist id="jumat-meal-units"><option v-for="unit in units" :key="unit" :value="unit" /></datalist>
+            <span v-if="form.errors.unit" class="block text-sm text-red-700" role="alert">{{ form.errors.unit }}</span>
+          </label>
+          <label v-if="form.type !== 'expense'" class="block min-w-0">
+            <span class="block text-sm font-semibold">Donatur atau sumber <span class="font-normal text-gray-600">(opsional)</span></span>
+            <input v-model="form.donor" maxlength="100" placeholder="Contoh: Hamba Allah" class="mt-1 min-h-11 w-full rounded-lg border-gray-300" />
+            <span v-if="form.errors.donor" class="block text-sm text-red-700" role="alert">{{ form.errors.donor }}</span>
+          </label>
+          <label class="block min-w-0">
+            <span class="block text-sm font-semibold">Catatan <span class="font-normal text-gray-600">(opsional)</span></span>
+            <input v-model="form.note" maxlength="255" class="mt-1 min-h-11 w-full rounded-lg border-gray-300" />
+            <span v-if="form.errors.note" class="block text-sm text-red-700" role="alert">{{ form.errors.note }}</span>
+          </label>
+        </div>
+
+        <div class="mt-5 grid gap-2 sm:flex">
+          <button type="submit" :disabled="form.processing" class="min-h-12 rounded-lg bg-[#0d5c3e] px-5 font-semibold text-white disabled:opacity-60">
+            {{ form.processing ? 'Menyimpan…' : 'Simpan catatan' }}
+          </button>
+          <button v-if="editingId" type="button" :disabled="form.processing" @click="reset()" class="min-h-12 rounded-lg border border-gray-300 px-5 font-semibold">Batal ubah</button>
+        </div>
+      </form>
+
+      <JumatBerkahReport :friday="friday" :current-friday="currentFriday" :weeks="weeks" :summary="summary" :meals="meals" route-name="jumat-berkah.index" />
+
+      <section class="rounded-xl border border-gray-200 bg-white p-4 sm:p-6">
+        <h2 class="text-lg font-bold">Catatan minggu terpilih</h2>
+        <p v-if="!entries.length" class="mt-2 text-sm text-gray-600">Belum ada catatan untuk minggu ini.</p>
+        <ul v-else class="mt-2 divide-y divide-gray-100">
+          <li v-for="entry in entries" :key="entry.id" class="grid gap-2 py-3 sm:flex sm:items-center sm:justify-between">
+            <div class="min-w-0 break-words">
+              <p class="font-semibold">{{ entry.type === 'meal' ? entry.item : types[entry.type] }}</p>
+              <p class="text-sm">{{ entry.type === 'meal' ? entry.quantity + ' ' + entry.unit : rupiah.format(entry.quantity) }}</p>
+              <p v-if="entry.donor" class="text-sm text-gray-600">{{ entry.donor }}</p>
+              <p v-if="entry.note" class="text-sm text-gray-600">{{ entry.note }}</p>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" @click="startEdit(entry)" class="min-h-11 rounded-lg border border-gray-300 px-4 text-sm font-semibold">Ubah</button>
+              <button type="button" @click="remove(entry)" class="min-h-11 rounded-lg px-4 text-sm font-semibold text-red-700 hover:bg-red-50">Hapus</button>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </AdminLayout>
+</template>

@@ -6,6 +6,7 @@ import { computed, ref, onMounted, onBeforeUnmount } from 'vue';
 
 const props = defineProps({
   jadwal_sholat: Object,
+  sholat_region: String,
   announcements: Array,
   upcoming_activities: Array,
   next_jumat: Object,
@@ -46,7 +47,7 @@ onMounted(() => {
 onBeforeUnmount(() => clearInterval(slideTimer));
 
 const sholatTimes = [
-  { name: 'Subuh', key: 'subuh', icon: '' },
+  { name: 'Subuh', key: 'subuh', icon: '🌅' },
   { name: 'Dzuhur', key: 'dzuhur', icon: '☀️' },
   { name: 'Ashar', key: 'ashar', icon: '🌤️' },
   { name: 'Maghrib', key: 'maghrib', icon: '🌇' },
@@ -138,18 +139,28 @@ const sholatTimes = [
     </section>
 
     <!-- Jadwal Sholat Hari Ini -->
-    <section v-if="jadwal_sholat" class="max-w-7xl mx-auto px-4 -mt-12 relative z-10">
+    <section class="max-w-7xl mx-auto px-4 -mt-12 relative z-10">
       <div class="bg-white rounded-2xl shadow-xl p-4 sm:p-6 md:p-8 border border-gray-100">
         <div class="flex items-center gap-3 mb-6">
           <ClockIcon class="w-6 h-6 text-[#0d5c3e]" />
-          <h2 class="text-xl font-bold text-gray-800">Jadwal Sholat Hari Ini</h2>
+          <h2 class="text-xl font-bold text-gray-800">Jadwal Sholat Sidoarjo Hari Ini</h2>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 sm:gap-4">
+        <div v-if="jadwal_sholat" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 sm:gap-4">
           <div v-for="sholat in sholatTimes" :key="sholat.key" class="min-w-0 text-center p-2 sm:p-4 bg-gradient-to-br from-[#0d5c3e]/5 to-[#0d5c3e]/10 rounded-xl border border-[#0d5c3e]/10">
-            <div class="text-2xl mb-2">{{ sholat.icon }}</div>
+            <div aria-hidden="true" class="text-2xl mb-2">{{ sholat.icon }}</div>
             <p class="text-sm text-gray-600 font-medium">{{ sholat.name }}</p>
             <p class="break-words text-lg sm:text-2xl font-bold text-[#0d5c3e] mt-1">{{ jadwal_sholat[sholat.key] }}</p>
           </div>
+        </div>
+        <p v-else class="rounded-lg bg-amber-50 p-4 text-sm text-amber-900">
+          Jadwal hari ini belum tersimpan di situs ini.
+          <a :href="'https://sihat.kemenag.go.id/widget/jadwal?wilayah=' + encodeURIComponent(sholat_region)"
+             class="font-semibold underline">Lihat waktu sholat hari ini di SIHAT</a>.
+        </p>
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
+          <a v-if="jadwal_sholat?.source === 'aladhan'" href="https://aladhan.com/prayer-times-api" class="text-gray-600 underline">Perhitungan AlAdhan · Metode Kemenag</a>
+          <a v-else href="https://sihat.kemenag.go.id/jadwal-salat" class="text-gray-600 underline">Sumber: Kementerian Agama Republik Indonesia (SIHAT)</a>
+          <Link :href="route('public.schedule.sholat')" class="inline-flex min-h-11 items-center font-semibold text-[#0d5c3e]">Lihat jadwal lengkap →</Link>
         </div>
       </div>
     </section>

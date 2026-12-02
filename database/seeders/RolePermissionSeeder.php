@@ -105,6 +105,14 @@ class RolePermissionSeeder extends Seeder
             Permission::firstOrCreate(['name' => $permission]);
         }
 
+        Permission::firstOrCreate(
+            ['name' => 'manage-jumat-berkah', 'guard_name' => 'web'],
+            [
+                'display_name' => 'Kelola Jumat Berkah',
+                'description' => 'Lihat laporan internal serta tambah, ubah, dan hapus catatan Jumat Berkah.',
+            ],
+        );
+
         // ===== 1. SUPER ADMIN (Full System Access) =====
         $superAdmin = Role::firstOrCreate(['name' => 'Super Admin']);
         $superAdmin->syncPermissions(Permission::all());
@@ -151,7 +159,7 @@ class RolePermissionSeeder extends Seeder
         $bendahara->syncPermissions([
             'view-dashboard',
             'view-transactions', 'create-transaction', 'edit-transaction', 'approve-transaction',
-            'view-financial-reports',
+            'view-financial-reports', 'manage-jumat-berkah',
             'view-assets', 'create-asset', 'edit-asset', 'manage-asset-maintenance',
             'view-ziswaf', 'manage-donations', 'manage-distributions', 'view-ziswaf-reports',
             'view-all-reports', 'export-reports',

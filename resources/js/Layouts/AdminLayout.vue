@@ -55,6 +55,7 @@ const allMenus = [
   { name: 'Jamaah', href: 'jamaah.index', icon: UsersIcon, roles: ['Ketua', 'Wakil Ketua', 'Sekretaris', 'Sie Humas & Kemasyarakatan', 'Sie Kemudaan dan Remaja Masjid', 'Sie Pemberdayaan Perempuan'] },
   { name: 'TPQ', href: 'tpq.students.index', icon: BookOpenIcon, roles: ['Ketua', 'Wakil Ketua', 'Sie Pendidikan'] },
   { name: 'ZISWAF', href: 'ziswaf.donations.index', icon: CurrencyDollarIcon, roles: ['Ketua', 'Wakil Ketua', 'Bendahara'] },
+  { name: 'Jumat Berkah', href: 'jumat-berkah.index', icon: CurrencyDollarIcon, canManageJumatBerkah: true },
   { name: 'Jadwal Jumat', href: 'jumah.index', icon: CalendarIcon, roles: ['Ketua', 'Wakil Ketua', 'Sekretaris', 'Sie Peribadatan & Dakwah'] },
   { name: 'Pengumuman', href: 'announcements.index', icon: MegaphoneIcon, roles: ['all'] },
   // { name: 'Laporan', href: 'reports.index', icon: DocumentChartBarIcon, roles: ['Ketua', 'Wakil Ketua', 'Sekretaris', 'Bendahara'] },
@@ -67,10 +68,11 @@ const allMenus = [
 const navigation = computed(() => {
   if (isSuperAdmin.value) {
     // Super Admin melihat SEMUA menu
-    return allMenus;
+    return allMenus.filter(menu => !menu.canManageJumatBerkah || page.props.auth.user.canManageJumatBerkah);
   }
 
   return allMenus.filter(menu => {
+    if (menu.canManageJumatBerkah) return page.props.auth.user.canManageJumatBerkah;
     return menu.roles.includes('all') || menu.roles.includes(userRole.value);
   });
 });
@@ -102,7 +104,7 @@ const navigation = computed(() => {
         <Link :href="route('dashboard')" class="flex items-center">
           <img src="/assets/mbh-horizontal.png" class="logo-glow h-14" />
         </Link>
-        <button @click="sidebarOpen = false" class="lg:hidden text-white">
+        <button @click="sidebarOpen = false" type="button" aria-label="Tutup menu" class="lg:hidden grid h-11 w-11 place-items-center text-white">
           <Bars3CenterLeftIcon class="w-6 h-6" />
         </button>
       </div>
@@ -113,6 +115,7 @@ const navigation = computed(() => {
           v-for="item in navigation"
           :key="item.name"
           :href="route(item.href)"
+          @click="sidebarOpen = false"
           :class="[
             'flex items-center gap-3 px-4 py-3 rounded-lg transition text-sm font-medium',
             route().current(item.href) || route().current(item.href + '.*')
@@ -139,11 +142,11 @@ const navigation = computed(() => {
     </aside>
 
     <!-- Main Content Area -->
-    <div class="flex-1 flex flex-col min-h-screen max-w-full">
+    <div class="flex-1 flex flex-col min-h-screen min-w-0 max-w-full">
       <!-- Top Navbar -->
       <header class="bg-white shadow-sm sticky top-0 z-30">
         <div class="flex items-center justify-between h-16 px-4 lg:px-8">
-          <button @click="sidebarOpen = true" class="lg:hidden text-gray-500">
+          <button @click="sidebarOpen = true" type="button" aria-label="Buka menu" :aria-expanded="sidebarOpen" class="lg:hidden grid h-11 w-11 place-items-center text-gray-600">
             <Bars3Icon class="w-6 h-6" />
           </button>
 

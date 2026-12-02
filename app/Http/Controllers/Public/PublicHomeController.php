@@ -8,6 +8,7 @@ use App\Models\Activity;
 use App\Models\JumahSchedule;
 use App\Models\SholatSchedule;
 use App\Models\Transaction;
+use App\Services\SihatPrayerSchedule;
 use Inertia\Inertia;
 use Carbon\Carbon;
 
@@ -17,9 +18,13 @@ class PublicHomeController extends Controller
     {
         $today = Carbon::today('Asia/Jakarta')->locale('id');
 
+        $schedule = SholatSchedule::whereDate('tanggal', $today->toDateString())->synced()->orderByRaw('CASE WHEN sihat_synced_at IS NOT NULL THEN 0 ELSE 1 END')->first();
+
         return Inertia::render('Public/Home', [
             // Jadwal Sholat Hari Ini
-            'jadwal_sholat' => SholatSchedule::where('tanggal', $today)->first(),
+            'jadwal_sholat' => $schedule ? SihatPrayerSchedule::publicData($schedule) : null,
+
+            'sholat_region' => config('services.sihat.region'),
 
             // Pengumuman Terbaru
             'announcements' => Announcement::visibleOnWebsite()

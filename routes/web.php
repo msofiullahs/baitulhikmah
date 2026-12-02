@@ -14,6 +14,7 @@ use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\InvitationTemplateController;
 use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\JumahController;
+use App\Http\Controllers\JumatBerkahController;
 use App\Http\Controllers\TpqController;
 use App\Http\Controllers\ZiswafController;
 use App\Http\Controllers\AnnouncementController;
@@ -57,6 +58,8 @@ Route::get('/jadwal-sholat', [PublicScheduleController::class, 'sholat'])->name(
 Route::get('/pengajian', [PublicScheduleController::class, 'pengajian'])->name('public.schedule.pengajian');
 Route::get('/jumat', [PublicScheduleController::class, 'jumat'])->name('public.schedule.jumat');
 
+Route::get('/jumat-berkah', [JumatBerkahController::class, 'publicReport'])->name('public.jumat-berkah');
+
 // Pengumuman
 Route::get('/pengumuman', [PublicAnnouncementController::class, 'index'])->name('public.announcements');
 Route::get('/pengumuman/{announcement}', [PublicAnnouncementController::class, 'show'])->name('public.announcements.show');
@@ -96,6 +99,13 @@ Route::middleware([
     // Template Undangan
     Route::resource('invitation-templates', InvitationTemplateController::class)->except(['create', 'show', 'edit']);
     Route::post('invitation-templates/{invitationTemplate}/toggle-active', [InvitationTemplateController::class, 'toggleActive'])->name('invitation-templates.toggle-active');
+
+    Route::middleware('can:manage-jumat-berkah')->prefix('jumat-berkah')->name('jumat-berkah.')->group(function () {
+        Route::get('/', [JumatBerkahController::class, 'index'])->name('index');
+        Route::post('/', [JumatBerkahController::class, 'store'])->name('store');
+        Route::put('/{entry}', [JumatBerkahController::class, 'update'])->name('update');
+        Route::delete('/{entry}', [JumatBerkahController::class, 'destroy'])->name('destroy');
+    });
 
     // Jumah (Khatib & Jadwal)
     Route::get('jumah', [JumahController::class, 'index'])->name('jumah.index');

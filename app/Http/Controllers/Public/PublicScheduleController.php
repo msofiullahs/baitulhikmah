@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\SholatSchedule;
 use App\Models\Activity;
 use App\Models\JumahSchedule;
-use App\Models\Khatib;
+use App\Services\SihatPrayerSchedule;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Inertia\Inertia;
@@ -14,27 +14,20 @@ use Carbon\Carbon;
 
 class PublicScheduleController extends Controller
 {
-    /**
-     * Jadwal Sholat (7 hari ke depan)
-     */
     public function sholat()
     {
-        $schedules = SholatSchedule::where('tanggal', '>=', Carbon::today())
-            ->where('tanggal', '<=', Carbon::today()->addDays(6))
-            ->orderBy('tanggal')
-            ->get();
+        $today = SihatPrayerSchedule::today();
+        $end = SihatPrayerSchedule::horizon($today);
+        $schedules = SholatSchedule::synced()
+            ->where('tanggal', '>=', $today->toDateString())
+            ->where('tanggal', '<', $end->addDay()->toDateString())
+            ->orderBy('tanggal')->orderByRaw('CASE WHEN sihat_synced_at IS NOT NULL THEN 0 ELSE 1 END')->get()->unique(fn (SholatSchedule $row) => $row->tanggal->toDateString());
 
         return Inertia::render('Public/Schedule/Sholat', [
-            'schedules' => $schedules->map(fn($s) => [
-                'tanggal' => $s->tanggal->translatedFormat('l, d F Y'),
-                'tanggal_short' => $s->tanggal->translatedFormat('D, d M'),
-                'is_today' => $s->tanggal->isToday(),
-                'subuh' => $s->subuh,
-                'dzuhur' => $s->dzuhur,
-                'ashar' => $s->ashar,
-                'maghrib' => $s->maghrib,
-                'isya' => $s->isya,
-            ]),
+            'schedules' => $schedules->map(SihatPrayerSchedule::publicData(...))->values(),
+            'today' => $today->toDateString(),
+            'period' => $today->locale('id')->translatedFormat('j F Y').' – '.$end->locale('id')->translatedFormat('j F Y'),
+            'expectedDays' => (int) $today->diffInDays($end->startOfDay()) + 1,
         ]);
     }
 
