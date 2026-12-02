@@ -173,7 +173,7 @@ const statusBadge = (status) => {
     </div>
 
     <!-- Modal Form -->
-    <Modal :show="modalOpen" title="Tambah Santri Baru" @close="closeModal">
+    <Modal :show="modalOpen" max-width="2xl" title="Tambah Santri Baru" @close="closeModal">
       <form @submit.prevent="submit" class="space-y-4 max-h-[70vh] overflow-y-auto pr-2">
         <div class="grid grid-cols-2 gap-4">
           <div>

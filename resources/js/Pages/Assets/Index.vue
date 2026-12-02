@@ -197,7 +197,7 @@ const kondisiBadge = (kondisi) => {
     </div>
 
     <!-- Modal Form -->
-    <Modal :show="modalOpen" :title="editMode ? 'Edit Aset' : 'Tambah Aset Baru'" @close="closeModal">
+    <Modal :show="modalOpen" max-width="2xl" :title="editMode ? 'Edit Aset' : 'Tambah Aset Baru'" @close="closeModal">
       <form @submit.prevent="submit" class="space-y-4 max-h-[70vh] overflow-y-auto pr-2">
         <div class="grid grid-cols-2 gap-4">
           <div>

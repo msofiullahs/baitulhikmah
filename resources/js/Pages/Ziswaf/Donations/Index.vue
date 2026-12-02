@@ -194,7 +194,7 @@ const ziswafLabel = (category) => {
     </div>
 
     <!-- Modal Form -->
-    <Modal :show="modalOpen" title="Catat Donasi Baru" @close="closeModal">
+    <Modal :show="modalOpen" max-width="2xl" title="Catat Donasi Baru" @close="closeModal">
       <form @submit.prevent="submit" class="space-y-4 max-h-[70vh] overflow-y-auto pr-2">
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Jenis ZISWAF <span class="text-red-500">*</span></label>

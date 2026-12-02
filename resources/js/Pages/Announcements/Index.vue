@@ -181,7 +181,7 @@ const statusBadge = (status) => {
     </div>
 
     <!-- Modal Form -->
-    <Modal :show="modalOpen" :title="editMode ? 'Edit Pengumuman' : 'Buat Pengumuman Baru'" @close="closeModal">
+    <Modal :show="modalOpen" max-width="xl" :title="editMode ? 'Edit Pengumuman' : 'Buat Pengumuman Baru'" @close="closeModal">
       <form @submit.prevent="submit" class="space-y-4 max-h-[70vh] overflow-y-auto pr-2">
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Judul <span class="text-red-500">*</span></label>

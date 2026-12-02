@@ -189,7 +189,7 @@ const filteredCategories = computed(() => {
     </div>
 
     <!-- Modal Form -->
-    <Modal :show="modalOpen" :title="editMode ? 'Edit Transaksi' : 'Tambah Transaksi Baru'" @close="modalOpen = false">
+    <Modal :show="modalOpen" max-width="2xl" :title="editMode ? 'Edit Transaksi' : 'Tambah Transaksi Baru'" @close="modalOpen = false">
       <form @submit.prevent="submit" class="space-y-4">
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Jenis Transaksi</label>

@@ -9,6 +9,7 @@ import Pagination from '@/Components/Pagination.vue';
 
 const props = defineProps({
   users: Object,
+  roles: Array,
   filters: Object,
 });
 
@@ -71,6 +72,7 @@ const closeModal = () => {
   editMode.value = false;
   currentUser.value = null;
   form.reset();
+  form.clearErrors();
 };
 
 const deleteItem = (item) => {
@@ -91,11 +93,6 @@ const loginDateFormatter = new Intl.DateTimeFormat('id-ID', {
   timeStyle: 'short',
   timeZone: 'Asia/Jakarta',
 });
-
-const roleBadge = (roles) => {
-  if (!roles || roles.length === 0) return '<span class="text-gray-400">-</span>';
-  return roles.map(r => `<span class="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-medium">${r.name}</span>`).join(' ');
-};
 
 const statusBadge = (isActive) => {
   return isActive 
@@ -128,19 +125,7 @@ const statusBadge = (isActive) => {
         </div>
         <select v-model="roleFilter" @change="filterUsers" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none">
           <option value="">Semua Role</option>
-          <option value="Super Admin">Super Admin</option>
-          <option value="Ketua Ta'mir">Ketua Ta'mir</option>
-          <option value="Wakil Ketua">Wakil Ketua</option>
-          <option value="Sekretaris">Sekretaris</option>
-          <option value="Bendahara">Bendahara</option>
-          <option value="Sie Pendidikan">Sie Pendidikan</option>
-          <option value="Sie Peribadatan">Sie Peribadatan</option>
-          <option value="Sie Sarpras">Sie Sarpras</option>
-          <option value="Sie Keamanan">Sie Keamanan</option>
-          <option value="Sie Kebersihan">Sie Kebersihan</option>
-          <option value="Sie Humas">Sie Humas</option>
-          <option value="Sie Kemudaan">Sie Kemudaan</option>
-          <option value="Sie Perempuan">Sie Perempuan</option>
+          <option v-for="role in roles" :key="role.id" :value="role.name">{{ role.display_name || role.name }}</option>
         </select>
         <button @click="filterUsers" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-light transition">Filter</button>
       </div>
@@ -173,7 +158,10 @@ const statusBadge = (isActive) => {
               </div>
             </td>
             <td class="px-6 py-4 font-mono text-xs">{{ user.username }}</td>
-            <td class="px-6 py-4" v-html="roleBadge(user.roles)"></td>
+            <td class="px-6 py-4">
+              <span v-if="!user.roles.length" class="text-gray-400">-</span>
+              <span v-for="role in user.roles" :key="role.id" class="inline-block rounded-full bg-blue-100 px-2 py-1 text-xs font-medium text-blue-800">{{ role.display_name || role.name }}</span>
+            </td>
             <td class="px-6 py-4 text-center" v-html="statusBadge(user.is_active)"></td>
             <td class="px-6 py-4 text-center text-xs">
               <div v-if="user.last_login_at">{{ loginDateFormatter.format(new Date(user.last_login_at)) }} WIB</div>
@@ -195,7 +183,7 @@ const statusBadge = (isActive) => {
     </div>
 
     <!-- Modal Form -->
-    <Modal :show="modalOpen" :title="editMode ? 'Edit User' : 'Tambah User Baru'" @close="closeModal">
+    <Modal :show="modalOpen" max-width="xl" :title="editMode ? 'Edit User' : 'Tambah User Baru'" @close="closeModal">
       <form @submit.prevent="submit" class="space-y-4 max-h-[70vh] overflow-y-auto pr-2">
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap <span class="text-red-500">*</span></label>
@@ -225,18 +213,7 @@ const statusBadge = (isActive) => {
           <label class="block text-sm font-medium text-gray-700 mb-1">Role <span class="text-red-500">*</span></label>
           <select v-model="form.role" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none">
             <option value="">Pilih Role</option>
-            <option value="Ketua Ta'mir">Ketua Ta'mir</option>
-            <option value="Wakil Ketua">Wakil Ketua</option>
-            <option value="Sekretaris">Sekretaris</option>
-            <option value="Bendahara">Bendahara</option>
-            <option value="Sie Pendidikan">Sie Pendidikan</option>
-            <option value="Sie Peribadatan">Sie Peribadatan</option>
-            <option value="Sie Sarpras">Sie Sarpras</option>
-            <option value="Sie Keamanan">Sie Keamanan</option>
-            <option value="Sie Kebersihan">Sie Kebersihan</option>
-            <option value="Sie Humas">Sie Humas</option>
-            <option value="Sie Kemudaan">Sie Kemudaan</option>
-            <option value="Sie Perempuan">Sie Perempuan</option>
+            <option v-for="role in roles.filter(role => role.name !== 'Super Admin')" :key="role.id" :value="role.name">{{ role.display_name || role.name }}</option>
           </select>
           <span v-if="form.errors.role" class="text-red-500 text-xs">{{ form.errors.role }}</span>
         </div>

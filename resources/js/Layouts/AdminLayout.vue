@@ -41,6 +41,7 @@ onUnmounted(() => {
 });
 
 const userRole = computed(() => page.props.auth.user.roles?.[0]?.name || 'User');
+const normalizedRole = (name) => name.replace(/^Sie /, '').replace(/^Kemudaan dan /, 'Kepemudaan dan ');
 const isSuperAdmin = computed(() => userRole.value === 'Super Admin');
 
 // Semua menu yang tersedia
@@ -73,7 +74,7 @@ const navigation = computed(() => {
 
   return allMenus.filter(menu => {
     if (menu.canManageJumatBerkah) return page.props.auth.user.canManageJumatBerkah;
-    return menu.roles.includes('all') || menu.roles.includes(userRole.value);
+    return menu.roles.includes('all') || menu.roles.some(role => normalizedRole(role) === normalizedRole(userRole.value));
   });
 });
 </script>

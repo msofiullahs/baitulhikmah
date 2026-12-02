@@ -208,7 +208,7 @@ const applyFilter = () => {
     </div>
 
     <!-- Modal Form -->
-    <Modal :show="modalOpen" :title="editMode ? 'Edit Kegiatan' : 'Tambah Kegiatan Baru'" @close="modalOpen = false">
+    <Modal :show="modalOpen" max-width="2xl" :title="editMode ? 'Edit Kegiatan' : 'Tambah Kegiatan Baru'" @close="modalOpen = false">
       <form @submit.prevent="submit" class="space-y-4">
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Nama Kegiatan</label>

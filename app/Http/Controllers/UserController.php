@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Spatie\Permission\Models\Role;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules;
 use Laravel\Fortify\Contracts\UpdatesUserProfileInformation;
 
@@ -40,22 +41,28 @@ class UserController extends Controller
         return redirect()->back()->with('success', 'Password berhasil diperbarui.');
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        // Check permission inline
-        if (!auth()->user()->can('manage-users')) {
-            abort(403);
-        }
-        
+        $search = trim($request->string('search')->toString());
+        $role = $request->string('role')->toString();
+
         return Inertia::render('Users/Index', [
-            'users' => User::with('roles')->latest()->paginate(15),
+            'users' => User::with('roles')
+                ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query
+                    ->where('name', 'like', '%'.$search.'%')
+                    ->orWhere('username', 'like', '%'.$search.'%')))
+                ->when($role !== '', fn ($query) => $query->whereHas('roles', fn ($query) =>
+                    $query->where('name', $role)->where('guard_name', 'web')))
+                ->latest()->paginate(15)->withQueryString(),
+            'roles' => Role::where('guard_name', 'web')->orderBy('name')->get(['id', 'name', 'display_name']),
+            'filters' => ['search' => $search, 'role' => $role],
         ]);
     }
 
     public function create()
     {
         return Inertia::render('Users/Create', [
-            'roles' => Role::where('name', '!=', 'Super Admin')->get(),
+            'roles' => Role::where('guard_name', 'web')->where('name', '!=', 'Super Admin')->orderBy('name')->get(),
         ]);
     }
 
@@ -66,7 +73,7 @@ class UserController extends Controller
             'username' => 'required|string|max:50|unique:users,username', // <-- TAMBAH INI
             'email' => 'nullable|email|unique:users,email', // <-- UBAH JADI NULLABLE
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
-            'role' => 'required|exists:roles,name',
+            'role' => ['required', 'string', Rule::exists('roles', 'name')->where('guard_name', 'web')->whereNot('name', 'Super Admin')],
         ]);
 
         $user = User::create([
@@ -86,7 +93,7 @@ class UserController extends Controller
     {
         return Inertia::render('Users/Edit', [
             'user' => $user->load('roles'),
-            'roles' => Role::where('name', '!=', 'Super Admin')->get(),
+            'roles' => Role::where('guard_name', 'web')->where('name', '!=', 'Super Admin')->orderBy('name')->get(),
         ]);
     }
 
@@ -97,14 +104,9 @@ class UserController extends Controller
             'username' => 'required|string|max:50|unique:users,username,' . $user->id,
             'email' => 'nullable|email|unique:users,email,' . $user->id,
             'password' => $request->filled('password') ? ['confirmed', Rules\Password::defaults()] : '',
-            'role' => 'required|exists:roles,name',
+            'role' => ['required', 'string', Rule::exists('roles', 'name')->where('guard_name', 'web')->whereNot('name', 'Super Admin')],
             'is_active' => 'boolean',
         ]);
-
-        // Prevent changing to Super Admin
-        if ($validated['role'] === 'Super Admin') {
-            return back()->with('error', 'Tidak dapat mengubah ke role Super Admin.');
-        }
 
         $user->update([
             'name' => $validated['name'],
