@@ -102,7 +102,7 @@ The homepage shows today's times. Jadwal Sholat shows the saved calendar through
 
 - With no token, `php artisan sholat:sync` imports both monthly calendars from the [public AlAdhan API](https://aladhan.com/prayer-times-api). Times are calculated for Sidoarjo city coordinates using the Kemenag method (20).
 - For official SIHAT data, [apply for access](https://sihat.kemenag.go.id/pengembang/ajukan) and set `SIHAT_API_TOKEN` and `SIHAT_REGION=3515` in the server environment. Refresh the Laravel config cache if used. SIHAT times take precedence over AlAdhan times.
-- Run migrations before the first import, and configure the server to run Laravel's `schedule:run` every minute. Synchronization runs daily at 01:00 WIB and keeps previously saved times during outages. Use `php artisan sholat:sync --refresh` to re-fetch the current coverage.
+- The Plesk deployment script imports the schedule after migrations. For an existing installation with no saved times, run `php artisan sholat:sync` once using the site's configured PHP binary. Configure the server to run Laravel's `schedule:run` every minute. Synchronization runs daily at 01:00 WIB and keeps previously saved times during outages. Use `php artisan sholat:sync --refresh` to re-fetch the current coverage.
 
 ## Jumat Berkah
 

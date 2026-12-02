@@ -19,3 +19,7 @@ fi
 "$php_bin" artisan config:clear
 "$php_bin" artisan migrate --force
 "$php_bin" artisan optimize
+
+if ! "$php_bin" artisan sholat:sync; then
+    echo 'Prayer schedule sync failed. Saved times were retained. Check the sync output and retry with php artisan sholat:sync.' >&2
+fi
