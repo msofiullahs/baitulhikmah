@@ -7,6 +7,7 @@ const props = defineProps({
   weeks: Array,
   summary: Object,
   meals: Array,
+  mealFriday: String,
   routeName: String,
 });
 
@@ -52,7 +53,8 @@ const balances = [
 
     <section class="rounded-xl border border-gray-200 bg-white p-4 sm:p-6">
       <h2 class="text-lg font-bold text-gray-900">Donasi makanan dan minuman</h2>
-      <p v-if="!meals.length" class="mt-2 text-sm text-gray-600">Belum ada donasi makanan atau minuman yang tercatat untuk minggu ini.</p>
+      <p v-if="mealFriday" class="mt-1 text-sm text-gray-600">Jumat, {{ formatDate(mealFriday) }}</p>
+      <p v-if="!meals.length" class="mt-2 text-sm text-gray-600">Belum ada donasi makanan atau minuman yang tercatat {{ mealFriday ? 'untuk tanggal tersebut' : 'untuk minggu ini' }}.</p>
       <ul v-else class="mt-2 divide-y divide-gray-100">
         <li v-for="entry in meals" :key="entry.item + ':' + entry.unit" class="flex items-baseline justify-between gap-4 py-2.5">
           <span class="min-w-0 break-words">{{ entry.item }}</span>

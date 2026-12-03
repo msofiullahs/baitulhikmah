@@ -17,7 +17,9 @@ class JumatBerkahController extends Controller
     {
         $friday = $this->selectedFriday($request);
 
-        return Inertia::render('Public/JumatBerkah', $this->report($friday));
+        $mealFriday = CarbonImmutable::parse($friday, 'Asia/Jakarta')->subWeek()->toDateString();
+
+        return Inertia::render('Public/JumatBerkah', $this->report($friday, $mealFriday));
     }
 
     public function index(Request $request): Response
@@ -102,7 +104,7 @@ class JumatBerkahController extends Controller
         return $data + ['item' => null, 'unit' => null, 'donor' => null, 'note' => null];
     }
 
-    private function report(string $friday): array
+    private function report(string $friday, ?string $mealFriday = null): array
     {
         $totals = JumatBerkahEntry::where('friday', '<=', $friday)
             ->select('type')
@@ -115,7 +117,8 @@ class JumatBerkahController extends Controller
         $opening = (int) ($totals->get('donation')->earlier_total ?? 0)
             - (int) ($totals->get('expense')->earlier_total ?? 0);
         $current = $this->currentFriday();
-        $meals = JumatBerkahEntry::where('friday', $friday)->where('type', 'meal')
+        $mealFriday ??= $friday;
+        $meals = JumatBerkahEntry::where('friday', $mealFriday)->where('type', 'meal')
             ->orderBy('id')->get(['item', 'unit', 'quantity'])
             ->groupBy(fn (JumatBerkahEntry $entry) => json_encode([mb_strtolower($entry->item), $entry->unit]))
             ->map(fn ($entries) => [
@@ -130,6 +133,7 @@ class JumatBerkahController extends Controller
             'weeks' => JumatBerkahEntry::distinct()->pluck('friday')
                 ->push($current, $friday)->unique()->sortDesc()->values(),
             'meals' => $meals,
+            'mealFriday' => $mealFriday,
             'summary' => [
                 'opening' => $opening,
                 'incoming' => $incoming,

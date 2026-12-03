@@ -24,30 +24,34 @@ class JumatBerkahTest extends TestCase
 
         $past = '2026-11-20';
         $current = '2026-12-04';
+        $previous = '2026-11-27';
         foreach ([
             ['friday' => $past, 'type' => 'donation', 'quantity' => 200000],
             ['friday' => $past, 'type' => 'expense', 'quantity' => 70000],
             ['friday' => $current, 'type' => 'donation', 'quantity' => 50000],
-            ['friday' => $current, 'type' => 'meal', 'quantity' => 48, 'item' => 'Es teh', 'unit' => 'Cup', 'donor' => 'Donatur Rahasia', 'donation_date' => '2026-12-03'],
-            ['friday' => $current, 'type' => 'meal', 'quantity' => 12, 'item' => 'Es Teh', 'unit' => 'cup'],
+            ['friday' => $previous, 'type' => 'meal', 'quantity' => 48, 'item' => 'Es teh', 'unit' => 'Cup', 'donor' => 'Donatur Rahasia', 'donation_date' => '2026-12-03'],
+            ['friday' => $previous, 'type' => 'meal', 'quantity' => 12, 'item' => 'Es Teh', 'unit' => 'cup'],
+            ['friday' => $current, 'type' => 'meal', 'quantity' => 9, 'item' => 'Nasi', 'unit' => 'bungkus'],
         ] as $entry) {
             $this->post(route('jumat-berkah.store'), $entry)->assertSessionHasNoErrors()
                 ->assertRedirect(route('jumat-berkah.index', ['week' => $entry['friday']]));
         }
 
-        $this->get(route('jumat-berkah.index'))->assertInertia(fn (Assert $page) => $page
-            ->where('friday', $current)->where('entries.1.donor', 'Donatur Rahasia')
+        $this->get(route('jumat-berkah.index', ['week' => $previous]))->assertInertia(fn (Assert $page) => $page
+            ->where('friday', $previous)->where('mealFriday', $previous)->where('entries.1.donor', 'Donatur Rahasia')
             ->where('entries.1.donation_date', '2026-12-03'));
 
         $this->get(route('public.jumat-berkah'))->assertInertia(fn (Assert $page) => $page
             ->where('friday', $current)
             ->where('summary.opening', 130000)
             ->where('summary.closing', 180000)
+            ->where('mealFriday', $previous)
             ->where('meals', [['item' => 'Es teh', 'unit' => 'cup', 'quantity' => 60]])
             ->missing('entries'))->assertDontSee('Donatur Rahasia');
 
         $this->get(route('public.jumat-berkah', ['week' => $past]))->assertInertia(fn (Assert $page) => $page
-            ->where('summary.incoming', 200000)->where('summary.expenses', 70000));
+            ->where('summary.incoming', 200000)->where('summary.expenses', 70000)
+            ->where('mealFriday', '2026-11-13')->has('meals', 0));
 
         $pastExpense = JumatBerkahEntry::where('type', 'expense')->firstOrFail();
         $this->put(route('jumat-berkah.update', $pastExpense), ['friday' => $past, 'type' => 'expense', 'quantity' => 80000])

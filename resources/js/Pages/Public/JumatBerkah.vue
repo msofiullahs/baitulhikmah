@@ -3,7 +3,7 @@ import { Head } from '@inertiajs/vue3';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
 import JumatBerkahReport from '@/Components/JumatBerkahReport.vue';
 
-const props = defineProps({ friday: String, currentFriday: String, weeks: Array, summary: Object, meals: Array });
+const props = defineProps({ friday: String, currentFriday: String, weeks: Array, summary: Object, meals: Array, mealFriday: String });
 </script>
 
 <template>
