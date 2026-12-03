@@ -25,8 +25,9 @@ class JumatBerkahController extends Controller
         $friday = $this->selectedFriday($request);
 
         return Inertia::render('JumatBerkah/Index', $this->report($friday) + [
+            'today' => CarbonImmutable::today('Asia/Jakarta')->toDateString(),
             'entries' => JumatBerkahEntry::where('friday', $friday)
-                ->latest('id')->get(['id', 'type', 'quantity', 'item', 'unit', 'donor', 'note']),
+                ->latest('id')->get(['id', 'type', 'quantity', 'item', 'unit', 'donor', 'note', 'donation_date']),
         ]);
     }
 
@@ -62,6 +63,8 @@ class JumatBerkahController extends Controller
                         $fail('Pilih tanggal hari Jumat.');
                     }
                 }],
+            'donation_date' => ['exclude_if:type,expense', 'nullable', 'date_format:Y-m-d',
+                'before_or_equal:'.CarbonImmutable::today('Asia/Jakarta')->toDateString()],
             'type' => ['required', Rule::in(JumatBerkahEntry::TYPES)],
             'quantity' => ['required', 'integer', 'min:1', 'max:'.($request->input('type') === 'meal' ? '1000000' : '999999999999')],
             'item' => ['exclude_unless:type,meal', 'required', 'string', 'max:100'],
@@ -72,6 +75,8 @@ class JumatBerkahController extends Controller
             'friday.required' => 'Masukkan tanggal Jumat.',
             'friday.date_format' => 'Masukkan tanggal yang valid.',
             'friday.before_or_equal' => 'Pilih Jumat minggu ini atau sebelumnya.',
+            'donation_date.date_format' => 'Masukkan tanggal donasi yang valid.',
+            'donation_date.before_or_equal' => 'Tanggal donasi tidak boleh setelah hari ini.',
             'type.required' => 'Pilih jenis catatan.',
             'type.in' => 'Pilih jenis catatan yang tersedia.',
             'quantity.required' => 'Masukkan nominal atau jumlah porsi.',
@@ -88,6 +93,10 @@ class JumatBerkahController extends Controller
 
         if ($data['type'] === 'meal') {
             $data['unit'] = mb_strtolower($data['unit']);
+        }
+
+        if ($data['type'] === 'expense') {
+            $data['donation_date'] = null;
         }
 
         return $data + ['item' => null, 'unit' => null, 'donor' => null, 'note' => null];

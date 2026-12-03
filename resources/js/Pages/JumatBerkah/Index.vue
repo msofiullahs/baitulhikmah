@@ -4,11 +4,13 @@ import { Head, router, useForm } from '@inertiajs/vue3';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
 import JumatBerkahReport from '@/Components/JumatBerkahReport.vue';
 
-const props = defineProps({ friday: String, currentFriday: String, weeks: Array, summary: Object, meals: Array, entries: Array });
+const props = defineProps({ friday: String, currentFriday: String, today: String, weeks: Array, summary: Object, meals: Array, entries: Array });
 const types = { donation: 'Donasi uang', expense: 'Pengeluaran', meal: 'Makanan / minuman' };
 const units = ['bungkus', 'pack', 'cup', 'kotak', 'botol', 'porsi', 'buah', 'loyang'];
 const rupiah = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
-const form = useForm({ friday: props.friday, type: 'meal', quantity: '', item: '', unit: '', donor: '', note: '' });
+const defaultDonationDate = (friday) => friday === props.currentFriday ? props.today : '';
+const donationDateFormatter = new Intl.DateTimeFormat('id-ID', { dateStyle: 'long', timeZone: 'UTC' });
+const form = useForm({ friday: props.friday, donation_date: defaultDonationDate(props.friday), type: 'meal', quantity: '', item: '', unit: '', donor: '', note: '' });
 const editingId = ref(null);
 const mealInput = ref(null);
 const quantityInput = ref(null);
@@ -17,6 +19,7 @@ function reset(friday = props.friday) {
   const type = form.type;
   form.reset();
   form.friday = friday;
+  form.donation_date = defaultDonationDate(friday);
   form.type = type;
   form.clearErrors();
   editingId.value = null;
@@ -27,7 +30,7 @@ watch(() => props.friday, (friday) => reset(friday));
 function startEdit(entry) {
   form.clearErrors();
   editingId.value = entry.id;
-  Object.assign(form, { friday: props.friday, type: entry.type, quantity: entry.quantity, item: entry.item ?? '', unit: entry.unit ?? '', donor: entry.donor ?? '', note: entry.note ?? '' });
+  Object.assign(form, { friday: props.friday, donation_date: entry.donation_date ?? '', type: entry.type, quantity: entry.quantity, item: entry.item ?? '', unit: entry.unit ?? '', donor: entry.donor ?? '', note: entry.note ?? '' });
   document.getElementById('jumat-entry-form')?.scrollIntoView({ block: 'start' });
 }
 
@@ -86,6 +89,11 @@ function remove(entry) {
             <input v-model="form.friday" type="date" :max="currentFriday" required class="mt-1 block min-h-11 w-full min-w-0 rounded-lg border-gray-300" />
             <span v-if="form.errors.friday" class="block text-sm text-red-700" role="alert">{{ form.errors.friday }}</span>
           </label>
+          <label v-if="form.type !== 'expense'" class="block min-w-0">
+            <span class="block text-sm font-semibold">Tanggal Donasi <span class="font-normal text-gray-600">(opsional)</span></span>
+            <input v-model="form.donation_date" type="date" :max="today" class="mt-1 block min-h-11 w-full min-w-0 rounded-lg border-gray-300" />
+            <span v-if="form.errors.donation_date" class="block text-sm text-red-700" role="alert">{{ form.errors.donation_date }}</span>
+          </label>
           <label v-if="form.type === 'meal'" class="block min-w-0">
             <span class="block text-sm font-semibold">Nama makanan atau minuman</span>
             <input ref="mealInput" v-model="form.item" type="text" maxlength="100" required placeholder="Contoh: Nasi campur" class="mt-1 min-h-11 w-full rounded-lg border-gray-300" />
@@ -132,6 +140,7 @@ function remove(entry) {
             <div class="min-w-0 break-words">
               <p class="font-semibold">{{ entry.type === 'meal' ? entry.item : types[entry.type] }}</p>
               <p class="text-sm">{{ entry.type === 'meal' ? entry.quantity + ' ' + entry.unit : rupiah.format(entry.quantity) }}</p>
+              <p v-if="entry.donation_date" class="text-sm text-gray-600">Tanggal donasi {{ donationDateFormatter.format(new Date(entry.donation_date + 'T00:00:00Z')) }}</p>
               <p v-if="entry.donor" class="text-sm text-gray-600">{{ entry.donor }}</p>
               <p v-if="entry.note" class="text-sm text-gray-600">{{ entry.note }}</p>
             </div>

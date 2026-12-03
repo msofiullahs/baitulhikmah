@@ -28,7 +28,7 @@ class JumatBerkahTest extends TestCase
             ['friday' => $past, 'type' => 'donation', 'quantity' => 200000],
             ['friday' => $past, 'type' => 'expense', 'quantity' => 70000],
             ['friday' => $current, 'type' => 'donation', 'quantity' => 50000],
-            ['friday' => $current, 'type' => 'meal', 'quantity' => 48, 'item' => 'Es teh', 'unit' => 'Cup', 'donor' => 'Donatur Rahasia'],
+            ['friday' => $current, 'type' => 'meal', 'quantity' => 48, 'item' => 'Es teh', 'unit' => 'Cup', 'donor' => 'Donatur Rahasia', 'donation_date' => '2026-12-03'],
             ['friday' => $current, 'type' => 'meal', 'quantity' => 12, 'item' => 'Es Teh', 'unit' => 'cup'],
         ] as $entry) {
             $this->post(route('jumat-berkah.store'), $entry)->assertSessionHasNoErrors()
@@ -36,7 +36,8 @@ class JumatBerkahTest extends TestCase
         }
 
         $this->get(route('jumat-berkah.index'))->assertInertia(fn (Assert $page) => $page
-            ->where('friday', $current)->where('entries.1.donor', 'Donatur Rahasia'));
+            ->where('friday', $current)->where('entries.1.donor', 'Donatur Rahasia')
+            ->where('entries.1.donation_date', '2026-12-03'));
 
         $this->get(route('public.jumat-berkah'))->assertInertia(fn (Assert $page) => $page
             ->where('friday', $current)
@@ -65,8 +66,8 @@ class JumatBerkahTest extends TestCase
         $this->get(route('public.jumat-berkah', ['week' => '2026-02-31']))->assertNotFound();
 
         $user->assignRole(Role::create(['name' => 'Ketua', 'guard_name' => 'web'])->givePermissionTo('manage-jumat-berkah'));
-        $this->post(route('jumat-berkah.store'), ['friday' => '2025-10-02', 'type' => 'meal', 'quantity' => 1])
-            ->assertSessionHasErrors(['friday', 'item', 'unit']);
+        $this->post(route('jumat-berkah.store'), ['friday' => '2025-10-02', 'type' => 'meal', 'quantity' => 1, 'donation_date' => '2999-01-01'])
+            ->assertSessionHasErrors(['friday', 'item', 'unit', 'donation_date']);
         $this->assertDatabaseCount('jumat_berkah_entries', 0);
     }
 

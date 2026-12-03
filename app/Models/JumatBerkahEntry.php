@@ -11,7 +11,7 @@ class JumatBerkahEntry extends Model
 
     public const TYPES = ['donation', 'expense', 'meal'];
 
-    protected $fillable = ['friday', 'type', 'quantity', 'item', 'unit', 'donor', 'note', 'created_by'];
+    protected $fillable = ['friday', 'donation_date', 'type', 'quantity', 'item', 'unit', 'donor', 'note', 'created_by'];
 
     protected function casts(): array
     {
