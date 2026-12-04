@@ -136,7 +136,7 @@ const navItems = [
           </div>
         </div>
         <div class="border-t border-white/10 mt-8 pt-6 text-center text-sm text-gray-300 break-words">
-          © {{ new Date().getFullYear() }} {{ profile.nama_masjid }}. All rights reserved.
+          © {{ new Date().getFullYear() }} {{ profile.nama_masjid }}. All rights reserved | Developed by <a href="https://lumendigital.id/" target="_blank" class="hover:text-[#c9a96e] transition">Lumendigital ID</a>
         </div>
       </div>
     </footer>

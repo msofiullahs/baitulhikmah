@@ -25,19 +25,19 @@
     "/build/assets/AppLayout-Bp11IFkZ.js"
   ],
   "resources/js/Components/Checkbox.vue": [
-    "/build/assets/ApiTokenManager-BCx74qdN.js"
+    "/build/assets/ApiTokenManager-DlLEFeoF.js"
   ],
   "resources/js/Components/ConfirmationModal.vue": [
-    "/build/assets/ConfirmationModal-UHw3RzvC.js"
+    "/build/assets/ConfirmationModal-CEpP2njy.js"
   ],
   "resources/js/Components/ConfirmsPassword.vue": [
-    "/build/assets/TwoFactorAuthenticationForm-D6lYmkER.js"
+    "/build/assets/TwoFactorAuthenticationForm-BqORRAk-.js"
   ],
   "resources/js/Components/DangerButton.vue": [
     "/build/assets/DangerButton-nBvHdAzK.js"
   ],
   "resources/js/Components/DialogModal.vue": [
-    "/build/assets/DialogModal-Dj-uhoFh.js"
+    "/build/assets/DialogModal-BOA2kMtF.js"
   ],
   "resources/js/Components/Dropdown.vue": [
     "/build/assets/AppLayout-Bp11IFkZ.js"
@@ -46,8 +46,8 @@
     "/build/assets/AppLayout-Bp11IFkZ.js"
   ],
   "resources/js/Components/FlashMessage.vue": [
-    "/build/assets/AdminLayout-BUC77gai.js",
-    "/build/assets/AdminLayout-BZWmyt4c.css"
+    "/build/assets/AdminLayout-vIfZFIW0.js",
+    "/build/assets/AdminLayout-CfZUYtr1.css"
   ],
   "resources/js/Components/FormSection.vue": [
     "/build/assets/FormSection-C8YaYqbL.js"
@@ -58,8 +58,11 @@
   "resources/js/Components/InputLabel.vue": [
     "/build/assets/InputLabel-BrItThsh.js"
   ],
+  "resources/js/Components/JumatBerkahReport.vue": [
+    "/build/assets/JumatBerkahReport-CPKc4R3s.js"
+  ],
   "resources/js/Components/Modal.vue": [
-    "/build/assets/Modal-CLSC5svO.js"
+    "/build/assets/Modal-BvPUMxG4.js"
   ],
   "resources/js/Components/NavLink.vue": [
     "/build/assets/AppLayout-Bp11IFkZ.js"
@@ -98,36 +101,36 @@
     "/build/assets/Dashboard-Cfgb4aFb.js"
   ],
   "resources/js/Layouts/AdminLayout.vue": [
-    "/build/assets/AdminLayout-BUC77gai.js",
-    "/build/assets/AdminLayout-BZWmyt4c.css"
+    "/build/assets/AdminLayout-vIfZFIW0.js",
+    "/build/assets/AdminLayout-CfZUYtr1.css"
   ],
-  "resources/js/Layouts/AdminLayout.vue?vue&type=style&index=0&scoped=29a7195a&lang.css": [
-    "/build/assets/AdminLayout-BUC77gai.js",
-    "/build/assets/AdminLayout-BZWmyt4c.css"
+  "resources/js/Layouts/AdminLayout.vue?vue&type=style&index=0&scoped=fe376a3c&lang.css": [
+    "/build/assets/AdminLayout-vIfZFIW0.js",
+    "/build/assets/AdminLayout-CfZUYtr1.css"
   ],
   "resources/js/Layouts/AppLayout.vue": [
     "/build/assets/AppLayout-Bp11IFkZ.js"
   ],
   "resources/js/Layouts/PublicLayout.vue": [
-    "/build/assets/PublicLayout-CrvO-rAh.js"
+    "/build/assets/PublicLayout-CEmUPf8a.js"
   ],
   "resources/js/Pages/API/Index.vue": [
-    "/build/assets/Index-ClkikKyK.js"
+    "/build/assets/Index-DyJlTIQ-.js"
   ],
   "resources/js/Pages/API/Partials/ApiTokenManager.vue": [
-    "/build/assets/ApiTokenManager-BCx74qdN.js"
+    "/build/assets/ApiTokenManager-DlLEFeoF.js"
   ],
   "resources/js/Pages/Activities/Index.vue": [
-    "/build/assets/Index-CAfbqSTS.js"
+    "/build/assets/Index-TG8d4C-A.js"
   ],
   "resources/js/Pages/Announcements/Index.vue": [
-    "/build/assets/Index-BZMdC_jJ.js"
+    "/build/assets/Index-CeIbVwiI.js"
   ],
   "resources/js/Pages/AssetCategory/Index.vue": [
-    "/build/assets/Index-BdSQWfJz.js"
+    "/build/assets/Index-BXq4GUwQ.js"
   ],
   "resources/js/Pages/Assets/Index.vue": [
-    "/build/assets/Index-D2Z-mBZM.js"
+    "/build/assets/Index-CI3Kok1j.js"
   ],
   "resources/js/Pages/Auth/ConfirmPassword.vue": [
     "/build/assets/ConfirmPassword-C5KIRHLE.js"
@@ -151,37 +154,40 @@
     "/build/assets/VerifyEmail-BC224ujc.js"
   ],
   "resources/js/Pages/Cashbox/Index.vue": [
-    "/build/assets/Index-B0LTQanQ.js"
+    "/build/assets/Index-DH_YiZZc.js"
   ],
   "resources/js/Pages/Dashboard.vue": [
     "/build/assets/Dashboard-Cfgb4aFb.js"
   ],
   "resources/js/Pages/Dashboard/Index.vue": [
-    "/build/assets/Index-DxLHpxZv.js"
+    "/build/assets/Index-BEuPkNkL.js"
   ],
   "resources/js/Pages/InvitationTemplates/Index.vue": [
-    "/build/assets/Index-B9s9YnuF.js"
+    "/build/assets/Index-xbXLhZMk.js"
   ],
   "resources/js/Pages/Invitations/Index.vue": [
-    "/build/assets/Index-CuOfKcs3.js"
+    "/build/assets/Index-DzVT8ykb.js"
   ],
   "resources/js/Pages/Jamaah/Index.vue": [
-    "/build/assets/Index-B1lPJcU6.js"
+    "/build/assets/Index-D8FibMyg.js"
   ],
   "resources/js/Pages/Jumah/Index.vue": [
-    "/build/assets/Index-DbIBe7Wq.js"
+    "/build/assets/Index-CzZ5gq9N.js"
+  ],
+  "resources/js/Pages/JumatBerkah/Index.vue": [
+    "/build/assets/Index-BvFxE8yN.js"
   ],
   "resources/js/Pages/PrivacyPolicy.vue": [
     "/build/assets/PrivacyPolicy-DLqDMXAT.js"
   ],
   "resources/js/Pages/Profile/Partials/DeleteUserForm.vue": [
-    "/build/assets/DeleteUserForm-Dgw_zJ30.js"
+    "/build/assets/DeleteUserForm-HS077kQW.js"
   ],
   "resources/js/Pages/Profile/Partials/LogoutOtherBrowserSessionsForm.vue": [
-    "/build/assets/LogoutOtherBrowserSessionsForm-DMZZ-4qh.js"
+    "/build/assets/LogoutOtherBrowserSessionsForm-B4YxNGLk.js"
   ],
   "resources/js/Pages/Profile/Partials/TwoFactorAuthenticationForm.vue": [
-    "/build/assets/TwoFactorAuthenticationForm-D6lYmkER.js"
+    "/build/assets/TwoFactorAuthenticationForm-BqORRAk-.js"
   ],
   "resources/js/Pages/Profile/Partials/UpdatePasswordForm.vue": [
     "/build/assets/UpdatePasswordForm-Bv3Z0GCR.js"
@@ -190,100 +196,103 @@
     "/build/assets/UpdateProfileInformationForm-hNkSunI7.js"
   ],
   "resources/js/Pages/Profile/Show.vue": [
-    "/build/assets/Show-B3nT2g8T.js"
+    "/build/assets/Show-SUiUlKKT.js"
   ],
   "resources/js/Pages/Public/Announcements/Index.vue": [
-    "/build/assets/Index-DplyKHpi2.js"
+    "/build/assets/Index-r7CrDcTI.js"
   ],
   "resources/js/Pages/Public/Announcements/Show.vue": [
-    "/build/assets/Show-K_VJP0Qi.js"
+    "/build/assets/Show-CwLcnxGh.js"
   ],
   "resources/js/Pages/Public/Contact.vue": [
-    "/build/assets/Contact-DaW7hY9V.js"
+    "/build/assets/Contact-DaLgMut3.js"
   ],
   "resources/js/Pages/Public/Finance/Index.vue": [
-    "/build/assets/Index-Dpjiuug4.js"
+    "/build/assets/Index-TRF8grf_.js"
   ],
   "resources/js/Pages/Public/Home.vue": [
-    "/build/assets/Home-P3b6dcsh.js",
-    "/build/assets/Home-DkkJb686.css"
+    "/build/assets/Home-DgZWNDLn.js",
+    "/build/assets/Home-CwvYXyKp.css"
   ],
-  "resources/js/Pages/Public/Home.vue?vue&type=style&index=0&scoped=db63bd59&lang.css": [
-    "/build/assets/Home-P3b6dcsh.js",
-    "/build/assets/Home-DkkJb686.css"
+  "resources/js/Pages/Public/Home.vue?vue&type=style&index=0&scoped=dfebe944&lang.css": [
+    "/build/assets/Home-DgZWNDLn.js",
+    "/build/assets/Home-CwvYXyKp.css"
+  ],
+  "resources/js/Pages/Public/JumatBerkah.vue": [
+    "/build/assets/JumatBerkah-CnyebTTO.js"
   ],
   "resources/js/Pages/Public/Schedule/Jumat.vue": [
-    "/build/assets/Jumat-B31OrnVr.js"
+    "/build/assets/Jumat-F0Y28JdJ.js"
   ],
   "resources/js/Pages/Public/Schedule/Pengajian.vue": [
-    "/build/assets/Pengajian-CRINpsZt.js"
+    "/build/assets/Pengajian-Du1UmUaw.js"
   ],
   "resources/js/Pages/Public/Schedule/Sholat.vue": [
-    "/build/assets/Sholat-ClENZyma.js"
+    "/build/assets/Sholat-CmCacFzo.js"
   ],
   "resources/js/Pages/Reports/Activities.vue": [
-    "/build/assets/Activities-d_mYekUt.js",
+    "/build/assets/Activities-BRKcdZDh.js",
     "/build/assets/Activities-CO7plwpq.css"
   ],
   "resources/js/Pages/Reports/Activities.vue?vue&type=style&index=0&scoped=e5f05caa&lang.css": [
-    "/build/assets/Activities-d_mYekUt.js",
+    "/build/assets/Activities-BRKcdZDh.js",
     "/build/assets/Activities-CO7plwpq.css"
   ],
   "resources/js/Pages/Reports/Assets.vue": [
-    "/build/assets/Assets-CJ70rPVa.js",
+    "/build/assets/Assets-BwxMr3sq.js",
     "/build/assets/Assets-BKaBvPVZ.css"
   ],
   "resources/js/Pages/Reports/Assets.vue?vue&type=style&index=0&scoped=f1db94ed&lang.css": [
-    "/build/assets/Assets-CJ70rPVa.js",
+    "/build/assets/Assets-BwxMr3sq.js",
     "/build/assets/Assets-BKaBvPVZ.css"
   ],
   "resources/js/Pages/Reports/Finance.vue": [
-    "/build/assets/Finance-DjRtEaj5.js",
+    "/build/assets/Finance-HnXR4VmJ.js",
     "/build/assets/Finance-BENARHyg.css"
   ],
   "resources/js/Pages/Reports/Finance.vue?vue&type=style&index=0&scoped=58e51a50&lang.css": [
-    "/build/assets/Finance-DjRtEaj5.js",
+    "/build/assets/Finance-HnXR4VmJ.js",
     "/build/assets/Finance-BENARHyg.css"
   ],
   "resources/js/Pages/Reports/Index.vue": [
-    "/build/assets/Index-CV40IYOc.js"
+    "/build/assets/Index-CFbbxxsu.js"
   ],
   "resources/js/Pages/Reports/Jamaah.vue": [
-    "/build/assets/Jamaah-COJVHR9p.js",
+    "/build/assets/Jamaah-C0f_fu1k.js",
     "/build/assets/Jamaah-BdpEK-tH.css"
   ],
   "resources/js/Pages/Reports/Jamaah.vue?vue&type=style&index=0&scoped=f7b5f265&lang.css": [
-    "/build/assets/Jamaah-COJVHR9p.js",
+    "/build/assets/Jamaah-C0f_fu1k.js",
     "/build/assets/Jamaah-BdpEK-tH.css"
   ],
   "resources/js/Pages/Reports/Ziswaf.vue": [
-    "/build/assets/Ziswaf-BRUUFZJJ.js",
+    "/build/assets/Ziswaf-CPkSFtbx.js",
     "/build/assets/Ziswaf-DT8oARf2.css"
   ],
   "resources/js/Pages/Reports/Ziswaf.vue?vue&type=style&index=0&scoped=7fec06a8&lang.css": [
-    "/build/assets/Ziswaf-BRUUFZJJ.js",
+    "/build/assets/Ziswaf-CPkSFtbx.js",
     "/build/assets/Ziswaf-DT8oARf2.css"
   ],
   "resources/js/Pages/Settings/Finance.vue": [
-    "/build/assets/Finance-BZS3Qvxr.js"
+    "/build/assets/Finance-JoFH9IdA.js"
   ],
   "resources/js/Pages/Settings/General.vue": [
-    "/build/assets/General-DX4kixrc.js"
+    "/build/assets/General-Dl5FLL1v.js"
   ],
   "resources/js/Pages/Settings/Index.vue": [
-    "/build/assets/Index-B3_Ry6CZ.js"
+    "/build/assets/Index-xnVqngw9.js"
   ],
   "resources/js/Pages/Settings/Masjid.vue": [
-    "/build/assets/Masjid-KmkpSqW8.js"
+    "/build/assets/Masjid-lzS9o1RQ.js"
   ],
   "resources/js/Pages/Settings/Permissions.vue": [
-    "/build/assets/Permissions-agAeZ5qY.js"
+    "/build/assets/Permissions-BGm7Y47E.js"
   ],
   "resources/js/Pages/Settings/Roles.vue": [
-    "/build/assets/Roles-Ci1suqCs.js"
+    "/build/assets/Roles-CXPRBLa2.js"
   ],
   "resources/js/Pages/Settings/Social.vue": [
-    "/build/assets/Social-DZ70J8eU.js"
+    "/build/assets/Social--WAVDu5m.js"
   ],
   "resources/js/Pages/Teams/Create.vue": [
     "/build/assets/Create-JG3OJFaf.js"
@@ -292,49 +301,49 @@
     "/build/assets/CreateTeamForm-DNN23d2K.js"
   ],
   "resources/js/Pages/Teams/Partials/DeleteTeamForm.vue": [
-    "/build/assets/DeleteTeamForm-DlXpfMB5.js"
+    "/build/assets/DeleteTeamForm-BSqndD5n.js"
   ],
   "resources/js/Pages/Teams/Partials/TeamMemberManager.vue": [
-    "/build/assets/TeamMemberManager-B79qEYNU.js"
+    "/build/assets/TeamMemberManager-BtbYUgy6.js"
   ],
   "resources/js/Pages/Teams/Partials/UpdateTeamNameForm.vue": [
     "/build/assets/UpdateTeamNameForm-Cqlb0XjC.js"
   ],
   "resources/js/Pages/Teams/Show.vue": [
-    "/build/assets/Show-DSuYSJx8.js"
+    "/build/assets/Show-DcmarusJ.js"
   ],
   "resources/js/Pages/TermsOfService.vue": [
     "/build/assets/TermsOfService-DkNbHYJD.js"
   ],
   "resources/js/Pages/Tpq/Students/Index.vue": [
-    "/build/assets/Index-ByMaRJ0V.js"
+    "/build/assets/Index-BHNtVnc_.js"
   ],
   "resources/js/Pages/TransactionCategory/Index.vue": [
-    "/build/assets/Index-DpTWuTqP.js"
+    "/build/assets/Index-mv_1UIQo.js"
   ],
   "resources/js/Pages/Transactions/Index.vue": [
-    "/build/assets/Index-BgRutvQ7.js"
+    "/build/assets/Index-DuxPXZr9.js"
   ],
   "resources/js/Pages/Users/Create.vue": [
-    "/build/assets/Create-DZeLBbb8.js"
+    "/build/assets/Create-ClJmNSu-.js"
   ],
   "resources/js/Pages/Users/Edit.vue": [
-    "/build/assets/Edit-C6TmLEZf.js"
+    "/build/assets/Edit-B6ZR4iOK.js"
   ],
   "resources/js/Pages/Users/Index.vue": [
-    "/build/assets/Index-Bh1Rnfs2.js"
+    "/build/assets/Index-CLOh13yy.js"
   ],
   "resources/js/Pages/Welcome.vue": [
     "/build/assets/Welcome-DTR4CzNp.js"
   ],
   "resources/js/Pages/Ziswaf/Donations/Index.vue": [
-    "/build/assets/Index-BoOoWaFn.js"
+    "/build/assets/Index-CwAwF5Pp.js"
   ],
   "resources/js/Pages/Ziswaf/Mustahiq/Index.vue": [
-    "/build/assets/Index-CVMtkEAt.js"
+    "/build/assets/Index-CKZGTEHq.js"
   ],
   "resources/js/Pages/ZiswafCategory/Index.vue": [
-    "/build/assets/Index-QnsbUVph.js"
+    "/build/assets/Index-DzIRdK2R.js"
   ],
   "resources/js/ssr.js": [],
   "vendor/tightenco/ziggy/dist/index.js": []
