@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+@php($seo = $page['props']['seo'] ?? null)
+<html lang="{{ $seo ? 'id' : str_replace('_', '-', app()->getLocale()) }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-
-        <title inertia>{{ config('app.name', 'Laravel') }}</title>
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
@@ -21,6 +20,15 @@
         @routes
         @vite(['resources/js/app.js', "resources/js/Pages/{$page['component']}.vue"])
         @inertiaHead
+        @unless ($__inertiaSsrResponse)
+            <title inertia>{{ $seo['title'] ?? config('app.name', 'Laravel') }}</title>
+            @if ($seo)
+                <link inertia="canonical" rel="canonical" href="{{ $seo['tags']['og:url'] }}">
+                @foreach ($seo['tags'] as $key => $content)
+                    <meta inertia="{{ $key }}" {{ str_starts_with($key, 'og:') ? 'property' : 'name' }}="{{ $key }}" content="{{ $content }}">
+                @endforeach
+            @endif
+        @endunless
     </head>
     <body class="font-sans antialiased">
         @inertia

@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { router, Head } from '@inertiajs/vue3';
+import { router } from '@inertiajs/vue3';
 import { MagnifyingGlassIcon, CalendarIcon, MapPinIcon, ClockIcon } from '@heroicons/vue/24/outline';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
 import Pagination from '@/Components/Pagination.vue';
@@ -35,7 +35,6 @@ const resetFilter = () => {
 
 <template>
   <PublicLayout>
-    <Head :title="hero_title + ' - Baitul Hikmah'" />
 
     <!-- 1. Hero Section -->
     <section class="bg-gradient-to-br from-primary to-primary-light text-white py-16">

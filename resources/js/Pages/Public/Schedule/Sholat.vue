@@ -1,6 +1,5 @@
 <script setup>
 import { computed } from 'vue';
-import { Head } from '@inertiajs/vue3';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
 
 const props = defineProps({ schedules: Array, today: String, period: String, expectedDays: Number });
@@ -13,7 +12,6 @@ const prayers = [
 
 <template>
   <PublicLayout>
-    <Head title="Jadwal Sholat Sidoarjo" />
     <main class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
       <h1 class="text-3xl font-bold text-[#0d5c3e] sm:text-4xl">Jadwal Sholat Sidoarjo</h1>
       <p class="mt-2 text-gray-700">{{ period }} · WIB</p>

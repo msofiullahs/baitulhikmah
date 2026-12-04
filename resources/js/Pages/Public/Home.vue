@@ -1,6 +1,6 @@
 <script setup>
 import PublicLayout from '@/Layouts/PublicLayout.vue';
-import { Head, Link, usePage } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import { ClockIcon, MapPinIcon, PhoneIcon, CalendarIcon, MegaphoneIcon, ChevronLeftIcon, ChevronRightIcon } from '@heroicons/vue/24/outline';
 import { computed, ref, onMounted, onBeforeUnmount } from 'vue';
 
@@ -57,7 +57,6 @@ const sholatTimes = [
 
 <template>
   <PublicLayout>
-    <Head title="Beranda" />
 
     <!-- Hero Section - HIJAU TUA dengan pattern -->
     <section class="bg-[#0d5c3e] text-white pt-10 pb-16 sm:pt-14 sm:pb-20 lg:py-20 relative overflow-hidden">

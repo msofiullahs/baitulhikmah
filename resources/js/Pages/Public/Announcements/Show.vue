@@ -1,5 +1,5 @@
 <script setup>
-import { Head, Link } from '@inertiajs/vue3';
+import { Link } from '@inertiajs/vue3';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
 
 defineProps({
@@ -9,7 +9,6 @@ defineProps({
 
 <template>
   <PublicLayout>
-    <Head :title="announcement.judul" />
     <div class="mx-auto max-w-4xl px-4 py-8 sm:py-12">
       <Link :href="route('public.announcements')" class="mb-6 inline-block font-semibold text-primary hover:underline">
         ← Semua Pengumuman

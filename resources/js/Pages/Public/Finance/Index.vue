@@ -1,6 +1,6 @@
 <script setup>
 import PublicLayout from '@/Layouts/PublicLayout.vue';
-import { Head, router } from '@inertiajs/vue3';
+import { router } from '@inertiajs/vue3';
 import { ref, computed } from 'vue';
 import { ArrowDownTrayIcon } from '@heroicons/vue/24/outline';
 import {
@@ -57,7 +57,6 @@ const pengeluaranChart = computed(() => ({
 
 <template>
   <PublicLayout>
-    <Head title="Laporan Keuangan - Baitul Hikmah" />
 
     <!-- Header - HIJAU TUA -->
     <section class="bg-[#0d5c3e] text-white py-12">

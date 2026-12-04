@@ -118,10 +118,17 @@ class PublicContentTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->has('items.data', 1)
                 ->where('items.data.0.gambar', asset('storage/announcements/jadwal.png')));
-        $this->get(route('public.announcements.show', $announcement))->assertInertia(fn (Assert $page) => $page
-            ->component('Public/Announcements/Show')
-            ->where('announcement.judul', 'Jadwal baru')
-            ->where('announcement.isi', 'Isi pengumuman'));
+        config(['inertia.ssr.enabled' => false]);
+        $canonical = rtrim(config('app.url'), '/').route('public.announcements.show', $announcement, false);
+        $this->get(route('public.announcements.show', $announcement).'?utm_source=test')
+            ->assertSee('<link inertia="canonical" rel="canonical" href="'.$canonical.'">', false)
+            ->assertSee('property="og:type" content="article"', false)
+            ->assertSee('name="description" content="Isi pengumuman"', false)
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Public/Announcements/Show')
+                ->where('announcement.judul', 'Jadwal baru')
+                ->where('announcement.isi', 'Isi pengumuman')
+                ->where('seo.tags.og:image', asset('storage/announcements/jadwal.png')));
     }
 
     public function test_homepage_shows_all_public_announcements_newest_first(): void

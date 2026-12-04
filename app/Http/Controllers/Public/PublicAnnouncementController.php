@@ -40,12 +40,13 @@ class PublicAnnouncementController extends Controller
         ]);
     }
 
-    public function show(string $announcement)
+    public function show(Request $request, string $announcement)
     {
-        $record = Announcement::visibleOnWebsite()->findOrFail($announcement);
+        $details = Announcement::visibleOnWebsite()->findOrFail($announcement)->publicDetails();
+        $request->attributes->set('publicAnnouncement', $details);
 
         return Inertia::render('Public/Announcements/Show', [
-            'announcement' => $record->publicDetails(),
+            'announcement' => $details,
         ]);
     }
 }

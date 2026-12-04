@@ -1,9 +1,10 @@
 <script setup>
 import { computed, ref } from 'vue';
-import { Link, usePage } from '@inertiajs/vue3';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import { Bars3Icon, XMarkIcon, PhoneIcon, MapPinIcon, EnvelopeIcon } from '@heroicons/vue/24/outline';
 
 const page = usePage();
+const seo = computed(() => page.props.seo);
 const profile = computed(() => page.props.mosqueProfile);
 const mobileMenuOpen = ref(false);
 const hasContactDetails = computed(() => profile.value.alamat_lengkap || profile.value.no_telepon || profile.value.email);
@@ -19,6 +20,11 @@ const navItems = [
 </script>
 
 <template>
+  <Head v-if="seo" :title="seo.title">
+    <link head-key="canonical" rel="canonical" :href="seo.tags['og:url']" />
+    <meta v-for="(content, key) in seo.tags" :key="key" :head-key="key"
+      v-bind="key.startsWith('og:') ? { property: key } : { name: key }" :content="content" />
+  </Head>
   <div class="min-h-screen bg-gray-50 flex flex-col">
     <!-- Top Bar - Warna Hijau Tua -->
     <div v-if="hasContactDetails" class="hidden bg-[#0d5c3e] py-2 text-xs text-white md:block">

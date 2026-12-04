@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\Setting;
+use App\Support\PublicSeo;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -23,6 +24,8 @@ class HandleInertiaRequests extends Middleware
             app()->setLocale('id');
         }
 
+        $profile = fn () => once(fn () => $this->publicMosqueProfile());
+
         return array_merge(parent::share($request), [
             'auth' => [
                 'user' => $request->user() ? [
@@ -38,7 +41,12 @@ class HandleInertiaRequests extends Middleware
                 ] : null,
             ],
             ...($request->routeIs('public.*') ? [
-                'mosqueProfile' => fn () => $this->publicMosqueProfile(),
+                'mosqueProfile' => $profile,
+                'seo' => fn () => PublicSeo::forPage(
+                    $request,
+                    $profile()['nama_masjid'] ?: config('masjid.nama'),
+                    $request->attributes->get('publicAnnouncement'),
+                ),
             ] : []),
             ...($isSignIn ? [
                 'mosqueBranding' => fn () => array_intersect_key(Setting::mosqueProfile(), array_flip(['nama_masjid'])),
