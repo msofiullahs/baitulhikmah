@@ -190,6 +190,7 @@ Route::middleware([
     Route::prefix('reports')->name('reports.')->group(function () {
         Route::get('/', [ReportController::class, 'index'])->name('index');
         Route::get('/finance', [ReportController::class, 'finance'])->name('finance');
+        Route::get('/finance/export', [ReportController::class, 'exportFinance'])->name('finance.export');
         Route::get('/jamaah', [ReportController::class, 'jamaah'])->name('jamaah');
         Route::get('/activities', [ReportController::class, 'activities'])->name('activities');
         Route::get('/ziswaf', [ReportController::class, 'ziswaf'])->name('ziswaf');

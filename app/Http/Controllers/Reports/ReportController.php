@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Reports;
 
+use App\Exports\FinanceReportExport;
 use App\Http\Controllers\Controller;
 use App\Models\Transaction;
 use App\Models\Jamaah;
@@ -10,10 +11,14 @@ use App\Models\Donation;
 use App\Models\Asset;
 use App\Models\AssetCategory;
 use App\Models\Cashbox;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
+use Maatwebsite\Excel\Facades\Excel;
+use PhpOffice\PhpSpreadsheet\Cell\Cell;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ReportController extends Controller
 {
@@ -26,29 +31,10 @@ class ReportController extends Controller
 
     public function finance(Request $request)
     {
-        $startDate = $request->input('start_date', Carbon::now()->startOfMonth()->format('Y-m-d'));
-        $endDate = $request->input('end_date', Carbon::now()->endOfMonth()->format('Y-m-d'));
-        $type = $request->input('type', 'all');
-        $category = $request->input('category', 'all');
-        $kasBox = $request->input('kas_box', 'all');
+        $filters = $this->financeFilters($request);
+        $query = $this->financeQuery($filters);
 
-        $query = Transaction::with(['category', 'creator', 'cashbox'])
-            ->whereBetween('tanggal', [$startDate, $endDate])
-            ->orderBy('tanggal', 'desc');
-
-        if ($type !== 'all') {
-            $query->where('jenis', $type);
-        }
-
-        if ($category !== 'all') {
-            $query->where('category_id', $category);
-        }
-
-        if ($kasBox !== 'all') {
-            $query->where('cashbox_id', $kasBox);
-        }
-
-        $transactions = $query->paginate(50)->withQueryString();
+        $transactions = $query->with('creator')->paginate(50)->withQueryString();
 
         $summary = [
             'total_pemasukan' => (clone $query)->where('jenis', 'pemasukan')->sum('jumlah'),
@@ -63,10 +49,70 @@ class ReportController extends Controller
         return Inertia::render('Reports/Finance', [
             'transactions' => $transactions,
             'summary' => $summary,
-            'filters' => compact('startDate', 'endDate', 'type', 'category', 'kasBox'),
+            'filters' => $filters,
             'categories' => $categories,
             'cashboxes' => Cashbox::orderBy('nama')->get(['id', 'nama']),
         ]);
+    }
+
+    public function exportFinance(Request $request): BinaryFileResponse
+    {
+        $filters = $this->financeFilters($request);
+        $filename = "laporan-keuangan-{$filters['startDate']}-{$filters['endDate']}.xlsx";
+
+        $originalBinder = Cell::getValueBinder();
+
+        try {
+            return Excel::download(new FinanceReportExport($this->financeQuery($filters)), $filename);
+        } finally {
+            Cell::setValueBinder($originalBinder);
+        }
+    }
+
+    private function financeFilters(Request $request): array
+    {
+        $input = $request->validate([
+            'start_date' => ['nullable', 'date_format:Y-m-d'],
+            'end_date' => ['nullable', 'date_format:Y-m-d'],
+            'type' => ['nullable', 'in:all,pemasukan,pengeluaran'],
+            'category' => ['nullable', 'regex:/^(all|[0-9]+)$/'],
+            'kas_box' => ['nullable', 'regex:/^(all|[0-9]+)$/'],
+        ]);
+
+        $now = Carbon::now();
+
+        return [
+            'startDate' => $input['start_date'] ?? $now->copy()->startOfMonth()->toDateString(),
+            'endDate' => $input['end_date'] ?? $now->copy()->endOfMonth()->toDateString(),
+            'type' => $input['type'] ?? 'all',
+            'category' => $input['category'] ?? 'all',
+            'kasBox' => $input['kas_box'] ?? 'all',
+        ];
+    }
+
+    private function financeQuery(array $filters): Builder
+    {
+        ['startDate' => $startDate, 'endDate' => $endDate, 'type' => $type,
+            'category' => $category, 'kasBox' => $kasBox] = $filters;
+
+        $query = Transaction::with(['category', 'cashbox'])
+            ->whereBetween('tanggal', [$startDate, $endDate])
+            ->orderByDesc('tanggal')
+            ->orderByDesc('id');
+
+        if ($type !== 'all') {
+            $query->where('jenis', $type);
+        }
+
+        if ($category !== 'all') {
+            $query->where('category_id', $category);
+        }
+
+        if ($kasBox !== 'all') {
+            $query->where('cashbox_id', $kasBox);
+        }
+
+        return $query;
     }
 
     public function jamaah(Request $request)

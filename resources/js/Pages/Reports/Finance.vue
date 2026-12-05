@@ -4,7 +4,6 @@ import { Head, router } from '@inertiajs/vue3';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
 import Pagination from '@/Components/Pagination.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
-import SecondaryButton from '@/Components/SecondaryButton.vue';
 import { ArrowDownTrayIcon as DownloadIcon, PrinterIcon } from '@heroicons/vue/24/outline';
 
 const props = defineProps({
@@ -31,11 +30,6 @@ const filterReports = () => {
   }, { preserveState: true });
 };
 
-const exportToExcel = () => {
-  // TODO: Implement Excel export
-  alert('Fitur export Excel akan segera hadir');
-};
-
 const printReport = () => {
   window.print();
 };
@@ -51,9 +45,18 @@ const printReport = () => {
         <p class="text-gray-500 text-sm">Analisis pemasukan dan pengeluaran masjid</p>
       </div>
       <div class="flex gap-2">
-        <SecondaryButton @click="exportToExcel">
+        <a
+          :href="route('reports.finance.export', {
+            start_date: filters.startDate,
+            end_date: filters.endDate,
+            type: filters.type,
+            category: filters.category,
+            kas_box: filters.kasBox,
+          })"
+          class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+        >
           <DownloadIcon class="w-5 h-5 mr-2 inline" /> Export Excel
-        </SecondaryButton>
+        </a>
         <PrimaryButton @click="printReport">
           <PrinterIcon class="w-5 h-5 mr-2 inline" /> Cetak
         </PrimaryButton>
