@@ -51,7 +51,7 @@ class InvitationController extends Controller
         ]);
 
         $invitation = Invitation::create([
-            'no_undangan' => $validated['no_undangan'] ?? 'UND-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4)),
+            'no_undangan' => $validated['no_undangan'] ?? 'UND-' . now(config('app.business_timezone'))->format('Ymd') . '-' . strtoupper(Str::random(4)),
             'template_id' => $validated['template_id'],
             'judul_acara' => $validated['judul_acara'],
             'deskripsi' => $validated['deskripsi'] ?? null,

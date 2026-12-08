@@ -23,7 +23,7 @@ class Activity extends Model
     ];
 
     protected $casts = [
-        'tanggal_mulai' => 'datetime', 'tanggal_selesai' => 'datetime',
+        'tanggal_mulai' => 'datetime:Y-m-d', 'tanggal_selesai' => 'datetime:Y-m-d',
         'anggaran' => 'decimal:2', 'is_public' => 'boolean',
         'recurrence_day' => 'integer', 'recurrence_week' => 'integer',
     ];
@@ -50,8 +50,8 @@ class Activity extends Model
             return $this->tanggal_mulai->toImmutable();
         }
 
-        $start = CarbonImmutable::parse($this->tanggal_mulai->toDateString(), 'Asia/Jakarta');
-        $today = CarbonImmutable::today('Asia/Jakarta');
+        $start = CarbonImmutable::parse($this->tanggal_mulai->toDateString(), config('app.business_timezone'));
+        $today = CarbonImmutable::today(config('app.business_timezone'));
         $from = $start->max($today);
         $weekday = $this->recurrence_day;
 
@@ -84,7 +84,7 @@ class Activity extends Model
             'kategori' => $this->kategori,
             'status' => $this->status,
             'tanggal' => $occurrence?->locale('id')->translatedFormat('l, d F Y'),
-            'waktu' => $this->recurrence_time ?? ($time && $time !== '00:00' ? $time.' WIB' : null),
+            'waktu' => $this->recurrence_time ?? ($time && $time !== '00:00' ? $time : null),
             'lokasi' => $this->lokasi,
             'recurrence_label' => $this->recurrenceLabel(),
             'poster' => $this->poster ? asset('storage/'.$this->poster) : null,

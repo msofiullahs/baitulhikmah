@@ -75,7 +75,7 @@
                                     {{ inv.template }}
                                 </span>
                             </td>
-                            <td class="px-6 py-4 whitespace-nowrap">{{ formatDate(inv.tanggal_acara) }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">{{ formatJakartaAppointment(inv.tanggal_acara) }}</td>
                             <td class="px-6 py-4 whitespace-nowrap">{{ inv.jumlah_penerima || 0 }}</td>
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <span :class="getStatusClass(inv.status)" class="px-2 py-1 text-xs rounded-full">
@@ -122,7 +122,7 @@
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-700">No. Undangan</label>
-                            <input v-model="form.no_undangan" type="text" :placeholder="'UND-' + new Date().toISOString().slice(0,10).replace(/-/g,'') + '-XXX'" 
+                            <input v-model="form.no_undangan" type="text" :placeholder="'UND-' + jakartaDateInput().replace(/-/g,'') + '-XXX'"
                                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"/>
                         </div>
                     </div>
@@ -191,7 +191,7 @@
                             <h4 class="text-xl font-bold text-center mb-2">{{ previewData.judul_acara }}</h4>
                             <p class="text-center text-gray-600 mb-4">{{ previewData.deskripsi }}</p>
                             <div class="space-y-2 text-sm">
-                                <p><strong>📅 Tanggal:</strong> {{ formatDate(previewData.tanggal_acara) }}</p>
+                                <p><strong>📅 Tanggal:</strong> {{ formatJakartaAppointment(previewData.tanggal_acara) }}</p>
                                 <p><strong>📍 Lokasi:</strong> {{ previewData.lokasi }}</p>
                                 <p v-if="previewData.pembicara"><strong>🎤 Pembicara:</strong> {{ previewData.pembicara }}</p>
                                 <p v-if="previewData.dress_code"><strong>👔 Dress Code:</strong> {{ previewData.dress_code }}</p>
@@ -218,6 +218,7 @@
 </template>
 
 <script setup>
+import { formatJakartaAppointment, jakartaDateInput } from '@/utils/dates.js';
 import { ref, computed } from 'vue';
 import { router } from '@inertiajs/vue3';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
@@ -283,21 +284,9 @@ const getStatusClass = (status) => {
     return classes[status] || 'bg-gray-100 text-gray-800';
 };
 
-const formatDate = (date) => {
-    if (!date) return '-';
-    return new Date(date).toLocaleDateString('id-ID', {
-        weekday: 'long',
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-    });
-};
-
 const resetForm = () => {
     form.value = {
-        no_undangan: 'UND-' + new Date().toISOString().slice(0,10).replace(/-/g,'') + '-',
+        no_undangan: 'UND-' + jakartaDateInput().replace(/-/g,'') + '-',
         template_id: '',
         judul_acara: '',
         deskripsi: '',

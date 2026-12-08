@@ -1,4 +1,5 @@
 <script setup>
+import RupiahInput from '@/Components/RupiahInput.vue';
 import { ref } from 'vue';
 import { router, Link, Head, useForm } from '@inertiajs/vue3';
 import { PlusIcon, MagnifyingGlassIcon, PencilIcon, TrashIcon } from '@heroicons/vue/24/outline';
@@ -176,7 +177,7 @@ const doSearch = () => {
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Nisab (Opsional)</label>
-            <input v-model="form.nisab" type="number" step="0.01" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none" placeholder="0">
+            <RupiahInput v-model="form.nisab" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none" placeholder="0" />
             <span v-if="form.errors.nisab" class="text-red-500 text-xs">{{ form.errors.nisab }}</span>
           </div>
           <div>

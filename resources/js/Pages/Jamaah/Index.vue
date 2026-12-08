@@ -58,7 +58,7 @@ const openEditModal = (jamaah) => {
   form.nama = jamaah.nama;
   form.nik = jamaah.nik || '';
   form.jenis_kelamin = jamaah.jenis_kelamin;
-  form.tanggal_lahir = jamaah.tanggal_lahir ? new Date(jamaah.tanggal_lahir).toISOString().split('T')[0] : '';
+  form.tanggal_lahir = jamaah.tanggal_lahir ? jamaah.tanggal_lahir.slice(0, 10) : '';
   form.alamat = jamaah.alamat || '';
   form.rt = jamaah.rt || '';
   form.rw = jamaah.rw || '';

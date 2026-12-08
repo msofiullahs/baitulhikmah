@@ -73,7 +73,7 @@ class TpqController extends Controller
             if (array_key_exists('class_ids', $validated)) {
                 $currentIds = $student->classes()->allRelatedIds();
                 $classes = collect($validated['class_ids'])->mapWithKeys(fn ($id) => [
-                    $id => $currentIds->contains($id) ? [] : ['tahun_ajaran' => now()->year],
+                    $id => $currentIds->contains($id) ? [] : ['tahun_ajaran' => now(config('app.business_timezone'))->year],
                 ]);
                 $student->classes()->sync($classes->all());
             }

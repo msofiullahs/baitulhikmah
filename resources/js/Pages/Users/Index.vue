@@ -1,4 +1,5 @@
 <script setup>
+import { formatJakartaTimestamp } from '@/utils/dates.js';
 import { ref } from 'vue';
 import { router, Link, Head, useForm } from '@inertiajs/vue3';
 import { PlusIcon, MagnifyingGlassIcon, PencilIcon, TrashIcon, UserCircleIcon, ShieldCheckIcon } from '@heroicons/vue/24/outline';
@@ -88,12 +89,6 @@ const filterUsers = () => {
   }, { preserveState: true });
 };
 
-const loginDateFormatter = new Intl.DateTimeFormat('id-ID', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-  timeZone: 'Asia/Jakarta',
-});
-
 const statusBadge = (isActive) => {
   return isActive 
     ? '<span class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs font-medium">Aktif</span>'
@@ -164,7 +159,7 @@ const statusBadge = (isActive) => {
             </td>
             <td class="px-6 py-4 text-center" v-html="statusBadge(user.is_active)"></td>
             <td class="px-6 py-4 text-center text-xs">
-              <div v-if="user.last_login_at">{{ loginDateFormatter.format(new Date(user.last_login_at)) }} WIB</div>
+              <div v-if="user.last_login_at">{{ formatJakartaTimestamp(user.last_login_at) }}</div>
               <div v-else class="text-gray-400">Belum tercatat</div>
             </td>
             <td class="px-6 py-4 text-center">

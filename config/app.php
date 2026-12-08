@@ -67,6 +67,9 @@ return [
 
     'timezone' => 'UTC',
 
+    // Calendar operations use Jakarta time. Persisted timestamps use UTC.
+    'business_timezone' => 'Asia/Jakarta',
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

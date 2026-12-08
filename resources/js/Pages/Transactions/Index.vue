@@ -1,4 +1,6 @@
 <script setup>
+import RupiahInput from '@/Components/RupiahInput.vue';
+import { formatCalendarDate, jakartaDateInput } from '@/utils/dates.js';
 import { ref, computed } from 'vue';
 import { router, Link, Head, useForm } from '@inertiajs/vue3';
 import { PlusIcon, MagnifyingGlassIcon, EyeIcon, PencilIcon, TrashIcon, XMarkIcon, CogIcon } from '@heroicons/vue/24/outline';
@@ -27,7 +29,7 @@ const form = useForm({
   category_id: '',
   jenis: 'pemasukan',
   jumlah: '',
-  tanggal: new Date().toISOString().split('T')[0],
+  tanggal: jakartaDateInput(),
   keterangan: '',
   bukti: null,
   metode: 'tunai',
@@ -39,7 +41,7 @@ const openCreate = () => {
   editingItem.value = null;
   form.resetAndClearErrors();
   form.jenis = 'pemasukan';
-  form.tanggal = new Date().toISOString().split('T')[0];
+  form.tanggal = jakartaDateInput();
   modalOpen.value = true;
 };
 
@@ -52,7 +54,7 @@ const openEdit = (trx) => {
   form.jenis = trx.jenis;
   form.jumlah = trx.jumlah;
   form.tanggal = trx.tanggal?.slice(0, 10) ?? '';
-  form.keterangan = trx.keterangan;
+  form.keterangan = trx.keterangan ?? '';
   form.metode = trx.metode;
   modalOpen.value = true;
 };
@@ -155,7 +157,7 @@ const filteredCategories = computed(() => {
           <tbody class="divide-y divide-gray-100 text-sm">
             <tr v-for="trx in transactions.data" :key="trx.id" class="hover:bg-gray-50 transition">
               <td class="px-6 py-4 font-mono text-gray-600 text-xs">{{ trx.no_transaksi }}</td>
-              <td class="px-6 py-4">{{ trx.tanggal }}</td>
+              <td class="px-6 py-4">{{ formatCalendarDate(trx.tanggal) }}</td>
               <td class="px-6 py-4">
                 <span class="px-2 py-1 rounded-full text-xs font-semibold" :class="trx.category?.tipe === 'pemasukan' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'">
                   {{ trx.category?.nama }}
@@ -233,7 +235,7 @@ const filteredCategories = computed(() => {
           </div>
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Jumlah (Rp)</label>
-            <input v-model="form.jumlah" type="number" placeholder="0" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none">
+            <RupiahInput v-model="form.jumlah" placeholder="0" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none" />
             <span v-if="form.errors.jumlah" class="text-red-500 text-xs">{{ form.errors.jumlah }}</span>
           </div>
         </div>
@@ -249,8 +251,8 @@ const filteredCategories = computed(() => {
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Keterangan</label>
-          <textarea v-model="form.keterangan" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none" placeholder="Detail transaksi..."></textarea>
+          <label for="transaction-description" class="block text-sm font-medium text-gray-700 mb-1">Keterangan (opsional)</label>
+          <textarea id="transaction-description" v-model="form.keterangan" rows="3" maxlength="500" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none" placeholder="Detail transaksi..."></textarea>
           <span v-if="form.errors.keterangan" class="text-red-500 text-xs">{{ form.errors.keterangan }}</span>
         </div>
 

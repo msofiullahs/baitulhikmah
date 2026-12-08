@@ -139,7 +139,7 @@
                 <div class="detail-row">
                     <span class="detail-icon">📅</span>
                     <span class="detail-label">Tanggal</span>
-                    <span class="detail-value">{{ $invitation->tanggal_acara->format('d F Y, H:i') }} WIB</span>
+                    <span class="detail-value">{{ $invitation->tanggal_acara->locale('id')->translatedFormat('d F Y, H:i') }}</span>
                 </div>
                 <div class="detail-row">
                     <span class="detail-icon">📍</span>

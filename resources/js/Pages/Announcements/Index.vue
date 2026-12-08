@@ -1,4 +1,5 @@
 <script setup>
+import { formatJakartaTimestamp, jakartaDateInput } from '@/utils/dates.js';
 import { ref } from 'vue';
 import { router, Link, Head, useForm } from '@inertiajs/vue3';
 import { PlusIcon, MagnifyingGlassIcon, PencilIcon, TrashIcon, ExclamationTriangleIcon, InformationCircleIcon } from '@heroicons/vue/24/outline';
@@ -36,7 +37,7 @@ const openEdit = (announcement) => {
   form.tipe = announcement.tipe;
   form.status = announcement.status;
   form.expired_at = announcement.expired_at
-    ? new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(announcement.expired_at))
+    ? jakartaDateInput(announcement.expired_at)
     : '';
   modalOpen.value = true;
 };
@@ -163,7 +164,7 @@ const statusBadge = (status) => {
             </td>
             <td class="px-6 py-4">{{ item.creator?.name || '-' }}</td>
             <td class="px-6 py-4 text-center text-xs">
-              <div>{{ new Date(item.created_at).toLocaleDateString('id-ID') }}</div>
+              <div>{{ formatJakartaTimestamp(item.created_at, { dateOnly: true }) }}</div>
             </td>
             <td class="px-6 py-4 text-center">
               <button @click="openEdit(item)" class="text-gray-400 hover:text-primary mx-1" title="Edit"><PencilIcon class="w-5 h-5 inline" /></button>

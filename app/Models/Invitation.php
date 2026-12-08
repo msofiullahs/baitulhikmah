@@ -12,7 +12,7 @@ class Invitation extends Model
         'lokasi', 'pembicara', 'pakaian', 'dress_code', 'kontak', 'status', 'created_by'
     ];
 
-    protected $casts = ['tanggal_acara' => 'datetime'];
+    protected $casts = ['tanggal_acara' => 'datetime:Y-m-d\TH:i:s'];
 
     public function template(): BelongsTo { return $this->belongsTo(InvitationTemplate::class, 'template_id'); }
     public function creator(): BelongsTo { return $this->belongsTo(User::class, 'created_by'); }

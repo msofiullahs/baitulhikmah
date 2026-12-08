@@ -77,7 +77,7 @@ class PublicFinanceController extends Controller
             ->distinct()
             ->pluck('tanggal')
             ->map(fn (Carbon $date) => $date->year)
-            ->push($year, Carbon::now('Asia/Jakarta')->year)
+            ->push($year, Carbon::now(config('app.business_timezone'))->year)
             ->unique()
             ->sortDesc()
             ->values();
@@ -128,7 +128,7 @@ class PublicFinanceController extends Controller
                 ? Carbon::create($year, $month, 1)->locale('id')->translatedFormat('F Y')
                 : "Tahun {$year}",
             'masjid' => config('app.name', 'Masjid Baitul Hikmah'),
-            'generated_at' => Carbon::now('Asia/Jakarta')->locale('id')->translatedFormat('d F Y, H:i'),
+            'generated_at' => Carbon::now(config('app.business_timezone'))->locale('id')->translatedFormat('d F Y, H:i'),
         ]);
 
         $filename = 'laporan_keuangan_' . ($month ? "{$year}_{$month}" : $year) . '.pdf';
@@ -145,7 +145,7 @@ class PublicFinanceController extends Controller
             'options' => ['min_range' => 1, 'max_range' => 12],
         ]);
 
-        return [$year ?: Carbon::now('Asia/Jakarta')->year, $month ?: null];
+        return [$year ?: Carbon::now(config('app.business_timezone'))->year, $month ?: null];
     }
 
     private function publicTransactions(?int $year = null, ?int $month = null): Builder

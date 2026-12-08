@@ -41,8 +41,8 @@ class TransactionController extends Controller
         // Statistik ringkas
         $stats = [
             'total_saldo' => Cashbox::sum('saldo_awal') + Transaction::where('jenis', 'pemasukan')->where('status', 'approved')->sum('jumlah') - Transaction::where('jenis', 'pengeluaran')->where('status', 'approved')->sum('jumlah'),
-            'pemasukan_bulan_ini' => Transaction::where('jenis', 'pemasukan')->where('status', 'approved')->whereMonth('tanggal', now()->month)->sum('jumlah'),
-            'pengeluaran_bulan_ini' => Transaction::where('jenis', 'pengeluaran')->where('status', 'approved')->whereMonth('tanggal', now()->month)->sum('jumlah'),
+            'pemasukan_bulan_ini' => Transaction::where('jenis', 'pemasukan')->where('status', 'approved')->whereMonth('tanggal', now(config('app.business_timezone'))->month)->sum('jumlah'),
+            'pengeluaran_bulan_ini' => Transaction::where('jenis', 'pengeluaran')->where('status', 'approved')->whereMonth('tanggal', now(config('app.business_timezone'))->month)->sum('jumlah'),
         ];
 
         return Inertia::render('Transactions/Index', [
@@ -62,13 +62,13 @@ class TransactionController extends Controller
             'jenis' => 'required|in:pemasukan,pengeluaran',
             'jumlah' => 'required|numeric|min:0',
             'tanggal' => 'required|date',
-            'keterangan' => 'required|string|max:500',
+            'keterangan' => 'nullable|string|max:500',
             'bukti' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:2048',
             'jamaah_id' => 'nullable|exists:jamaahs,id',
             'metode' => 'required|in:tunai,transfer,qris,lainnya',
         ]);
 
-        $validated['no_transaksi'] = 'TRX-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4));
+        $validated['no_transaksi'] = 'TRX-' . now(config('app.business_timezone'))->format('Ymd') . '-' . strtoupper(Str::random(4));
         $validated['status'] = 'approved'; // Bisa diubah jadi 'pending' jika butuh approval workflow
         $validated['created_by'] = Auth::id();
         $validated['approved_by'] = Auth::id();
@@ -87,7 +87,7 @@ class TransactionController extends Controller
             'jenis' => 'required|in:pemasukan,pengeluaran',
             'jumlah' => 'required|numeric|min:0',
             'tanggal' => 'required|date',
-            'keterangan' => 'required|string|max:500',
+            'keterangan' => 'nullable|string|max:500',
             'bukti' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:2048',
             'metode' => 'required|in:tunai,transfer,qris,lainnya',
         ]);

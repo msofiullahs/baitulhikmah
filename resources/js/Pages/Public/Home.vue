@@ -260,7 +260,7 @@ const sholatTimes = [
             <Link :href="route('public.announcements.show', ann.id)" class="hover:underline">{{ ann.judul }}</Link>
           </h3>
           <p class="text-sm text-gray-600 line-clamp-3">{{ ann.isi }}</p>
-          <p v-if="ann.published_at" class="mt-4 text-xs text-gray-500">{{ ann.published_at }} WIB</p>
+          <p v-if="ann.published_at" class="mt-4 text-xs text-gray-500">{{ ann.published_at }}</p>
         </div>
       </div>
       <p v-else class="py-8 text-center text-gray-500">Belum ada pengumuman yang terbit.</p>

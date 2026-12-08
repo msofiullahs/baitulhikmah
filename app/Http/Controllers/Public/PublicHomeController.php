@@ -16,7 +16,7 @@ class PublicHomeController extends Controller
 {
     public function index()
     {
-        $today = Carbon::today('Asia/Jakarta')->locale('id');
+        $today = Carbon::today(config('app.business_timezone'))->locale('id');
 
         $schedule = SholatSchedule::whereDate('tanggal', $today->toDateString())->synced()->orderByRaw('CASE WHEN sihat_synced_at IS NOT NULL THEN 0 ELSE 1 END')->first();
 

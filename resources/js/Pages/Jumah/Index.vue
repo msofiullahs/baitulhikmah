@@ -1,4 +1,5 @@
 <script setup>
+import { formatCalendarDate } from '@/utils/dates.js';
 import { ref } from 'vue';
 import { router, Link, Head, useForm } from '@inertiajs/vue3';
 import { PlusIcon, MagnifyingGlassIcon, PencilIcon, TrashIcon, CalendarIcon, UserGroupIcon } from '@heroicons/vue/24/outline';
@@ -77,7 +78,7 @@ const deleteKhatib = (item) => {
 };
 
 const deleteSchedule = (item) => {
-  if (confirm(`Hapus jadwal tanggal ${item.tanggal_jumat}?`)) {
+  if (confirm(`Hapus jadwal tanggal ${formatCalendarDate(item.tanggal_jumat)}?`)) {
     router.delete(route('jumah.schedule.destroy', item.id));
   }
 };
@@ -208,7 +209,7 @@ const openScheduleModal = () => {
           </thead>
           <tbody class="divide-y">
             <tr v-for="item in schedules.data" :key="item.id" class="hover:bg-gray-50">
-              <td class="px-6 py-4">{{ new Date(item.tanggal_jumat).toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) }}</td>
+              <td class="px-6 py-4">{{ formatCalendarDate(item.tanggal_jumat, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) }}</td>
               <td class="px-6 py-4">{{ item.khatib?.nama || '-' }}</td>
               <td class="px-6 py-4">{{ item.imam?.nama || '-' }}</td>
               <td class="px-6 py-4">{{ item.muadzin?.nama || '-' }}</td>

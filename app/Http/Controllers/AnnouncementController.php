@@ -64,7 +64,7 @@ class AnnouncementController extends Controller
         ]);
 
         if (! empty($validated['expired_at'])) {
-            $validated['expired_at'] = CarbonImmutable::parse($validated['expired_at'], 'Asia/Jakarta')
+            $validated['expired_at'] = CarbonImmutable::parse($validated['expired_at'], config('app.business_timezone'))
                 ->endOfDay()->setTimezone(config('app.timezone'));
         }
 

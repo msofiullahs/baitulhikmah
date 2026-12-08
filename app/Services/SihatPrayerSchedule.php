@@ -11,7 +11,7 @@ class SihatPrayerSchedule
 {
     public static function today(): CarbonImmutable
     {
-        return CarbonImmutable::today('Asia/Jakarta');
+        return CarbonImmutable::today(config('app.business_timezone'));
     }
 
     public static function horizon(CarbonImmutable $today): CarbonImmutable

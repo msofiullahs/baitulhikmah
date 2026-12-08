@@ -9,7 +9,7 @@ class JumahSchedule extends Model
 {
     protected $fillable = ['tanggal_jumat', 'khatib_id', 'tema', 'judul_khutbah', 'imam_id', 'muadzin_id', 'status'];
 
-    protected $casts = ['tanggal_jumat' => 'date'];
+    protected $casts = ['tanggal_jumat' => 'date:Y-m-d'];
 
     public function khatib(): BelongsTo { return $this->belongsTo(Khatib::class, 'khatib_id'); }
     public function imam(): BelongsTo { return $this->belongsTo(Khatib::class, 'imam_id'); }

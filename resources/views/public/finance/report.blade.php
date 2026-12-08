@@ -20,7 +20,7 @@
     @endphp
     <h1>Laporan Keuangan</h1>
     <p>{{ $masjid }} · {{ $periode }}</p>
-    <p>Dicetak {{ $generated_at }} WIB</p>
+    <p>Dicetak {{ $generated_at }}</p>
 
     <table aria-label="Ringkasan keuangan">
         <thead><tr><th>Total Pemasukan</th><th>Total Pengeluaran</th><th>Saldo</th></tr></thead>

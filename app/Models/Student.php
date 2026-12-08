@@ -15,7 +15,7 @@ class Student extends Model
         'no_hp_ortu', 'alamat', 'foto', 'status', 'tanggal_masuk'
     ];
 
-    protected $casts = ['tanggal_lahir' => 'date', 'tanggal_masuk' => 'date'];
+    protected $casts = ['tanggal_lahir' => 'date:Y-m-d', 'tanggal_masuk' => 'date:Y-m-d'];
 
     public function classes(): BelongsToMany
     {

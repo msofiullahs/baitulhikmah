@@ -1,4 +1,6 @@
 <script setup>
+import RupiahInput from '@/Components/RupiahInput.vue';
+import { formatCalendarDate, jakartaDateInput } from '@/utils/dates.js';
 import { ref } from 'vue';
 import { router, Link, Head, useForm } from '@inertiajs/vue3';
 import { PlusIcon, MagnifyingGlassIcon, PencilIcon, TrashIcon, BanknotesIcon, UserGroupIcon, CogIcon } from '@heroicons/vue/24/outline';
@@ -24,7 +26,7 @@ const form = useForm({
   nama_donatur: '',
   no_hp_donatur: '',
   jumlah: '',
-  tanggal: new Date().toISOString().split('T')[0],
+  tanggal: jakartaDateInput(),
   metode: 'tunai',
   cashbox_id: '',
   is_anonymous: false,
@@ -177,7 +179,7 @@ const ziswafLabel = (category) => {
             <td class="px-6 py-4 text-right font-medium">{{ formatCurrency(item.jumlah) }}</td>
             <td class="px-6 py-4 text-center" v-html="metodeBadge(item.metode)"></td>
             <td class="px-6 py-4 text-center text-xs">{{ item.cashbox?.nama || '-' }}</td>
-            <td class="px-6 py-4 text-center text-xs">{{ new Date(item.tanggal).toLocaleDateString('id-ID') }}</td>
+            <td class="px-6 py-4 text-center text-xs">{{ formatCalendarDate(item.tanggal) }}</td>
             <td class="px-6 py-4 text-center">
               <button @click="openEdit(item)" class="text-gray-400 hover:text-primary mx-1" title="Edit"><PencilIcon class="w-5 h-5 inline" /></button>
               <button @click="deleteItem(item)" class="text-gray-400 hover:text-red-600 mx-1" title="Hapus"><TrashIcon class="w-5 h-5 inline" /></button>
@@ -224,7 +226,7 @@ const ziswafLabel = (category) => {
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Jumlah (Rp) <span class="text-red-500">*</span></label>
-            <input v-model="form.jumlah" type="number" min="0" step="0.01" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none">
+            <RupiahInput v-model="form.jumlah" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none" />
             <span v-if="form.errors.jumlah" class="text-red-500 text-xs">{{ form.errors.jumlah }}</span>
           </div>
           <div>

@@ -83,8 +83,8 @@ class PublicScheduleController extends Controller
     public function jumat()
     {
         $schedules = JumahSchedule::with(['khatib', 'imam', 'muadzin'])
-            ->where('tanggal_jumat', '>=', Carbon::today())
-            ->where('tanggal_jumat', '<=', Carbon::today()->addMonths(3))
+            ->where('tanggal_jumat', '>=', Carbon::today(config('app.business_timezone')))
+            ->where('tanggal_jumat', '<=', Carbon::today(config('app.business_timezone'))->addMonths(3))
             ->where('status', 'terjadwal')
             ->orderBy('tanggal_jumat')
             ->get();

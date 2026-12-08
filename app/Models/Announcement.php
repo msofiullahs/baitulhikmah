@@ -39,7 +39,7 @@ class Announcement extends Model
             'isi' => $this->isi,
             'tipe' => $this->tipe,
             'gambar' => $this->gambar ? asset('storage/'.$this->gambar) : null,
-            'published_at' => $this->published_at?->copy()->setTimezone('Asia/Jakarta')->locale('id')->translatedFormat('d F Y, H:i'),
+            'published_at' => $this->published_at?->copy()->setTimezone(config('app.business_timezone'))->locale('id')->translatedFormat('d F Y, H:i'),
         ];
     }
 

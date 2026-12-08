@@ -14,7 +14,7 @@ const prayers = [
   <PublicLayout>
     <main class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
       <h1 class="text-3xl font-bold text-[#0d5c3e] sm:text-4xl">Jadwal Sholat Sidoarjo</h1>
-      <p class="mt-2 text-gray-700">{{ period }} · WIB</p>
+      <p class="mt-2 text-gray-700">{{ period }}</p>
       <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium text-[#0d5c3e]">
         <a v-if="sources.has('aladhan')" href="https://aladhan.com/prayer-times-api" class="underline">Perhitungan AlAdhan · Metode Kemenag</a>
         <a v-if="sources.has('sihat')" href="https://sihat.kemenag.go.id/jadwal-salat" class="underline">Sumber: Kementerian Agama Republik Indonesia (SIHAT)</a>

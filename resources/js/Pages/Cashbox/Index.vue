@@ -1,4 +1,5 @@
 <script setup>
+import RupiahInput from '@/Components/RupiahInput.vue';
 import { ref } from 'vue';
 import { router, Link, Head, useForm } from '@inertiajs/vue3';
 import { PlusIcon, MagnifyingGlassIcon, PencilIcon, TrashIcon } from '@heroicons/vue/24/outline';
@@ -134,7 +135,7 @@ const resetForm = () => {
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Saldo Awal</label>
-          <input v-model.number="form.saldo_awal" type="number" min="0" step="0.01" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none">
+          <RupiahInput v-model="form.saldo_awal" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none" />
         </div>
         <div class="flex items-center gap-2">
           <input v-model="form.is_active" type="checkbox" id="is_active" class="rounded border-gray-300 text-primary focus:ring-primary">

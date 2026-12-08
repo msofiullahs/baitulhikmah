@@ -18,7 +18,7 @@ class Transaction extends Model
 
     protected $casts = [
         'jumlah' => 'decimal:2',
-        'tanggal' => 'date',
+        'tanggal' => 'date:Y-m-d',
         'approved_at' => 'datetime',
     ];
 

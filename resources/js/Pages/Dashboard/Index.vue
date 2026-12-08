@@ -1,4 +1,5 @@
 <script setup>
+import { formatCalendarDate } from '@/utils/dates.js';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
 import { Head } from '@inertiajs/vue3';
 import {
@@ -87,7 +88,7 @@ const chartData = {
         <div v-if="upcoming_activities.length" class="space-y-3">
           <div v-for="act in upcoming_activities" :key="act.id" class="border-l-4 border-primary pl-3 py-2">
             <p class="font-semibold text-gray-800 text-sm">{{ act.nama }}</p>
-            <p class="text-xs text-gray-500">{{ act.tanggal_mulai }}</p>
+            <p class="text-xs text-gray-500">{{ formatCalendarDate(act.tanggal_mulai) }}</p>
             <p class="text-xs text-gray-500">{{ act.lokasi }}</p>
           </div>
         </div>
@@ -112,7 +113,7 @@ const chartData = {
           <tbody class="divide-y">
             <tr v-for="trx in recent_transactions" :key="trx.id" class="hover:bg-gray-50">
               <td class="px-4 py-3 font-mono text-xs">{{ trx.no_transaksi }}</td>
-              <td class="px-4 py-3">{{ trx.tanggal }}</td>
+              <td class="px-4 py-3">{{ formatCalendarDate(trx.tanggal) }}</td>
               <td class="px-4 py-3">
                 <span class="px-2 py-1 rounded-full text-xs font-semibold" :class="trx.category?.tipe === 'pemasukan' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'">
                   {{ trx.category?.nama }}

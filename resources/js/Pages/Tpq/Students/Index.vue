@@ -1,4 +1,5 @@
 <script setup>
+import { jakartaDateInput } from '@/utils/dates.js';
 import { computed, ref } from 'vue';
 import { router, Link, Head, useForm } from '@inertiajs/vue3';
 import { PlusIcon, MagnifyingGlassIcon, PencilIcon, TrashIcon, AcademicCapIcon } from '@heroicons/vue/24/outline';
@@ -24,7 +25,7 @@ const form = useForm({
   nama_ortu: '',
   no_hp_ortu: '',
   alamat: '',
-  tanggal_masuk: new Date().toISOString().split('T')[0],
+  tanggal_masuk: jakartaDateInput(),
   class_ids: [],
 });
 

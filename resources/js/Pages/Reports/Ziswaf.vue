@@ -1,4 +1,5 @@
 <script setup>
+import { formatCalendarDate } from '@/utils/dates.js';
 import { ref } from 'vue';
 import { Head, router } from '@inertiajs/vue3';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
@@ -69,7 +70,7 @@ const printReport = () => {
       <h3 class="font-semibold text-gray-800 mb-4">Tren Donasi Bulanan</h3>
       <div class="space-y-3">
         <div v-for="item in summary?.by_month" :key="item.month" class="flex items-center justify-between">
-          <span class="text-gray-600">{{ new Date(item.month + '-01').toLocaleDateString('id-ID', { year: 'numeric', month: 'long' }) }}</span>
+          <span class="text-gray-600">{{ formatCalendarDate(item.month + '-01', { year: 'numeric', month: 'long' }) }}</span>
           <div class="flex items-center gap-3">
             <div class="w-64 bg-gray-200 rounded-full h-3">
               <div class="bg-yellow-500 h-3 rounded-full" :style="{ width: `${(item.total / Math.max(...summary.by_month.map(m => m.total))) * 100}%` }"></div>
@@ -122,7 +123,7 @@ const printReport = () => {
         </thead>
         <tbody class="divide-y">
           <tr v-for="donation in donations.data" :key="donation.id" class="hover:bg-gray-50">
-            <td class="px-4 py-3">{{ new Date(donation.tanggal).toLocaleDateString('id-ID') }}</td>
+            <td class="px-4 py-3">{{ formatCalendarDate(donation.tanggal) }}</td>
             <td class="px-4 py-3">
               <span :class="{
                 'bg-green-100 text-green-800': donation.category?.kategori === 'zakat',

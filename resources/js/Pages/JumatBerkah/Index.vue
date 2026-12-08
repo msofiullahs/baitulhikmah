@@ -1,4 +1,5 @@
 <script setup>
+import RupiahInput from '@/Components/RupiahInput.vue';
 import { nextTick, ref, watch } from 'vue';
 import { Head, router, useForm } from '@inertiajs/vue3';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
@@ -101,7 +102,8 @@ function remove(entry) {
           </label>
           <label class="block min-w-0">
             <span class="block text-sm font-semibold">{{ form.type === 'meal' ? 'Jumlah' : 'Nominal (Rp)' }}</span>
-            <input ref="quantityInput" v-model="form.quantity" type="text" inputmode="numeric" pattern="[0-9]+" required placeholder="Contoh: 100" class="mt-1 min-h-11 w-full rounded-lg border-gray-300" />
+            <input v-if="form.type === 'meal'" v-model="form.quantity" type="text" inputmode="numeric" pattern="[0-9]+" required placeholder="Contoh: 100" class="mt-1 min-h-11 w-full rounded-lg border-gray-300" />
+            <RupiahInput v-else ref="quantityInput" v-model="form.quantity" whole-rupiah required placeholder="Contoh: 100.000" class="mt-1 min-h-11 w-full rounded-lg border-gray-300" />
             <span v-if="form.errors.quantity" class="block text-sm text-red-700" role="alert">{{ form.errors.quantity }}</span>
           </label>
           <label v-if="form.type === 'meal'" class="block min-w-0">

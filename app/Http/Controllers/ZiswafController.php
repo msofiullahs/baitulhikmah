@@ -35,7 +35,7 @@ class ZiswafController extends Controller
     public function storeDonation(Request $request)
     {
         Donation::create($this->donationData($request) + [
-            'no_donasi' => 'DON-'.now()->format('Ymd').'-'.strtoupper(Str::random(12)),
+            'no_donasi' => 'DON-'.now(config('app.business_timezone'))->format('Ymd').'-'.strtoupper(Str::random(12)),
             'created_by' => Auth::id(),
         ]);
 

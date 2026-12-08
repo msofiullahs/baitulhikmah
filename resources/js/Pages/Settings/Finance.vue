@@ -51,8 +51,8 @@
                         <label class="block text-sm font-medium text-gray-700">
                             Minimal Nominal untuk Approval (Rp)
                         </label>
-                        <input v-model="form.approval_threshold" type="number" min="0" step="1000" 
-                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"/>
+                        <RupiahInput v-model="form.approval_threshold" whole-rupiah pattern="0|[1-9][0-9]{0,2}(?:\.[0-9]{3})*\.000"
+                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" />
                         <p class="text-xs text-gray-500 mt-1">Transaksi di atas nominal ini memerlukan approval dari ketua/bendahara</p>
                     </div>
 
@@ -209,6 +209,7 @@
 </template>
 
 <script setup>
+import RupiahInput from '@/Components/RupiahInput.vue';
 import { ref } from 'vue';
 import { router } from '@inertiajs/vue3';
 import AdminLayout from '@/Layouts/AdminLayout.vue';

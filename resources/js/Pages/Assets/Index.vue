@@ -1,4 +1,6 @@
 <script setup>
+import RupiahInput from '@/Components/RupiahInput.vue';
+import { jakartaDateInput } from '@/utils/dates.js';
 import { ref } from 'vue';
 import { router, Link, Head, useForm } from '@inertiajs/vue3';
 import { PlusIcon, MagnifyingGlassIcon, PencilIcon, TrashIcon, QrCodeIcon, BuildingOfficeIcon, CogIcon } from '@heroicons/vue/24/outline';
@@ -27,7 +29,7 @@ const form = useForm({
   merk: '',
   model: '',
   jumlah: 1,
-  tanggal_perolehan: new Date().toISOString().split('T')[0],
+  tanggal_perolehan: jakartaDateInput(),
   harga_perolehan: '',
   kondisi: 'baik',
   lokasi: '',
@@ -252,7 +254,7 @@ const kondisiBadge = (kondisi) => {
 
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Harga Perolehan (Rp) <span class="text-red-500">*</span></label>
-          <input v-model="form.harga_perolehan" type="number" min="0" step="0.01" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none">
+          <RupiahInput v-model="form.harga_perolehan" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none" />
           <span v-if="form.errors.harga_perolehan" class="text-red-500 text-xs">{{ form.errors.harga_perolehan }}</span>
         </div>
 

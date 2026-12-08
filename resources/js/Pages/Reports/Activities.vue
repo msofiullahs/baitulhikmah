@@ -1,4 +1,5 @@
 <script setup>
+import { formatCalendarDate } from '@/utils/dates.js';
 import { ref } from 'vue';
 import { Head, router } from '@inertiajs/vue3';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
@@ -160,8 +161,8 @@ const printReport = () => {
               <span class="px-2 py-1 bg-purple-100 text-purple-800 text-xs rounded capitalize">{{ activity.kategori }}</span>
             </td>
             <td class="px-4 py-3">
-              <div class="text-sm">{{ new Date(activity.tanggal_mulai).toLocaleDateString('id-ID') }}</div>
-              <div v-if="activity.tanggal_selesai" class="text-xs text-gray-500">s/d {{ new Date(activity.tanggal_selesai).toLocaleDateString('id-ID') }}</div>
+              <div class="text-sm">{{ formatCalendarDate(activity.tanggal_mulai) }}</div>
+              <div v-if="activity.tanggal_selesai" class="text-xs text-gray-500">s/d {{ formatCalendarDate(activity.tanggal_selesai) }}</div>
             </td>
             <td class="px-4 py-3">{{ activity.penanggung_jawab || '-' }}</td>
             <td class="px-4 py-3 text-right font-semibold">Rp {{ (activity.anggaran || 0).toLocaleString('id-ID') }}</td>

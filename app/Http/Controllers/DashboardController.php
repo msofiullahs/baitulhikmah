@@ -13,8 +13,8 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        $currentMonth = Carbon::now()->month;
-        $currentYear = Carbon::now()->year;
+        $currentMonth = Carbon::now(config('app.business_timezone'))->month;
+        $currentYear = Carbon::now(config('app.business_timezone'))->year;
 
         return Inertia::render('Dashboard/Index', [
             'stats' => [
@@ -25,7 +25,7 @@ class DashboardController extends Controller
             ],
             'recent_transactions' => Transaction::with(['category', 'cashbox'])
                 ->latest('tanggal')->limit(5)->get(),
-            'upcoming_activities' => Activity::where('tanggal_mulai', '>=', now())
+            'upcoming_activities' => Activity::where('tanggal_mulai', '>=', Carbon::today(config('app.business_timezone')))
                 ->orderBy('tanggal_mulai')->limit(5)->get(['id', 'nama', 'tanggal_mulai', 'lokasi']),
             'chart_data' => [
                 'labels' => ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],

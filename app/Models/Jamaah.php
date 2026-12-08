@@ -16,7 +16,7 @@ class Jamaah extends Model
         'no_hp', 'email', 'pekerjaan', 'status', 'foto', 'catatan', 'created_by'
     ];
 
-    protected $casts = ['tanggal_lahir' => 'date'];
+    protected $casts = ['tanggal_lahir' => 'date:Y-m-d'];
 
     public function categories(): BelongsToMany
     {

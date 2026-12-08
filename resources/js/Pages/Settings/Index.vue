@@ -126,7 +126,7 @@
                         </thead>
                         <tbody class="divide-y divide-gray-200">
                             <tr v-for="log in auditLogs" :key="log.id">
-                                <td class="px-4 py-2 text-sm">{{ formatDate(log.created_at) }}</td>
+                                <td class="px-4 py-2 text-sm">{{ formatJakartaTimestamp(log.created_at) }}</td>
                                 <td class="px-4 py-2 text-sm">{{ log.actor || 'Sistem' }}</td>
                                 <td class="px-4 py-2 text-sm">
                                     <span class="px-2 py-1 text-xs rounded-full bg-blue-100 text-blue-800">{{ actionLabels[log.event] || log.event }}</span>
@@ -145,6 +145,7 @@
 </template>
 
 <script setup>
+import { formatJakartaTimestamp } from '@/utils/dates.js';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
 
 const props = defineProps({
@@ -158,8 +159,4 @@ const props = defineProps({
 const systemVersion = '1.0.0';
 const actionLabels = { created: 'Tambah', updated: 'Ubah', deleted: 'Hapus' };
 
-const formatDate = (date) => {
-    if (!date) return '-';
-    return new Date(date).toLocaleString('id-ID');
-};
 </script>

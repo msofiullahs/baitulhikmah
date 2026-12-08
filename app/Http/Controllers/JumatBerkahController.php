@@ -17,7 +17,7 @@ class JumatBerkahController extends Controller
     {
         $friday = $this->selectedFriday($request);
 
-        $mealFriday = CarbonImmutable::parse($friday, 'Asia/Jakarta')->subWeek()->toDateString();
+        $mealFriday = CarbonImmutable::parse($friday, config('app.business_timezone'))->subWeek()->toDateString();
 
         return Inertia::render('Public/JumatBerkah', $this->report($friday, $mealFriday));
     }
@@ -27,7 +27,7 @@ class JumatBerkahController extends Controller
         $friday = $this->selectedFriday($request);
 
         return Inertia::render('JumatBerkah/Index', $this->report($friday) + [
-            'today' => CarbonImmutable::today('Asia/Jakarta')->toDateString(),
+            'today' => CarbonImmutable::today(config('app.business_timezone'))->toDateString(),
             'entries' => JumatBerkahEntry::where('friday', $friday)
                 ->latest('id')->get(['id', 'type', 'quantity', 'item', 'unit', 'donor', 'note', 'donation_date']),
         ]);
@@ -61,12 +61,12 @@ class JumatBerkahController extends Controller
         $data = $request->validate([
             'friday' => ['bail', 'required', 'date_format:Y-m-d', 'before_or_equal:'.$this->currentFriday(),
                 function ($attribute, $value, $fail) {
-                    if (! CarbonImmutable::parse($value, 'Asia/Jakarta')->isFriday()) {
+                    if (! CarbonImmutable::parse($value, config('app.business_timezone'))->isFriday()) {
                         $fail('Pilih tanggal hari Jumat.');
                     }
                 }],
             'donation_date' => ['exclude_if:type,expense', 'nullable', 'date_format:Y-m-d',
-                'before_or_equal:'.CarbonImmutable::today('Asia/Jakarta')->toDateString()],
+                'before_or_equal:'.CarbonImmutable::today(config('app.business_timezone'))->toDateString()],
             'type' => ['required', Rule::in(JumatBerkahEntry::TYPES)],
             'quantity' => ['required', 'integer', 'min:1', 'max:'.($request->input('type') === 'meal' ? '1000000' : '999999999999')],
             'item' => ['exclude_unless:type,meal', 'required', 'string', 'max:100'],
@@ -150,7 +150,7 @@ class JumatBerkahController extends Controller
         abort_unless(is_string($friday) && preg_match('/^\d{4}-\d{2}-\d{2}$/D', $friday), 404);
         [$year, $month, $day] = array_map('intval', explode('-', $friday));
         abort_unless(checkdate($month, $day, $year), 404);
-        $date = CarbonImmutable::parse($friday, 'Asia/Jakarta');
+        $date = CarbonImmutable::parse($friday, config('app.business_timezone'));
         abort_unless($date->toDateString() === $friday && $date->isFriday() && $friday <= $current, 404);
 
         return $friday;
@@ -158,7 +158,7 @@ class JumatBerkahController extends Controller
 
     private function currentFriday(): string
     {
-        return CarbonImmutable::today('Asia/Jakarta')->startOfWeek(CarbonInterface::MONDAY)->addDays(4)->toDateString();
+        return CarbonImmutable::today(config('app.business_timezone'))->startOfWeek(CarbonInterface::MONDAY)->addDays(4)->toDateString();
     }
 
     private function backToWeek(string $friday, string $message): RedirectResponse

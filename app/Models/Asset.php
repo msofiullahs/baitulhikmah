@@ -16,7 +16,7 @@ class Asset extends Model
         'kondisi', 'lokasi', 'foto', 'qr_code'
     ];
 
-    protected $casts = ['tanggal_perolehan' => 'date', 'harga_perolehan' => 'decimal:2', 'nilai_sisa' => 'decimal:2'];
+    protected $casts = ['tanggal_perolehan' => 'date:Y-m-d', 'harga_perolehan' => 'decimal:2', 'nilai_sisa' => 'decimal:2'];
 
     public function category(): BelongsTo { return $this->belongsTo(AssetCategory::class, 'category_id'); }
     public function maintenances(): HasMany { return $this->hasMany(AssetMaintenance::class, 'asset_id'); }

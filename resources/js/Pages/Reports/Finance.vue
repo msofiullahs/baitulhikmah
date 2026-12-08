@@ -1,4 +1,5 @@
 <script setup>
+import { formatCalendarDate } from '@/utils/dates.js';
 import { ref } from 'vue';
 import { Head, router } from '@inertiajs/vue3';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
@@ -134,7 +135,7 @@ const printReport = () => {
         </thead>
         <tbody class="divide-y">
           <tr v-for="trx in transactions.data" :key="trx.id" class="hover:bg-gray-50">
-            <td class="px-4 py-3">{{ new Date(trx.tanggal).toLocaleDateString('id-ID') }}</td>
+            <td class="px-4 py-3">{{ formatCalendarDate(trx.tanggal) }}</td>
             <td class="px-4 py-3 font-mono text-xs">{{ trx.no_transaksi }}</td>
             <td class="px-4 py-3">{{ trx.keterangan }}</td>
             <td class="px-4 py-3">

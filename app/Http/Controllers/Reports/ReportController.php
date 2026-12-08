@@ -79,7 +79,7 @@ class ReportController extends Controller
             'kas_box' => ['nullable', 'regex:/^(all|[0-9]+)$/'],
         ]);
 
-        $now = Carbon::now();
+        $now = Carbon::now(config('app.business_timezone'));
 
         return [
             'startDate' => $input['start_date'] ?? $now->copy()->startOfMonth()->toDateString(),
@@ -162,8 +162,8 @@ class ReportController extends Controller
 
     public function activities(Request $request)
     {
-        $startDate = $request->input('start_date', Carbon::now()->startOfMonth()->format('Y-m-d'));
-        $endDate = $request->input('end_date', Carbon::now()->endOfMonth()->format('Y-m-d'));
+        $startDate = $request->input('start_date', Carbon::now(config('app.business_timezone'))->startOfMonth()->format('Y-m-d'));
+        $endDate = $request->input('end_date', Carbon::now(config('app.business_timezone'))->endOfMonth()->format('Y-m-d'));
         $category = $request->input('category', 'all');
         $status = $request->input('status', 'all');
 
@@ -203,8 +203,8 @@ class ReportController extends Controller
 
     public function ziswaf(Request $request)
     {
-        $startDate = $request->input('start_date', Carbon::now()->startOfMonth()->format('Y-m-d'));
-        $endDate = $request->input('end_date', Carbon::now()->endOfMonth()->format('Y-m-d'));
+        $startDate = $request->input('start_date', Carbon::now(config('app.business_timezone'))->startOfMonth()->format('Y-m-d'));
+        $endDate = $request->input('end_date', Carbon::now(config('app.business_timezone'))->endOfMonth()->format('Y-m-d'));
         $type = $request->input('type', 'all');
 
         $query = Donation::with('category')->whereBetween('tanggal', [$startDate, $endDate]);
@@ -279,12 +279,12 @@ class ReportController extends Controller
             'total_jamaah' => Jamaah::where('status', 'aktif')->count(),
             'total_kegiatan' => Activity::where('status', 'dijadwalkan')->count(),
             'pemasukan_bulan_ini' => Transaction::where('jenis', 'pemasukan')
-                ->whereMonth('tanggal', Carbon::now()->month)
-                ->whereYear('tanggal', Carbon::now()->year)
+                ->whereMonth('tanggal', Carbon::now(config('app.business_timezone'))->month)
+                ->whereYear('tanggal', Carbon::now(config('app.business_timezone'))->year)
                 ->sum('jumlah'),
             'pengeluaran_bulan_ini' => Transaction::where('jenis', 'pengeluaran')
-                ->whereMonth('tanggal', Carbon::now()->month)
-                ->whereYear('tanggal', Carbon::now()->year)
+                ->whereMonth('tanggal', Carbon::now(config('app.business_timezone'))->month)
+                ->whereYear('tanggal', Carbon::now(config('app.business_timezone'))->year)
                 ->sum('jumlah'),
             'total_donasi' => Donation::sum('jumlah'),
         ];

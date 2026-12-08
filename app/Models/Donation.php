@@ -16,7 +16,7 @@ class Donation extends Model
         'is_anonymous', 'catatan', 'cashbox_id', 'created_by'
     ];
 
-    protected $casts = ['tanggal' => 'date', 'jumlah' => 'decimal:2', 'is_anonymous' => 'boolean'];
+    protected $casts = ['tanggal' => 'date:Y-m-d', 'jumlah' => 'decimal:2', 'is_anonymous' => 'boolean'];
 
     public function category(): BelongsTo { return $this->belongsTo(ZiswafCategory::class, 'ziswaf_category_id'); }
     public function jamaah(): BelongsTo { return $this->belongsTo(Jamaah::class); }

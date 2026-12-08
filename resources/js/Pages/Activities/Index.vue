@@ -1,4 +1,6 @@
 <script setup>
+import RupiahInput from '@/Components/RupiahInput.vue';
+import { formatCalendarDate, jakartaDateInput } from '@/utils/dates.js';
 import { ref, computed } from 'vue';
 import { router, Link, Head, useForm } from '@inertiajs/vue3';
 import { PlusIcon, MagnifyingGlassIcon, PencilIcon, TrashIcon, EyeIcon, XMarkIcon } from '@heroicons/vue/24/outline';
@@ -25,7 +27,7 @@ const form = useForm({
   nama: '',
   deskripsi: '',
   kategori: 'pengajian',
-  tanggal_mulai: new Date().toISOString().split('T')[0],
+  tanggal_mulai: jakartaDateInput(),
   tanggal_selesai: '',
   lokasi: '',
   penanggung_jawab: '',
@@ -60,7 +62,7 @@ const openCreate = () => {
   editMode.value = false;
   editingItem.value = null;
   form.resetAndClearErrors();
-  form.tanggal_mulai = new Date().toISOString().split('T')[0];
+  form.tanggal_mulai = jakartaDateInput();
   form.kategori = 'pengajian';
   form.status = 'dijadwalkan';
   modalOpen.value = true;
@@ -171,8 +173,8 @@ const applyFilter = () => {
               </td>
               <td class="px-6 py-4 text-gray-700">
                 <div v-if="act.recurrence_label" class="text-sm font-medium">{{ act.recurrence_label }} · {{ act.recurrence_time }}</div>
-                <div class="text-sm">{{ act.tanggal_mulai?.slice(0, 10) }}</div>
-                <div v-if="act.tanggal_selesai" class="text-xs text-gray-500">s/d {{ act.tanggal_selesai?.slice(0, 10) }}</div>
+                <div class="text-sm">{{ formatCalendarDate(act.tanggal_mulai) }}</div>
+                <div v-if="act.tanggal_selesai" class="text-xs text-gray-500">s/d {{ formatCalendarDate(act.tanggal_selesai) }}</div>
               </td>
               <td class="px-6 py-4 text-gray-700">{{ act.lokasi }}</td>
               <td class="px-6 py-4 text-gray-700">{{ act.penanggung_jawab || '-' }}</td>
@@ -292,7 +294,7 @@ const applyFilter = () => {
           </div>
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Anggaran (Rp)</label>
-            <input v-model="form.anggaran" type="number" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none" placeholder="0">
+            <RupiahInput v-model="form.anggaran" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none" placeholder="0" />
           </div>
         </div>
 
