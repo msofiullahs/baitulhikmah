@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Cashbox;
 use App\Models\Transaction;
 use App\Models\TransactionCategory;
+use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -16,7 +17,7 @@ class PublicFinanceTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_finance_page_and_monthly_report_include_only_approved_public_transactions(): void
+    public function test_finance_page_and_monthly_report_include_approved_transactions_regardless_of_publication(): void
     {
         $this->travelTo(Carbon::parse('2026-12-02', 'Asia/Jakarta'));
 
@@ -25,9 +26,11 @@ class PublicFinanceTest extends TestCase
         $transactions = [
             ['PUBLIC-IN', '2025-12-01', 'pemasukan', 125, 'approved', true],
             ['PUBLIC-OUT', '2025-12-31', 'pengeluaran', 50, 'approved', true],
-            ['PRIVATE', '2025-12-12', 'pemasukan', 900, 'approved', false],
+            ['LEGACY-IN', '2025-12-12', 'pemasukan', 900, 'approved', false],
             ['PENDING', '2025-12-12', 'pemasukan', 800, 'pending', true],
             ['NEXT-YEAR', '2026-01-01', 'pemasukan', 700, 'approved', true],
+            ['CURRENT-MONTH', '2026-12-01', 'pengeluaran', 25, 'approved', true],
+            ['FUTURE', '2026-12-31', 'pengeluaran', 100, 'approved', true],
         ];
 
         foreach ($transactions as [$number, $date, $type, $amount, $status, $public]) {
@@ -44,6 +47,11 @@ class PublicFinanceTest extends TestCase
             $transaction->save();
         }
 
+        $this->get(route('public.home'))->assertInertia(fn (Assert $page) => $page
+            ->where('finance_highlight.total_pemasukan', 0)
+            ->where('finance_highlight.total_pengeluaran', 25)
+            ->where('finance_highlight.total_saldo', 1650));
+
         $this->get(route('public.finance', ['year' => 2024]))->assertInertia(fn (Assert $page) => $page
             ->where('filters.years', [2026, 2025, 2024])
             ->where('stats.jumlah_transaksi', 0));
@@ -51,9 +59,9 @@ class PublicFinanceTest extends TestCase
         $period = ['year' => 2025, 'month' => 12];
         $this->get(route('public.finance', $period))->assertInertia(fn (Assert $page) => $page
             ->where('stats.bulan', 'Desember')
-            ->where('stats.jumlah_transaksi', 2)
-            ->where('stats.saldo', 75)
-            ->where('monthly_chart.Des.pemasukan', 125)
+            ->where('stats.jumlah_transaksi', 3)
+            ->where('stats.saldo', 975)
+            ->where('monthly_chart.Des.pemasukan', 1025)
             ->where('monthly_chart.Des.pengeluaran', 50)
             ->where('filters.years', [2026, 2025]));
 
@@ -61,14 +69,52 @@ class PublicFinanceTest extends TestCase
             ->once()
             ->with('public.finance.report', Mockery::on(fn (array $data) =>
                 $data['periode'] === 'Desember 2025'
-                && $data['saldo'] === 75.0
-                && $data['transactions']->pluck('no_transaksi')->all() === ['PUBLIC-IN', 'PUBLIC-OUT']
+                && $data['saldo'] === 975.0
+                && $data['transactions']->pluck('no_transaksi')->all() === ['PUBLIC-IN', 'LEGACY-IN', 'PUBLIC-OUT']
             ))
             ->andReturnSelf();
         Pdf::shouldReceive('download')->once()->with('laporan_keuangan_2025_12.pdf')
             ->andReturn(response('PDF'));
 
         $this->get(route('public.finance.download', $period))->assertOk();
+    }
+
+    public function test_transactions_appear_automatically_and_history_is_paginated(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-02', 'Asia/Jakarta'));
+        $this->actingAs(User::factory()->create());
+
+        $cashbox = Cashbox::create(['nama' => 'Kas Umum', 'kode' => 'UMUM']);
+        $category = TransactionCategory::create(['nama' => 'Umum', 'tipe' => 'pemasukan']);
+        $entry = [
+            'cashbox_id' => $cashbox->id,
+            'category_id' => $category->id,
+            'tanggal' => '2025-12-01',
+            'jenis' => 'pemasukan',
+            'jumlah' => '125',
+            'metode' => 'tunai',
+        ];
+
+        $this->post(route('transactions.store'), $entry)
+            ->assertRedirect(route('transactions.index'))
+            ->assertSessionHasNoErrors();
+
+        $this->get(route('public.finance'))->assertInertia(fn (Assert $page) => $page
+            ->where('filters.selected_year', 2025)
+            ->where('stats.jumlah_transaksi', 1));
+
+        $transaction = Transaction::sole();
+
+        for ($i = 1; $i <= 20; $i++) {
+            $transaction->replicate()->fill(['no_transaksi' => "TRX-20251201-{$i}"])->save();
+        }
+
+        $this->get(route('public.finance', ['year' => 2025, 'month' => 12, 'page' => 2]))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('filters.selected_month', 12)
+                ->where('stats.jumlah_transaksi', 21)
+                ->has('transactions.data', 1)
+                ->where('transactions.data.0.id', $transaction->id));
     }
 
     public function test_empty_annual_and_monthly_reports_download_as_pdfs(): void

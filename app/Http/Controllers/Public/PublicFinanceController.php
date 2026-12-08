@@ -52,13 +52,14 @@ class PublicFinanceController extends Controller
                 'total' => (float) $item->total,
             ]));
 
-        // === TRANSAKSI TERAKHIR (tanpa info sensitif) ===
-        $recentTransactions = (clone $query)->with('category')
+        // === RIWAYAT TRANSAKSI ===
+        $transactions = (clone $query)->with('category')
             ->orderBy('tanggal', 'desc')
             ->orderBy('created_at', 'desc')
-            ->limit(20)
-            ->get(['id', 'no_transaksi', 'tanggal', 'jenis', 'jumlah', 'keterangan', 'category_id'])
-            ->map(fn($t) => [
+            ->orderByDesc('id')
+            ->paginate(20, ['id', 'no_transaksi', 'tanggal', 'jenis', 'jumlah', 'keterangan', 'category_id'])
+            ->appends(['year' => $year, 'month' => $month])
+            ->through(fn($t) => [
                 'id' => $t->id,
                 'no_transaksi' => $t->no_transaksi,
                 'tanggal' => $t->tanggal->locale('id')->translatedFormat('d M Y'),
@@ -93,7 +94,7 @@ class PublicFinanceController extends Controller
                 'pemasukan' => $categoriesBreakdown->get('pemasukan', collect()),
                 'pengeluaran' => $categoriesBreakdown->get('pengeluaran', collect()),
             ],
-            'recent_transactions' => $recentTransactions,
+            'transactions' => $transactions,
             'filters' => [
                 'years' => $availableYears,
                 'months' => $months,
@@ -145,12 +146,19 @@ class PublicFinanceController extends Controller
             'options' => ['min_range' => 1, 'max_range' => 12],
         ]);
 
-        return [$year ?: Carbon::now(config('app.business_timezone'))->year, $month ?: null];
+        if ($year === false) {
+            $latestDate = $this->publicTransactions()->max('tanggal');
+            $year = $latestDate
+                ? Carbon::parse($latestDate)->year
+                : Carbon::now(config('app.business_timezone'))->year;
+        }
+
+        return [$year, $month ?: null];
     }
 
     private function publicTransactions(?int $year = null, ?int $month = null): Builder
     {
-        $query = Transaction::where('status', 'approved')->where('is_public', true);
+        $query = Transaction::approved();
 
         if ($year !== null) {
             $start = Carbon::create($year, $month ?? 1, 1)->startOfDay();

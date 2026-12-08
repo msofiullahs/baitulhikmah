@@ -170,7 +170,7 @@ const sholatTimes = [
         <h2 class="text-3xl font-bold text-gray-800">Transparansi Keuangan</h2>
         <p class="text-gray-500 mt-2">Laporan {{ finance_highlight.bulan }}</p>
       </div>
-      <div class="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+      <div class="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
         <div class="min-w-0 bg-white p-5 sm:p-8 rounded-2xl shadow-md border-t-4 border-[#0d5c3e]">
           <p class="text-gray-500 text-sm font-medium">Total Pemasukan</p>
           <p class="break-words text-2xl sm:text-4xl font-bold text-[#0d5c3e] mt-2">{{ formatRupiah(finance_highlight.total_pemasukan) }}</p>
@@ -178,6 +178,11 @@ const sholatTimes = [
         <div class="min-w-0 bg-white p-5 sm:p-8 rounded-2xl shadow-md border-t-4 border-[#c9a96e]">
           <p class="text-gray-500 text-sm font-medium">Total Pengeluaran</p>
           <p class="break-words text-2xl sm:text-4xl font-bold text-[#c9a96e] mt-2">{{ formatRupiah(finance_highlight.total_pengeluaran) }}</p>
+        </div>
+        <div class="min-w-0 bg-white p-5 sm:p-8 rounded-2xl shadow-md border-t-4 border-gray-600">
+          <p class="text-gray-500 text-sm font-medium">Total Saldo</p>
+          <p class="break-words text-2xl sm:text-4xl font-bold text-gray-800 mt-2">{{ formatRupiah(finance_highlight.total_saldo) }}</p>
+          <p class="mt-2 text-xs text-gray-500">Akumulasi pemasukan dan pengeluaran</p>
         </div>
       </div>
       <div class="text-center mt-8">

@@ -20,6 +20,10 @@ class PublicHomeController extends Controller
 
         $schedule = SholatSchedule::whereDate('tanggal', $today->toDateString())->synced()->orderByRaw('CASE WHEN sihat_synced_at IS NOT NULL THEN 0 ELSE 1 END')->first();
 
+        $publicTransactions = Transaction::approved()->where('tanggal', '<=', $today->toDateString());
+        $monthTransactions = (clone $publicTransactions)
+            ->where('tanggal', '>=', $today->copy()->startOfMonth()->toDateString());
+
         return Inertia::render('Public/Home', [
             // Jadwal Sholat Hari Ini
             'jadwal_sholat' => $schedule ? SihatPrayerSchedule::publicData($schedule) : null,
@@ -48,21 +52,12 @@ class PublicHomeController extends Controller
                 ->orderBy('tanggal_jumat')
                 ->first(),
 
-            // Highlight Keuangan Bulan Ini (agregat, tanpa detail)
             'finance_highlight' => [
                 'bulan' => $today->translatedFormat('F Y'),
-                'total_pemasukan' => Transaction::where('jenis', 'pemasukan')
-                    ->where('status', 'approved')
-                    ->where('is_public', true)
-                    ->whereMonth('tanggal', $today->month)
-                    ->whereYear('tanggal', $today->year)
-                    ->sum('jumlah'),
-                'total_pengeluaran' => Transaction::where('jenis', 'pengeluaran')
-                    ->where('status', 'approved')
-                    ->where('is_public', true)
-                    ->whereMonth('tanggal', $today->month)
-                    ->whereYear('tanggal', $today->year)
-                    ->sum('jumlah'),
+                'total_pemasukan' => (clone $monthTransactions)->where('jenis', 'pemasukan')->sum('jumlah'),
+                'total_pengeluaran' => (clone $monthTransactions)->where('jenis', 'pengeluaran')->sum('jumlah'),
+                'total_saldo' => (clone $publicTransactions)->where('jenis', 'pemasukan')->sum('jumlah')
+                    - (clone $publicTransactions)->where('jenis', 'pengeluaran')->sum('jumlah'),
             ],
         ]);
     }

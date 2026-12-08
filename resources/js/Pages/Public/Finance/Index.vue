@@ -1,4 +1,5 @@
 <script setup>
+import Pagination from '@/Components/Pagination.vue';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
 import { router } from '@inertiajs/vue3';
 import { ref, computed } from 'vue';
@@ -14,7 +15,7 @@ const props = defineProps({
   stats: Object,
   monthly_chart: Object,
   categories_breakdown: Object,
-  recent_transactions: Array,
+  transactions: Object,
   filters: Object,
 });
 
@@ -131,7 +132,7 @@ const pengeluaranChart = computed(() => ({
         </div>
       </div>
 
-      <!-- Recent Transactions -->
+      <!-- Transaction History -->
       <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
         <h2 class="font-bold text-lg mb-4 text-gray-800">Riwayat Transaksi</h2>
         <div class="overflow-x-auto">
@@ -145,7 +146,7 @@ const pengeluaranChart = computed(() => ({
               </tr>
             </thead>
             <tbody class="divide-y">
-              <tr v-for="trx in recent_transactions" :key="trx.id" class="hover:bg-gray-50">
+              <tr v-for="trx in transactions.data" :key="trx.id" class="hover:bg-gray-50">
                 <td class="px-4 py-3">{{ trx.tanggal }}</td>
                 <td class="px-4 py-3">
                   <span class="px-2 py-1 rounded-full text-xs font-semibold" :style="{ backgroundColor: trx.kategori.warna + '20', color: trx.kategori.warna }">
@@ -157,12 +158,13 @@ const pengeluaranChart = computed(() => ({
                   {{ trx.jenis === 'pemasukan' ? '+' : '-' }} {{ formatRupiah(trx.jumlah) }}
                 </td>
               </tr>
-              <tr v-if="recent_transactions.length === 0">
+              <tr v-if="transactions.data.length === 0">
                 <td colspan="4" class="px-4 py-12 text-center text-gray-500">Tidak ada transaksi pada periode ini</td>
               </tr>
             </tbody>
           </table>
         </div>
+        <Pagination class="mt-4" :links="transactions.links" />
       </div>
     </div>
   </PublicLayout>
