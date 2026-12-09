@@ -24,6 +24,20 @@ const formatRupiah = (num) => 'Rp ' + Number(num).toLocaleString('id-ID');
 const selectedYear = ref(props.filters.selected_year);
 const selectedMonth = ref(props.filters.selected_month);
 
+const proofDialog = ref(null);
+const selectedProof = ref(null);
+const proofUrl = computed(() => {
+  const path = selectedProof.value;
+  if (!path) return null;
+  return /^https?:\/\//i.test(path) || /^\/(?!\/)/.test(path) ? path : '/storage/' + path;
+});
+const proofIsPdf = computed(() => /\.pdf$/i.test((selectedProof.value || '').split(/[?#]/, 1)[0]));
+
+const showProof = (path) => {
+  selectedProof.value = path;
+  proofDialog.value.showModal();
+};
+
 const applyFilter = () => {
   router.get(route('public.finance'), {
     year: selectedYear.value,
@@ -153,7 +167,15 @@ const pengeluaranChart = computed(() => ({
                     {{ trx.kategori.nama }}
                   </span>
                 </td>
-                <td class="px-4 py-3 text-gray-700">{{ trx.keterangan }}</td>
+                <td class="px-4 py-3 text-gray-700">
+                  {{ trx.keterangan }}
+                  <div v-if="trx.bukti" class="mt-1">
+                    <button type="button" aria-haspopup="dialog" @click="showProof(trx.bukti)"
+                            class="rounded-md border border-primary px-2 py-1 text-xs font-semibold text-primary hover:bg-primary/10">
+                      Lihat Bukti
+                    </button>
+                  </div>
+                </td>
                 <td class="px-4 py-3 text-right font-semibold" :class="trx.jenis === 'pemasukan' ? 'text-[#0d5c3e]' : 'text-[#c9a96e]'">
                   {{ trx.jenis === 'pemasukan' ? '+' : '-' }} {{ formatRupiah(trx.jumlah) }}
                 </td>
@@ -167,5 +189,21 @@ const pengeluaranChart = computed(() => ({
         <Pagination class="mt-4" :links="transactions.links" />
       </div>
     </div>
+    <dialog ref="proofDialog" aria-labelledby="transaction-proof-title" @close="selectedProof = null"
+            class="m-auto w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-xl bg-white p-0 shadow-xl backdrop:bg-black/50">
+      <div class="flex items-center justify-between gap-4 bg-primary px-5 py-3 text-white">
+        <h2 id="transaction-proof-title" class="text-lg font-semibold">Bukti Transaksi</h2>
+        <form method="dialog">
+          <button type="submit" autofocus class="rounded-md px-3 py-1 hover:bg-white/20">Tutup</button>
+        </form>
+      </div>
+      <div v-if="proofUrl" class="space-y-4 p-4">
+        <iframe v-if="proofIsPdf" :src="proofUrl" title="PDF bukti transaksi" class="h-[60vh] w-full rounded-md"></iframe>
+        <img v-else :src="proofUrl" alt="Bukti transaksi" class="mx-auto max-h-[65vh] max-w-full object-contain" />
+        <a :href="proofUrl" target="_blank" rel="noopener noreferrer" class="text-sm font-medium text-primary underline">
+          Buka di tab baru
+        </a>
+      </div>
+    </dialog>
   </PublicLayout>
 </template>

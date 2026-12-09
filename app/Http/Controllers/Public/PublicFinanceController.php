@@ -57,7 +57,7 @@ class PublicFinanceController extends Controller
             ->orderBy('tanggal', 'desc')
             ->orderBy('created_at', 'desc')
             ->orderByDesc('id')
-            ->paginate(20, ['id', 'no_transaksi', 'tanggal', 'jenis', 'jumlah', 'keterangan', 'category_id'])
+            ->paginate(20, ['id', 'no_transaksi', 'tanggal', 'jenis', 'jumlah', 'keterangan', 'category_id', 'bukti'])
             ->appends(['year' => $year, 'month' => $month])
             ->through(fn($t) => [
                 'id' => $t->id,
@@ -66,6 +66,7 @@ class PublicFinanceController extends Controller
                 'jenis' => $t->jenis,
                 'jumlah' => (float) $t->jumlah,
                 'keterangan' => $t->keterangan,
+                'bukti' => $t->bukti,
                 'kategori' => [
                     'nama' => $t->category->nama ?? '-',
                     'warna' => $t->category->warna ?? '#6b7280',

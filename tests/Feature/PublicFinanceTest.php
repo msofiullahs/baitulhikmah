@@ -43,6 +43,11 @@ class PublicFinanceTest extends TestCase
                 'jumlah' => $amount,
                 'status' => $status,
             ]);
+            $transaction->bukti = match ($number) {
+                'PUBLIC-OUT' => 'transactions/receipt.jpg',
+                'PENDING' => 'transactions/pending.pdf',
+                default => null,
+            };
             $transaction->is_public = $public;
             $transaction->save();
         }
@@ -61,6 +66,9 @@ class PublicFinanceTest extends TestCase
             ->where('stats.bulan', 'Desember')
             ->where('stats.jumlah_transaksi', 3)
             ->where('stats.saldo', 975)
+            ->has('transactions.data', 3)
+            ->where('transactions.data.0.bukti', 'transactions/receipt.jpg')
+            ->where('transactions.data.1.bukti', null)
             ->where('monthly_chart.Des.pemasukan', 1025)
             ->where('monthly_chart.Des.pengeluaran', 50)
             ->where('filters.years', [2026, 2025]));
