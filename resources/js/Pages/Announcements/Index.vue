@@ -144,7 +144,6 @@ const statusBadge = (status) => {
             <th class="px-6 py-3 text-left">Judul</th>
             <th class="px-6 py-3 text-center">Tipe</th>
             <th class="px-6 py-3 text-center">Status</th>
-            <th class="px-6 py-3 text-center">Running Text</th>
             <th class="px-6 py-3 text-left">Dibuat Oleh</th>
             <th class="px-6 py-3 text-center">Tanggal</th>
             <th class="px-6 py-3 text-center">Aksi</th>
@@ -158,10 +157,6 @@ const statusBadge = (status) => {
             </td>
             <td class="px-6 py-4 text-center" v-html="tipeBadge(item.tipe)"></td>
             <td class="px-6 py-4 text-center" v-html="statusBadge(item.status)"></td>
-            <td class="px-6 py-4 text-center">
-              <span v-if="item.is_running_text" class="px-2 py-1 bg-purple-100 text-purple-800 rounded-full text-xs">✓</span>
-              <span v-else class="text-gray-400">-</span>
-            </td>
             <td class="px-6 py-4">{{ item.creator?.name || '-' }}</td>
             <td class="px-6 py-4 text-center text-xs">
               <div>{{ formatJakartaTimestamp(item.created_at, { dateOnly: true }) }}</div>
@@ -172,7 +167,7 @@ const statusBadge = (status) => {
             </td>
           </tr>
           <tr v-if="!announcements.data.length">
-            <td colspan="7" class="px-6 py-12 text-center text-gray-500">Tidak ada data pengumuman</td>
+            <td colspan="6" class="px-6 py-12 text-center text-gray-500">Tidak ada data pengumuman</td>
           </tr>
         </tbody>
       </table>
