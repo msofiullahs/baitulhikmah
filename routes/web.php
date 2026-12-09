@@ -102,6 +102,7 @@ Route::middleware([
 
     Route::middleware('can:manage-jumat-berkah')->prefix('jumat-berkah')->name('jumat-berkah.')->group(function () {
         Route::get('/', [JumatBerkahController::class, 'index'])->name('index');
+        Route::get('/export/pdf', [JumatBerkahController::class, 'exportPdf'])->name('export.pdf');
         Route::post('/', [JumatBerkahController::class, 'store'])->name('store');
         Route::put('/{entry}', [JumatBerkahController::class, 'update'])->name('update');
         Route::delete('/{entry}', [JumatBerkahController::class, 'destroy'])->name('destroy');

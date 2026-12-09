@@ -4,17 +4,37 @@ import { nextTick, ref, watch } from 'vue';
 import { Head, router, useForm } from '@inertiajs/vue3';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
 import JumatBerkahReport from '@/Components/JumatBerkahReport.vue';
+import { downloadTableImage } from '@/utils/downloadTableImage.js';
 
-const props = defineProps({ friday: String, currentFriday: String, today: String, weeks: Array, summary: Object, meals: Array, entries: Array });
+const props = defineProps({ friday: String, currentFriday: String, today: String, weeks: Array, summary: Object, meals: Array, entries: Array, columns: Array, weekLabel: String });
 const types = { donation: 'Donasi uang', expense: 'Pengeluaran', meal: 'Makanan / minuman' };
 const units = ['bungkus', 'pack', 'cup', 'kotak', 'botol', 'porsi', 'buah', 'loyang'];
-const rupiah = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
 const defaultDonationDate = (friday) => friday === props.currentFriday ? props.today : '';
-const donationDateFormatter = new Intl.DateTimeFormat('id-ID', { dateStyle: 'long', timeZone: 'UTC' });
 const form = useForm({ friday: props.friday, donation_date: defaultDonationDate(props.friday), type: 'meal', quantity: '', item: '', unit: '', donor: '', note: '' });
 const editingId = ref(null);
 const mealInput = ref(null);
 const quantityInput = ref(null);
+const imageError = ref('');
+const exportingImage = ref(false);
+
+async function exportImage() {
+  imageError.value = '';
+  exportingImage.value = true;
+  try {
+    await downloadTableImage({
+      title: 'Catatan Jumat Berkah',
+      subtitle: `Jumat, ${props.weekLabel}`,
+      columns: props.columns,
+      rows: props.entries.map(entry => entry.cells),
+      filename: `jumat-berkah-${props.friday}.png`,
+    });
+  } catch {
+    imageError.value = 'Gambar gagal dibuat. Gunakan Unduh PDF jika tabel terlalu panjang.';
+  } finally {
+    exportingImage.value = false;
+  }
+}
+
 
 function reset(friday = props.friday) {
   const type = form.type;
@@ -26,7 +46,10 @@ function reset(friday = props.friday) {
   editingId.value = null;
 }
 
-watch(() => props.friday, (friday) => reset(friday));
+watch(() => props.friday, (friday) => {
+  imageError.value = '';
+  reset(friday);
+});
 
 function startEdit(entry) {
   form.clearErrors();
@@ -135,23 +158,39 @@ function remove(entry) {
       <JumatBerkahReport :friday="friday" :current-friday="currentFriday" :weeks="weeks" :summary="summary" :meals="meals" route-name="jumat-berkah.index" />
 
       <section class="rounded-xl border border-gray-200 bg-white p-4 sm:p-6">
-        <h2 class="text-lg font-bold">Catatan minggu terpilih</h2>
-        <p v-if="!entries.length" class="mt-2 text-sm text-gray-600">Belum ada catatan untuk minggu ini.</p>
-        <ul v-else class="mt-2 divide-y divide-gray-100">
-          <li v-for="entry in entries" :key="entry.id" class="grid gap-2 py-3 sm:flex sm:items-center sm:justify-between">
-            <div class="min-w-0 break-words">
-              <p class="font-semibold">{{ entry.type === 'meal' ? entry.item : types[entry.type] }}</p>
-              <p class="text-sm">{{ entry.type === 'meal' ? entry.quantity + ' ' + entry.unit : rupiah.format(entry.quantity) }}</p>
-              <p v-if="entry.donation_date" class="text-sm text-gray-600">Tanggal donasi {{ donationDateFormatter.format(new Date(entry.donation_date + 'T00:00:00Z')) }}</p>
-              <p v-if="entry.donor" class="text-sm text-gray-600">{{ entry.donor }}</p>
-              <p v-if="entry.note" class="text-sm text-gray-600">{{ entry.note }}</p>
-            </div>
-            <div class="flex gap-2">
-              <button type="button" @click="startEdit(entry)" class="min-h-11 rounded-lg border border-gray-300 px-4 text-sm font-semibold">Ubah</button>
-              <button type="button" @click="remove(entry)" class="min-h-11 rounded-lg px-4 text-sm font-semibold text-red-700 hover:bg-red-50">Hapus</button>
-            </div>
-          </li>
-        </ul>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 id="weekly-entries-title" class="text-lg font-bold">Catatan minggu terpilih</h2>
+            <p class="text-sm text-gray-600">Jumat, {{ weekLabel }}</p>
+          </div>
+          <div v-if="entries.length" class="flex flex-wrap gap-2">
+            <a :href="route('jumat-berkah.export.pdf', { week: friday })" class="inline-flex min-h-11 items-center rounded-lg border border-gray-300 px-4 text-sm font-semibold hover:bg-gray-50">Unduh PDF</a>
+            <button type="button" :disabled="exportingImage" @click="exportImage" class="min-h-11 rounded-lg border border-gray-300 px-4 text-sm font-semibold hover:bg-gray-50 disabled:opacity-60">Unduh PNG</button>
+          </div>
+        </div>
+        <p v-if="imageError" role="alert" class="mt-2 text-sm text-red-700">{{ imageError }}</p>
+        <p v-if="!entries.length" class="mt-4 text-sm text-gray-600">Belum ada catatan untuk minggu ini.</p>
+        <div v-else class="mt-4 overflow-x-auto rounded-lg border border-gray-200" tabindex="0" role="region" aria-labelledby="weekly-entries-title">
+          <table class="w-full min-w-[52rem] text-left text-sm" aria-labelledby="weekly-entries-title">
+            <thead class="bg-gray-50 text-gray-700">
+              <tr>
+                <th v-for="column in columns" :key="column" scope="col" class="px-3 py-3">{{ column }}</th>
+                <th scope="col" class="px-3 py-3">Aksi</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+              <tr v-for="entry in entries" :key="entry.id" class="align-top even:bg-gray-50/60">
+                <td v-for="(cell, index) in entry.cells" :key="index" class="max-w-56 whitespace-pre-line break-words px-3 py-3">{{ cell || '–' }}</td>
+                <td class="px-3 py-2">
+                  <div class="flex gap-1">
+                    <button type="button" @click="startEdit(entry)" class="min-h-11 rounded-lg border border-gray-300 px-3 font-semibold">Ubah</button>
+                    <button type="button" @click="remove(entry)" class="min-h-11 rounded-lg px-3 font-semibold text-red-700 hover:bg-red-50">Hapus</button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
     </div>
   </AdminLayout>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\JumatBerkahEntry;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Http\RedirectResponse;
@@ -10,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as DownloadResponse;
 
 class JumatBerkahController extends Controller
 {
@@ -28,9 +30,44 @@ class JumatBerkahController extends Controller
 
         return Inertia::render('JumatBerkah/Index', $this->report($friday) + [
             'today' => CarbonImmutable::today(config('app.business_timezone'))->toDateString(),
-            'entries' => JumatBerkahEntry::where('friday', $friday)
-                ->latest('id')->get(['id', 'type', 'quantity', 'item', 'unit', 'donor', 'note', 'donation_date']),
-        ]);
+        ] + $this->weeklyTable($friday));
+    }
+
+    public function exportPdf(Request $request): DownloadResponse
+    {
+        $friday = $this->selectedFriday($request);
+
+        return Pdf::loadView('jumat-berkah.entries-pdf', $this->weeklyTable($friday))
+            ->setPaper('a4', 'landscape')
+            ->download("jumat-berkah-{$friday}.pdf");
+    }
+
+    private function weeklyTable(string $friday): array
+    {
+        $columns = ['Jenis', 'Makanan / minuman', 'Jumlah', 'Tanggal donasi', 'Donatur / sumber', 'Catatan'];
+        $entries = JumatBerkahEntry::where('friday', $friday)
+            ->latest('id')->get(['id', 'type', 'quantity', 'item', 'unit', 'donor', 'note', 'donation_date'])
+            ->map(fn (JumatBerkahEntry $entry) => $entry->toArray() + ['cells' => [
+                match ($entry->type) {
+                    'donation' => 'Donasi uang',
+                    'expense' => 'Pengeluaran',
+                    'meal' => 'Makanan / minuman',
+                },
+                $entry->item,
+                $entry->type === 'meal'
+                    ? number_format($entry->quantity, 0, ',', '.').' '.$entry->unit
+                    : 'Rp '.number_format($entry->quantity, 0, ',', '.'),
+                $entry->donation_date ? $this->formatDate($entry->donation_date) : null,
+                $entry->donor,
+                $entry->note,
+            ]]);
+
+        return ['entries' => $entries, 'columns' => $columns, 'weekLabel' => $this->formatDate($friday)];
+    }
+
+    private function formatDate(string $date): string
+    {
+        return CarbonImmutable::parse($date)->locale('id')->translatedFormat('j F Y');
     }
 
     public function store(Request $request): RedirectResponse

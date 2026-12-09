@@ -39,7 +39,13 @@ class JumatBerkahTest extends TestCase
 
         $this->get(route('jumat-berkah.index', ['week' => $previous]))->assertInertia(fn (Assert $page) => $page
             ->where('friday', $previous)->where('mealFriday', $previous)->where('entries.1.donor', 'Donatur Rahasia')
-            ->where('entries.1.donation_date', '2026-12-03'));
+            ->where('entries.1.donation_date', '2026-12-03')
+            ->where('entries.1.cells', ['Makanan / minuman', 'Es teh', '48 cup', '3 Desember 2026', 'Donatur Rahasia', null]));
+
+        $pdf = $this->get(route('jumat-berkah.export.pdf', ['week' => $previous]));
+        $pdf->assertOk()->assertHeader('Content-Type', 'application/pdf')->assertDownload("jumat-berkah-{$previous}.pdf");
+        $this->assertStringStartsWith('%PDF-', $pdf->getContent());
+        $this->get(route('jumat-berkah.export.pdf', ['week' => '2026-11-26']))->assertNotFound();
 
         $this->get(route('public.jumat-berkah'))->assertInertia(fn (Assert $page) => $page
             ->where('friday', $current)
@@ -67,6 +73,7 @@ class JumatBerkahTest extends TestCase
         $user = User::factory()->create();
         $this->actingAs($user)->post(route('jumat-berkah.store'))->assertForbidden();
         $this->get(route('jumat-berkah.index'))->assertForbidden();
+        $this->get(route('jumat-berkah.export.pdf'))->assertForbidden();
         $this->get(route('public.jumat-berkah', ['week' => '2026-02-31']))->assertNotFound();
 
         $user->assignRole(Role::create(['name' => 'Ketua', 'guard_name' => 'web'])->givePermissionTo('manage-jumat-berkah'));
