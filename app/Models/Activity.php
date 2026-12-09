@@ -73,10 +73,15 @@ class Activity extends Model
         return $this->tanggal_selesai && $next->toDateString() > $this->tanggal_selesai->toDateString() ? null : $next;
     }
 
+    public function scheduleTime(): ?string
+    {
+        $startTime = $this->recurrence ? null : $this->tanggal_mulai?->format('H:i');
+
+        return $this->recurrence_time ?? ($startTime && $startTime !== '00:00' ? $startTime : null);
+    }
+
     public function publicSchedule(?CarbonImmutable $occurrence): array
     {
-        $time = $occurrence?->format('H:i');
-
         return [
             'id' => $this->id,
             'nama' => $this->nama,
@@ -84,7 +89,7 @@ class Activity extends Model
             'kategori' => $this->kategori,
             'status' => $this->status,
             'tanggal' => $occurrence?->locale('id')->translatedFormat('l, d F Y'),
-            'waktu' => $this->recurrence_time ?? ($time && $time !== '00:00' ? $time : null),
+            'waktu' => $this->scheduleTime(),
             'lokasi' => $this->lokasi,
             'recurrence_label' => $this->recurrenceLabel(),
             'poster' => $this->poster ? asset('storage/'.$this->poster) : null,

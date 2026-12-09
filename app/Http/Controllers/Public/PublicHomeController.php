@@ -41,7 +41,7 @@ class PublicHomeController extends Controller
             'upcoming_activities' => Activity::visibleOnWebsite()
                 ->get()
                 ->map(fn (Activity $activity) => [$activity, $activity->nextOccurrence()])
-                ->sortBy(fn (array $entry) => $entry[1]?->timestamp ?? PHP_INT_MAX)
+                ->sortByDesc(fn (array $entry) => $entry[1]?->toDateString() ?? '')
                 ->map(fn (array $entry) => $entry[0]->publicSchedule($entry[1]))
                 ->values(),
 

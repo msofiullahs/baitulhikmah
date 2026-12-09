@@ -18,7 +18,10 @@ class ActivityController extends Controller
         if ($request->filled('status')) $query->where('status', $request->status);
 
         return Inertia::render('Activities/Index', [
-            'activities' => $query->paginate(15)->withQueryString()->through(fn (Activity $activity) => $activity->toArray() + ['recurrence_label' => $activity->recurrenceLabel()]),
+            'activities' => $query->paginate(15)->withQueryString()->through(fn (Activity $activity) => $activity->toArray() + [
+                'recurrence_label' => $activity->recurrenceLabel(),
+                'schedule_time' => $activity->scheduleTime(),
+            ]),
             'filters' => $request->only(['search', 'status']),
             'recurrences' => Activity::RECURRENCES,
             'weekdays' => Activity::WEEKDAYS,
@@ -66,10 +69,10 @@ class ActivityController extends Controller
             'recurrence' => ['nullable', Rule::in(array_keys(Activity::RECURRENCES))],
             'recurrence_day' => ['exclude_unless:recurrence,monthly,biweekly,weekly', 'required', 'integer', 'between:1,7'],
             'recurrence_week' => ['exclude_unless:recurrence,monthly', 'required', 'integer', 'between:1,5'],
-            'recurrence_time' => ['exclude_unless:recurrence,monthly,biweekly,weekly', 'required', 'string', 'max:100'],
+            'recurrence_time' => ['required', 'string', 'max:100'],
         ]);
 
-        return $validated + ['recurrence' => null, 'recurrence_day' => null, 'recurrence_week' => null, 'recurrence_time' => null];
+        return $validated + ['recurrence' => null, 'recurrence_day' => null, 'recurrence_week' => null];
     }
 
     public function destroy(Activity $activity)

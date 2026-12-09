@@ -1,8 +1,11 @@
 <script setup>
 import PublicLayout from '@/Layouts/PublicLayout.vue';
+import PublicContentDialog from '@/Components/PublicContentDialog.vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { ClockIcon, MapPinIcon, PhoneIcon, CalendarIcon, MegaphoneIcon, ChevronLeftIcon, ChevronRightIcon } from '@heroicons/vue/24/outline';
 import { computed, ref, onMounted, onBeforeUnmount } from 'vue';
+
+const selectedContent = ref(null);
 
 const props = defineProps({
   jadwal_sholat: Object,
@@ -203,7 +206,10 @@ const sholatTimes = [
           <Link :href="route('public.schedule.pengajian')" class="text-[#0d5c3e] font-semibold hover:underline text-sm">Lihat Semua →</Link>
         </div>
         <div v-if="upcoming_activities.length" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <div v-for="act in upcoming_activities" :key="act.id" class="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-lg transition border border-gray-100">
+          <div v-for="act in upcoming_activities" :key="act.id" class="relative bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-lg transition border border-gray-100">
+            <button type="button" :aria-label="act.nama" aria-haspopup="dialog"
+                    class="absolute inset-0 z-10 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+                    @click="selectedContent = act"></button>
             <img v-if="act.poster" :src="act.poster" alt="" loading="lazy" class="h-40 w-full object-cover" />
             <div class="p-5">
               <span class="text-xs text-[#0d5c3e] font-semibold uppercase">{{ act.kategori }}</span>
@@ -259,10 +265,13 @@ const sholatTimes = [
         <Link :href="route('public.announcements')" class="text-[#0d5c3e] font-semibold hover:underline text-sm">Lihat Semua →</Link>
       </div>
       <div v-if="announcements.length" class="grid md:grid-cols-3 gap-6">
-        <div v-for="ann in announcements" :key="ann.id" class="bg-white rounded-xl shadow-sm p-6 border-l-4" :class="ann.tipe === 'urgent' ? 'border-red-500' : 'border-[#0d5c3e]'">
+        <div v-for="ann in announcements" :key="ann.id" class="relative bg-white rounded-xl shadow-sm p-6 border-l-4" :class="ann.tipe === 'urgent' ? 'border-red-500' : 'border-[#0d5c3e]'">
+            <button type="button" :aria-label="ann.judul" aria-haspopup="dialog"
+                    class="absolute inset-0 z-10 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+                    @click="selectedContent = ann"></button>
           <span v-if="ann.tipe === 'urgent'" class="inline-block px-2 py-1 bg-red-100 text-red-700 text-xs font-semibold rounded mb-2">PENTING</span>
           <h3 class="mb-2 text-lg font-bold text-gray-800">
-            <Link :href="route('public.announcements.show', ann.id)" class="hover:underline">{{ ann.judul }}</Link>
+            {{ ann.judul }}
           </h3>
           <p class="text-sm text-gray-600 line-clamp-3">{{ ann.isi }}</p>
           <p v-if="ann.published_at" class="mt-4 text-xs text-gray-500">{{ ann.published_at }}</p>
@@ -270,6 +279,7 @@ const sholatTimes = [
       </div>
       <p v-else class="py-8 text-center text-gray-500">Belum ada pengumuman yang terbit.</p>
     </section>
+    <PublicContentDialog :item="selectedContent" @close="selectedContent = null" />
   </PublicLayout>
 </template>
 <style scoped>

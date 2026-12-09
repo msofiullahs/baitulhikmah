@@ -33,6 +33,7 @@ class DashboardUploadsTest extends TestCase
             'lokasi' => 'Masjid',
             'tanggal_mulai' => today('Asia/Jakarta')->addDay()->toDateString(),
             'status' => 'dijadwalkan',
+            'recurrence_time' => '19:30',
             'is_public' => true,
         ];
 
@@ -64,7 +65,7 @@ class DashboardUploadsTest extends TestCase
     {
         $user = User::factory()->create();
         $this->actingAs($user);
-        $data = ['nama' => 'Kajian', 'kategori' => 'pengajian', 'lokasi' => 'Masjid', 'tanggal_mulai' => '2026-12-01'];
+        $data = ['nama' => 'Kajian', 'kategori' => 'pengajian', 'lokasi' => 'Masjid', 'tanggal_mulai' => '2026-12-01', 'recurrence_time' => '19:30'];
         $activity = Activity::create($data + ['created_by' => $user->id, 'poster' => 'activities/previous.png']);
         $disk = Mockery::mock(FilesystemAdapter::class);
         $disk->shouldReceive('putFileAs')->once()->andReturn(false);

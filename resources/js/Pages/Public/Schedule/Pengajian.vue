@@ -3,7 +3,10 @@ import { ref } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { MagnifyingGlassIcon, CalendarIcon, MapPinIcon, ClockIcon } from '@heroicons/vue/24/outline';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
+import PublicContentDialog from '@/Components/PublicContentDialog.vue';
 import Pagination from '@/Components/Pagination.vue';
+
+const selectedContent = ref(null);
 
 const props = defineProps({
   items: Object,           // Data paginated dari controller
@@ -80,7 +83,10 @@ const resetFilter = () => {
 
       <!-- 3. Content Grid (Card Layout) -->
       <div v-if="items && items.data && items.data.length > 0" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-        <div v-for="item in items.data" :key="item.id" class="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-xl transition duration-300 border border-gray-100 flex flex-col">
+        <div v-for="item in items.data" :key="item.id" class="relative bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-xl transition duration-300 border border-gray-100 flex flex-col">
+            <button type="button" :aria-label="item.nama" aria-haspopup="dialog"
+                    class="absolute inset-0 z-10 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+                    @click="selectedContent = item"></button>
           
           <!-- Gambar/Poster (Opsional) -->
           <div v-if="item.poster || item.gambar" class="h-48 bg-gray-200 overflow-hidden">
@@ -103,7 +109,7 @@ const resetFilter = () => {
 
             <h3 class="font-bold text-xl text-gray-800 mb-2 line-clamp-2">{{ item.judul || item.nama }}</h3>
             
-            <p class="text-gray-600 text-sm mb-4 line-clamp-3 flex-1">{{ item.deskripsi || item.isi }}</p>
+            <p v-if="item.deskripsi" class="text-gray-600 text-sm mb-4 line-clamp-3 flex-1">{{ item.deskripsi || item.isi }}</p>
 
             <!-- Meta Info (Tanggal, Lokasi, dll) -->
             <div class="space-y-2 text-sm text-gray-500 border-t pt-4 mt-auto">
@@ -137,5 +143,6 @@ const resetFilter = () => {
       </div>
 
     </div>
+    <PublicContentDialog :item="selectedContent" @close="selectedContent = null" />
   </PublicLayout>
 </template>

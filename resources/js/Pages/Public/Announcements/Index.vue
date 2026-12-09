@@ -1,9 +1,12 @@
 <script setup>
 import { ref } from 'vue';
-import { router, Link } from '@inertiajs/vue3';
-import { MagnifyingGlassIcon, CalendarIcon, MapPinIcon, ClockIcon } from '@heroicons/vue/24/outline';
+import { router } from '@inertiajs/vue3';
+import { MagnifyingGlassIcon, CalendarIcon } from '@heroicons/vue/24/outline';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
+import PublicContentDialog from '@/Components/PublicContentDialog.vue';
 import Pagination from '@/Components/Pagination.vue';
+
+const selectedContent = ref(null);
 
 const props = defineProps({
   items: Object,           // Data paginated dari controller
@@ -81,7 +84,10 @@ const resetFilter = () => {
       <!-- 3. Content Grid (Card Layout) -->
       <div v-if="items && items.data" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
         <template v-if="items.data.length > 0">
-          <div v-for="item in items.data" :key="item.id" class="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-xl transition duration-300 border border-gray-100 flex flex-col">
+          <div v-for="item in items.data" :key="item.id" class="relative bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-xl transition duration-300 border border-gray-100 flex flex-col">
+            <button type="button" :aria-label="item.judul" aria-haspopup="dialog"
+                    class="absolute inset-0 z-10 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+                    @click="selectedContent = item"></button>
           
           <!-- Gambar/Poster (Opsional) -->
           <div v-if="item.gambar" class="h-48 bg-gray-200 overflow-hidden">
@@ -109,17 +115,6 @@ const resetFilter = () => {
               </p>
             </div>
           </div>
-
-          <!-- Tombol Detail (Opsional) -->
-          <div class="px-6 pb-6">
-            <Link 
-              v-if="route().has('public.announcements.show')" 
-              :href="route('public.announcements.show', item.id)" 
-              class="block w-full text-center py-2 border border-primary text-primary rounded-lg hover:bg-primary hover:text-white transition font-semibold text-sm"
-            >
-              Baca Selengkapnya
-            </Link>
-          </div>
         </div>
         </template>
         <template v-else>
@@ -138,5 +133,6 @@ const resetFilter = () => {
       </div>
 
     </div>
+    <PublicContentDialog :item="selectedContent" @close="selectedContent = null" />
   </PublicLayout>
 </template>

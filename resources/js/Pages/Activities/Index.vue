@@ -84,7 +84,7 @@ const openEdit = (act) => {
   form.recurrence = act.recurrence ?? '';
   form.recurrence_day = act.recurrence_day ?? '';
   form.recurrence_week = act.recurrence_week ?? '';
-  form.recurrence_time = act.recurrence_time ?? '';
+  form.recurrence_time = act.schedule_time ?? '';
   modalOpen.value = true;
 };
 
@@ -172,7 +172,9 @@ const applyFilter = () => {
                 <span class="px-2 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-700 capitalize">{{ act.kategori.replace('_', ' ') }}</span>
               </td>
               <td class="px-6 py-4 text-gray-700">
-                <div v-if="act.recurrence_label" class="text-sm font-medium">{{ act.recurrence_label }} · {{ act.recurrence_time }}</div>
+                <div v-if="act.recurrence_label || act.schedule_time" class="text-sm font-medium">
+                  {{ [act.recurrence_label, act.schedule_time].filter(Boolean).join(' · ') }}
+                </div>
                 <div class="text-sm">{{ formatCalendarDate(act.tanggal_mulai) }}</div>
                 <div v-if="act.tanggal_selesai" class="text-xs text-gray-500">s/d {{ formatCalendarDate(act.tanggal_selesai) }}</div>
               </td>
@@ -219,8 +221,8 @@ const applyFilter = () => {
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Deskripsi</label>
-          <textarea v-model="form.deskripsi" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none" placeholder="Deskripsi kegiatan..."></textarea>
+          <label class="block text-sm font-medium text-gray-700 mb-1" for="activity-description">Deskripsi (opsional)</label>
+          <textarea id="activity-description" v-model="form.deskripsi" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none" placeholder="Deskripsi kegiatan..."></textarea>
         </div>
 
         <div class="grid grid-cols-2 gap-4">
@@ -246,7 +248,7 @@ const applyFilter = () => {
           </select>
         </div>
 
-        <div v-if="form.recurrence" class="grid gap-4 sm:grid-cols-2">
+        <div class="grid gap-4 sm:grid-cols-2">
           <div v-if="form.recurrence === 'monthly'">
             <label for="activity-week" class="mb-1 block text-sm font-medium text-gray-700">Minggu ke</label>
             <select id="activity-week" v-model="form.recurrence_week" required class="w-full rounded-lg border-gray-300">
@@ -254,7 +256,7 @@ const applyFilter = () => {
               <option v-for="week in 5" :key="week" :value="week">{{ week }}</option>
             </select>
           </div>
-          <div>
+          <div v-if="form.recurrence">
             <label for="activity-day" class="mb-1 block text-sm font-medium text-gray-700">Hari</label>
             <select id="activity-day" v-model="form.recurrence_day" required class="w-full rounded-lg border-gray-300">
               <option value="">Pilih hari</option>
@@ -265,6 +267,7 @@ const applyFilter = () => {
             <label for="activity-time" class="mb-1 block text-sm font-medium text-gray-700">Waktu</label>
             <input id="activity-time" v-model="form.recurrence_time" type="text" required maxlength="100"
                    placeholder="Contoh: 19:30 atau Ba’da Isya" class="w-full rounded-lg border-gray-300" />
+            <p v-if="form.errors.recurrence_time" class="mt-1 text-xs text-red-500">{{ form.errors.recurrence_time }}</p>
           </div>
         </div>
 
