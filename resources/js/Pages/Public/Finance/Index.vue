@@ -13,6 +13,7 @@ ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend,
 
 const props = defineProps({
   stats: Object,
+  cashBalance: Object,
   monthly_chart: Object,
   categories_breakdown: Object,
   transactions: Object,
@@ -105,7 +106,12 @@ const pengeluaranChart = computed(() => ({
       </div>
 
       <!-- Stats -->
-      <div class="grid md:grid-cols-3 gap-6 mb-8">
+      <div class="mb-8 grid gap-4 sm:grid-cols-2"
+        :class="stats.saldo_bulan_lalu === null ? 'lg:grid-cols-3' : 'lg:grid-cols-4'">
+        <div v-if="stats.saldo_bulan_lalu !== null" class="rounded-xl border-l-4 border-gray-400 bg-white p-6 shadow-sm">
+          <p class="text-sm text-gray-500">Saldo Bulan Lalu</p>
+          <p class="mt-1 break-words text-2xl font-bold text-gray-700 sm:text-3xl">{{ formatRupiah(stats.saldo_bulan_lalu) }}</p>
+        </div>
         <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-[#0d5c3e]">
           <p class="text-sm text-gray-500">Total Pemasukan</p>
           <p class="break-words text-2xl sm:text-3xl font-bold text-[#0d5c3e] mt-1">{{ formatRupiah(stats.total_pemasukan) }}</p>
@@ -115,10 +121,29 @@ const pengeluaranChart = computed(() => ({
           <p class="break-words text-2xl sm:text-3xl font-bold text-[#c9a96e] mt-1">{{ formatRupiah(stats.total_pengeluaran) }}</p>
         </div>
         <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-gray-600">
-          <p class="text-sm text-gray-500">Saldo</p>
-          <p class="break-words text-2xl sm:text-3xl font-bold text-gray-700 mt-1">{{ formatRupiah(stats.saldo) }}</p>
+          <p class="text-sm text-gray-500">Total Saldo</p>
+          <p class="break-words text-2xl sm:text-3xl font-bold text-gray-700 mt-1">{{ formatRupiah(stats.total_saldo) }}</p>
         </div>
       </div>
+
+      <section class="mb-8 rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
+        <h2 class="text-lg font-bold text-gray-800">Keberadaan Saldo</h2>
+        <p class="mt-1 text-sm text-gray-500">Saldo terkini yang dicatat pengurus</p>
+        <dl class="mt-4 grid gap-4 sm:grid-cols-2">
+          <div class="rounded-lg bg-gray-50 p-4">
+            <dt class="text-sm text-gray-600">Saldo Tunai</dt>
+            <dd class="mt-1 break-words text-lg font-bold text-[#0d5c3e]">
+              {{ cashBalance.saldo_tunai === null ? 'Belum dicatat' : formatRupiah(cashBalance.saldo_tunai) }}
+            </dd>
+          </div>
+          <div class="rounded-lg bg-gray-50 p-4">
+            <dt class="text-sm text-gray-600">Saldo Rekening</dt>
+            <dd class="mt-1 break-words text-lg font-bold text-[#0d5c3e]">
+              {{ cashBalance.saldo_rekening === null ? 'Belum dicatat' : formatRupiah(cashBalance.saldo_rekening) }}
+            </dd>
+          </div>
+        </dl>
+      </section>
 
       <!-- Charts -->
       <div class="grid lg:grid-cols-3 gap-6 mb-8">

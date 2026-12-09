@@ -23,8 +23,18 @@
     <p>Dicetak {{ $generated_at }}</p>
 
     <table aria-label="Ringkasan keuangan">
-        <thead><tr><th>Total Pemasukan</th><th>Total Pengeluaran</th><th>Saldo</th></tr></thead>
-        <tbody><tr><td>{{ $rupiah($pemasukan) }}</td><td>{{ $rupiah($pengeluaran) }}</td><td>{{ $rupiah($saldo) }}</td></tr></tbody>
+        <thead>
+            <tr>
+                @if ($saldo_bulan_lalu !== null)<th>Saldo Bulan Lalu</th>@endif
+                <th>Total Pemasukan</th><th>Total Pengeluaran</th><th>Total Saldo</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                @if ($saldo_bulan_lalu !== null)<td>{{ $rupiah($saldo_bulan_lalu) }}</td>@endif
+                <td>{{ $rupiah($pemasukan) }}</td><td>{{ $rupiah($pengeluaran) }}</td><td>{{ $rupiah($total_saldo) }}</td>
+            </tr>
+        </tbody>
     </table>
 
     <table aria-label="Transaksi publik">

@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Models\Cashbox;
 use App\Models\Transaction;
+use App\Support\CashBalance;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -24,6 +26,9 @@ class PublicFinanceController extends Controller
             'bulan' => $month ? Carbon::create($year, $month, 1)->locale('id')->translatedFormat('F') : 'Semua Bulan',
         ];
         $stats['saldo'] = $stats['total_pemasukan'] - $stats['total_pengeluaran'];
+
+        $stats['saldo_bulan_lalu'] = $this->previousBalance($year, $month);
+        $stats['total_saldo'] = round($stats['saldo'] + ($stats['saldo_bulan_lalu'] ?? 0), 2);
 
         // === GRAFIK BULANAN (12 bulan) ===
         $monthlyChart = $this->publicTransactions($year)
@@ -90,6 +95,7 @@ class PublicFinanceController extends Controller
 
         return Inertia::render('Public/Finance/Index', [
             'stats' => $stats,
+            'cashBalance' => CashBalance::current(),
             'monthly_chart' => $monthlyChart,
             'categories_breakdown' => [
                 'pemasukan' => $categoriesBreakdown->get('pemasukan', collect()),
@@ -120,12 +126,16 @@ class PublicFinanceController extends Controller
         $pemasukan = $transactions->where('jenis', 'pemasukan')->sum('jumlah');
         $pengeluaran = $transactions->where('jenis', 'pengeluaran')->sum('jumlah');
 
+        $previousBalance = $this->previousBalance($year, $month);
+
         // Render ke PDF
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('public.finance.report', [
             'transactions' => $transactions,
             'pemasukan' => $pemasukan,
             'pengeluaran' => $pengeluaran,
             'saldo' => $pemasukan - $pengeluaran,
+            'saldo_bulan_lalu' => $previousBalance,
+            'total_saldo' => round($pemasukan - $pengeluaran + ($previousBalance ?? 0), 2),
             'periode' => $month
                 ? Carbon::create($year, $month, 1)->locale('id')->translatedFormat('F Y')
                 : "Tahun {$year}",
@@ -136,6 +146,20 @@ class PublicFinanceController extends Controller
         $filename = 'laporan_keuangan_' . ($month ? "{$year}_{$month}" : $year) . '.pdf';
 
         return $pdf->download($filename);
+    }
+
+    private function previousBalance(int $year, ?int $month): ?float
+    {
+        if ($month === null) {
+            return null;
+        }
+
+        $start = Carbon::create($year, $month, 1)->toDateString();
+        $earlier = $this->publicTransactions()->where('tanggal', '<', $start);
+
+        return round(Cashbox::sum('saldo_awal')
+            + (clone $earlier)->where('jenis', 'pemasukan')->sum('jumlah')
+            - (clone $earlier)->where('jenis', 'pengeluaran')->sum('jumlah'), 2);
     }
 
     private function filters(Request $request): array

@@ -13,6 +13,7 @@ class PublicSeo
 
         [$label, $description] = match ($route) {
             'public.home' => [null, "Informasi resmi {$siteName} di Kebonsari, Sidoarjo. Lihat jadwal sholat, kegiatan, pengumuman, dan laporan keuangan masjid."],
+            'public.inventory' => ['Inventaris', "Lihat daftar inventaris dan kondisi barang milik {$siteName}."],
             'public.finance' => ['Laporan Keuangan', "Lihat ringkasan pemasukan, pengeluaran, dan laporan keuangan publik {$siteName}."],
             'public.schedule.sholat' => ['Jadwal Sholat Sidoarjo', "Lihat waktu Subuh, Zuhur, Asar, Magrib, dan Isya untuk wilayah Sidoarjo di situs {$siteName}."],
             'public.schedule.pengajian' => ['Jadwal Pengajian', "Lihat jadwal pengajian dan kegiatan yang diselenggarakan di {$siteName}."],

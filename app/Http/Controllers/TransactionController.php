@@ -6,6 +6,7 @@ use App\Models\Transaction;
 use App\Models\Cashbox;
 use App\Models\TransactionCategory;
 use App\Models\Jamaah;
+use App\Support\CashBalance;
 use App\Support\PublicUploads;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -50,8 +51,21 @@ class TransactionController extends Controller
             'cashboxes' => $cashboxes,
             'categories' => $categories,
             'stats' => $stats,
+            'cashBalance' => CashBalance::current(),
             'filters' => $request->only(['search', 'jenis', 'category_id']),
         ]);
+    }
+
+    public function updateCashBalance(Request $request)
+    {
+        $validated = $request->validate([
+            'saldo_tunai' => 'required|numeric|min:0|max:999999999999.99|decimal:0,2',
+            'saldo_rekening' => 'required|numeric|min:0|max:999999999999.99|decimal:0,2',
+        ]);
+
+        CashBalance::save($validated);
+
+        return back()->with('success', 'Keberadaan saldo berhasil disimpan.');
     }
 
     public function store(Request $request)

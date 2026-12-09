@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import { Bars3Icon, XMarkIcon, PhoneIcon, MapPinIcon, EnvelopeIcon } from '@heroicons/vue/24/outline';
+import { Bars3Icon, XMarkIcon, PhoneIcon, MapPinIcon, EnvelopeIcon, ArrowRightOnRectangleIcon } from '@heroicons/vue/24/outline';
 
 const page = usePage();
 const seo = computed(() => page.props.seo);
@@ -11,6 +11,7 @@ const hasContactDetails = computed(() => profile.value.alamat_lengkap || profile
 
 const navItems = [
   { name: 'Keuangan', href: 'public.finance' },
+  { name: 'Inventaris', href: 'public.inventory' },
   { name: 'Jadwal Sholat', href: 'public.schedule.sholat' },
   { name: 'Jumat Berkah', href: 'public.jumat-berkah' },
   { name: 'Jadwal', href: 'public.schedule.pengajian' },
@@ -27,19 +28,24 @@ const navItems = [
   </Head>
   <div class="min-h-screen bg-gray-50 flex flex-col">
     <!-- Top Bar - Warna Hijau Tua -->
-    <div v-if="hasContactDetails" class="hidden bg-[#0d5c3e] py-2 text-xs text-white md:block">
+    <div class="bg-[#0d5c3e] py-2 text-xs text-white">
       <div class="mx-auto flex max-w-7xl flex-wrap gap-x-4 gap-y-1 px-4">
-        <span v-if="profile.alamat_lengkap" class="flex items-start gap-1 [overflow-wrap:anywhere]">
-          <MapPinIcon class="mt-0.5 h-3 w-3 shrink-0" /> {{ profile.alamat_lengkap }}
-        </span>
-        <component :is="profile.whatsapp_url ? 'a' : 'span'" v-if="profile.no_telepon" :href="profile.whatsapp_url"
-                   class="flex items-center gap-1 hover:underline">
-          <PhoneIcon class="h-3 w-3 shrink-0" /> {{ profile.no_telepon }}
-        </component>
-        <component :is="profile.email_url ? 'a' : 'span'" v-if="profile.email" :href="profile.email_url"
-                   class="flex items-center gap-1 [overflow-wrap:anywhere] hover:underline">
-          <EnvelopeIcon class="h-3 w-3 shrink-0" /> {{ profile.email }}
-        </component>
+        <div v-if="hasContactDetails" class="hidden flex-wrap gap-x-4 gap-y-1 md:flex">
+          <span v-if="profile.alamat_lengkap" class="flex items-start gap-1 [overflow-wrap:anywhere]">
+            <MapPinIcon class="mt-0.5 h-3 w-3 shrink-0" /> {{ profile.alamat_lengkap }}
+          </span>
+          <component :is="profile.whatsapp_url ? 'a' : 'span'" v-if="profile.no_telepon" :href="profile.whatsapp_url"
+                     class="flex items-center gap-1 hover:underline">
+            <PhoneIcon class="h-3 w-3 shrink-0" /> {{ profile.no_telepon }}
+          </component>
+          <component :is="profile.email_url ? 'a' : 'span'" v-if="profile.email" :href="profile.email_url"
+                     class="flex items-center gap-1 [overflow-wrap:anywhere] hover:underline">
+            <EnvelopeIcon class="h-3 w-3 shrink-0" /> {{ profile.email }}
+          </component>
+        </div>
+        <Link :href="route('login')" class="ml-auto flex shrink-0 items-center gap-1 whitespace-nowrap hover:underline">
+          <ArrowRightOnRectangleIcon class="h-3 w-3 shrink-0" /> Login Admin
+        </Link>
       </div>
     </div>
 
@@ -65,9 +71,6 @@ const navItems = [
               ]"
             >
               {{ item.name }}
-            </Link>
-            <Link :href="route('login')" class="ml-4 px-4 py-2 bg-[#c9a96e] text-[#0d5c3e] font-semibold rounded-lg hover:bg-[#b8944f] transition">
-              Login Admin
             </Link>
           </div>
 
@@ -95,9 +98,6 @@ const navItems = [
             @click="mobileMenuOpen = false"
           >
             {{ item.name }}
-          </Link>
-          <Link :href="route('login')" class="block mt-2 px-4 py-2 bg-[#0d5c3e] text-white rounded-lg text-center font-semibold">
-            Login Admin
           </Link>
         </div>
       </div>

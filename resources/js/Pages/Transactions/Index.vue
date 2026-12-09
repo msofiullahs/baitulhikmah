@@ -14,6 +14,7 @@ const props = defineProps({
   cashboxes: Array,
   categories: Array,
   stats: Object,
+  cashBalance: Object,
   filters: Object,
 });
 
@@ -22,6 +23,19 @@ const search = ref(props.filters.search || '');
 const modalOpen = ref(false);
 const editMode = ref(false);
 const editingItem = ref(null);
+
+const balanceFields = [
+  { key: 'saldo_tunai', label: 'Saldo Tunai' },
+  { key: 'saldo_rekening', label: 'Saldo Rekening' },
+];
+const balanceForm = useForm({
+  saldo_tunai: props.cashBalance.saldo_tunai ?? '',
+  saldo_rekening: props.cashBalance.saldo_rekening ?? '',
+});
+
+const saveCashBalance = () => {
+  balanceForm.put(route('transactions.cash-balance.update'), { preserveScroll: true });
+};
 
 // Form untuk tambah/edit
 const form = useForm({
@@ -125,6 +139,29 @@ const filteredCategories = computed(() => {
         <p class="text-2xl font-bold text-red-600 mt-1">- {{ formatRupiah(stats.pengeluaran_bulan_ini) }}</p>
       </div>
     </div>
+
+    <form @submit.prevent="saveCashBalance" class="mb-6 rounded-xl bg-white p-6 shadow-sm">
+      <h2 class="mb-4 text-lg font-bold text-gray-800">Keberadaan Saldo</h2>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div v-for="field in balanceFields" :key="field.key">
+          <label :for="field.key" class="mb-1 block text-sm font-medium text-gray-700">{{ field.label }}</label>
+          <div class="relative">
+            <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-gray-500">Rp</span>
+            <RupiahInput :id="field.key" v-model="balanceForm[field.key]" required
+              :aria-invalid="Boolean(balanceForm.errors[field.key])"
+              :aria-describedby="balanceForm.errors[field.key] ? field.key + '-error' : undefined"
+              class="w-full rounded-lg border-gray-300 py-2 pl-10 pr-3 focus:border-primary focus:ring-primary" />
+          </div>
+          <p v-if="balanceForm.errors[field.key]" :id="field.key + '-error'" class="mt-1 text-sm text-red-600">
+            {{ balanceForm.errors[field.key] }}
+          </p>
+        </div>
+      </div>
+      <button type="submit" :disabled="balanceForm.processing"
+        class="mt-4 rounded-lg bg-primary px-4 py-2 font-medium text-white hover:bg-primary-light disabled:opacity-60">
+        Simpan Saldo
+      </button>
+    </form>
 
     <!-- Filter Bar -->
     <div class="bg-white rounded-xl shadow-sm p-4 mb-6">

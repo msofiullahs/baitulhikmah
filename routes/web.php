@@ -19,6 +19,7 @@ use App\Http\Controllers\TpqController;
 use App\Http\Controllers\ZiswafController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\Public\PublicHomeController;
+use App\Http\Controllers\Public\PublicInventoryController;
 use App\Http\Controllers\Public\PublicFinanceController;
 use App\Http\Controllers\Public\PublicScheduleController;
 use App\Http\Controllers\Public\PublicAnnouncementController;
@@ -53,6 +54,8 @@ Route::get('/', [PublicHomeController::class, 'index'])->name('public.home');
 Route::get('/keuangan', [PublicFinanceController::class, 'index'])->name('public.finance');
 Route::get('/keuangan/download', [PublicFinanceController::class, 'download'])->name('public.finance.download');
 
+Route::get('/inventaris', PublicInventoryController::class)->name('public.inventory');
+
 // Jadwal
 Route::get('/jadwal-sholat', [PublicScheduleController::class, 'sholat'])->name('public.schedule.sholat');
 Route::get('/pengajian', [PublicScheduleController::class, 'pengajian'])->name('public.schedule.pengajian');
@@ -86,6 +89,7 @@ Route::middleware([
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::resource('jamaah', JamaahController::class)->except(['create', 'show', 'edit']);
+    Route::put('transactions/cash-balance', [TransactionController::class, 'updateCashBalance'])->name('transactions.cash-balance.update');
     Route::resource('transactions', TransactionController::class)->except(['create', 'show', 'edit']);
     Route::get('assets/{asset}/qr', [AssetController::class, 'qr'])->name('assets.qr');
     Route::resource('assets', AssetController::class)->except(['create', 'show', 'edit']);

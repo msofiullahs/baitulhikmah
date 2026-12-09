@@ -73,6 +73,11 @@ class PublicFinanceTest extends TestCase
             ->where('monthly_chart.Des.pengeluaran', 50)
             ->where('filters.years', [2026, 2025]));
 
+        $this->get(route('public.finance', ['year' => 2026, 'month' => 1]))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('stats.saldo_bulan_lalu', 975)
+                ->where('stats.total_saldo', 1675));
+
         Pdf::partialMock()->shouldReceive('loadView')
             ->once()
             ->with('public.finance.report', Mockery::on(fn (array $data) =>
@@ -123,6 +128,30 @@ class PublicFinanceTest extends TestCase
                 ->where('stats.jumlah_transaksi', 21)
                 ->has('transactions.data', 1)
                 ->where('transactions.data.0.id', $transaction->id));
+    }
+
+    public function test_cash_balance_is_saved_from_the_dashboard_and_shared_on_public_finance(): void
+    {
+        $amounts = ['saldo_tunai' => '125000.25', 'saldo_rekening' => '0'];
+        $this->put(route('transactions.cash-balance.update'), $amounts)->assertRedirect(route('login'));
+
+        $this->actingAs(User::factory()->create())
+            ->from(route('transactions.index'))
+            ->put(route('transactions.cash-balance.update'), $amounts)
+            ->assertRedirect(route('transactions.index'))
+            ->assertSessionHasNoErrors();
+
+        $this->get(route('transactions.index'))->assertInertia(fn (Assert $page) => $page
+            ->where('cashBalance', $amounts));
+
+        $this->put(route('transactions.cash-balance.update'), [
+            'saldo_tunai' => '-1',
+            'saldo_rekening' => '15.555',
+        ])->assertSessionHasErrors(['saldo_tunai', 'saldo_rekening']);
+
+        $this->post(route('logout'));
+        $this->get(route('public.finance', ['year' => 2025, 'month' => 12]))
+            ->assertInertia(fn (Assert $page) => $page->where('cashBalance', $amounts));
     }
 
     public function test_empty_annual_and_monthly_reports_download_as_pdfs(): void
