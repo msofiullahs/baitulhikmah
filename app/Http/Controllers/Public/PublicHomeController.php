@@ -34,6 +34,7 @@ class PublicHomeController extends Controller
             'announcements' => Announcement::visibleOnWebsite()
                 ->latest('published_at')
                 ->latest('id')
+                ->limit(6)
                 ->get()
                 ->map(fn (Announcement $announcement) => $announcement->publicDetails()),
 
@@ -42,6 +43,7 @@ class PublicHomeController extends Controller
                 ->get()
                 ->map(fn (Activity $activity) => [$activity, $activity->nextOccurrence()])
                 ->sortByDesc(fn (array $entry) => $entry[1]?->toDateString() ?? '')
+                ->take(6)
                 ->map(fn (array $entry) => $entry[0]->publicSchedule($entry[1]))
                 ->values(),
 

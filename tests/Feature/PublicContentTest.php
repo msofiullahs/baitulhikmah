@@ -131,10 +131,10 @@ class PublicContentTest extends TestCase
                 ->where('seo.tags.og:image', asset('storage/announcements/jadwal.png')));
     }
 
-    public function test_homepage_shows_all_public_announcements_newest_first(): void
+    public function test_homepage_shows_six_public_announcements_newest_first(): void
     {
         $user = User::factory()->create();
-        foreach ([4, 1, 3, 2, 5] as $daysAgo) {
+        foreach ([4, 1, 3, 2, 5, 7, 6] as $daysAgo) {
             Announcement::create([
                 'judul' => "Pengumuman $daysAgo", 'isi' => 'Informasi', 'tipe' => 'umum',
                 'status' => 'published', 'published_at' => now()->subDays($daysAgo), 'created_by' => $user->id,
@@ -142,9 +142,11 @@ class PublicContentTest extends TestCase
         }
 
         $this->get(route('public.home'))->assertInertia(fn (Assert $page) => $page
-            ->has('announcements', 5)
+            ->has('announcements', 6)
             ->where('announcements.0.judul', 'Pengumuman 1')
-            ->where('announcements.4.judul', 'Pengumuman 5'));
+            ->where('announcements.5.judul', 'Pengumuman 6'));
+        $this->get(route('public.announcements'))->assertInertia(fn (Assert $page) => $page
+            ->has('items.data', 7));
     }
 
     public function test_draft_can_be_published_and_expired_announcements_are_hidden_everywhere(): void
