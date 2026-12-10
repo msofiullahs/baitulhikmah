@@ -107,3 +107,11 @@ The homepage shows today's times. Jadwal Sholat shows the saved calendar through
 ## Jumat Berkah
 
 By default, Super Admin, Ketua, Wakil Ketua, and Bendahara can enter cash donations, expenses, and itemized food or drink donations. Reports use the Friday of the selected Jakarta calendar week. Cash balances carry forward across weeks. Public reports show cash totals and food and drink quantities by item and unit. Donor names and internal notes are visible in the dashboard. Use the Kelola Jumat Berkah permission in Roles & Permissions to change dashboard access.
+
+## Galeri
+
+The public gallery is available at `/galeri`. Uploading a photo publishes it immediately. The dashboard converts JPG, PNG, and static WebP uploads to WebP with a maximum edge of 1,920 pixels. The Plesk domain's PHP handler needs GD with JPEG, PNG, and WebP support. Enable EXIF to preserve the orientation of phone photos.
+
+The deployment script applies the gallery migrations, which create the photo table and grant **Kelola Galeri** to Super Admin, Ketua, and Wakil Ketua. Use **Roles & Permissions** to assign it to other roles.
+
+Use **Tambah video** to embed a public YouTube video or Short, Instagram Reel or video post, TikTok video, or Facebook video or Reel. Paste the direct video URL. When TikTok or Facebook provides a shortened share link, open it first and copy the full video address. The public gallery includes a link to the original video for cases where the platform blocks playback in an embedded player. Rolling back the video migration removes video entries.

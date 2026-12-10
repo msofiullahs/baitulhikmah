@@ -15,6 +15,7 @@ use App\Http\Controllers\InvitationTemplateController;
 use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\JumahController;
 use App\Http\Controllers\JumatBerkahController;
+use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\TpqController;
 use App\Http\Controllers\ZiswafController;
 use App\Http\Controllers\AnnouncementController;
@@ -63,6 +64,8 @@ Route::get('/jumat', [PublicScheduleController::class, 'jumat'])->name('public.s
 
 Route::get('/jumat-berkah', [JumatBerkahController::class, 'publicReport'])->name('public.jumat-berkah');
 
+Route::get('/galeri', [GalleryController::class, 'publicIndex'])->name('public.gallery');
+
 // Pengumuman
 Route::get('/pengumuman', [PublicAnnouncementController::class, 'index'])->name('public.announcements');
 Route::get('/pengumuman/{announcement}', [PublicAnnouncementController::class, 'show'])->name('public.announcements.show');
@@ -87,6 +90,13 @@ Route::middleware([
     RecordDashboardActivity::class,
 ])->prefix('admin/')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
+    Route::middleware('can:manage-gallery')->group(function () {
+        Route::resource('galeri', GalleryController::class)
+            ->only(['index', 'store', 'update', 'destroy'])
+            ->parameters(['galeri' => 'photo'])
+            ->names('gallery');
+    });
 
     Route::resource('jamaah', JamaahController::class)->except(['create', 'show', 'edit']);
     Route::put('transactions/cash-balance', [TransactionController::class, 'updateCashBalance'])->name('transactions.cash-balance.update');

@@ -16,6 +16,7 @@ const navItems = [
   { name: 'Jumat Berkah', href: 'public.jumat-berkah' },
   { name: 'Jadwal', href: 'public.schedule.pengajian' },
   { name: 'Pengumuman', href: 'public.announcements' },
+  { name: 'Galeri', href: 'public.gallery' },
   { name: 'Kontak', href: 'public.contact' },
 ];
 </script>

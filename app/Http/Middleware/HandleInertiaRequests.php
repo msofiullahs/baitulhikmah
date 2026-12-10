@@ -33,6 +33,7 @@ class HandleInertiaRequests extends Middleware
                     'name' => $request->user()->name,
                     'username' => $request->user()->username,
                     'email' => $request->user()->email,
+                    'canManageGallery' => $request->user()->can('manage-gallery'),
                     'canManageJumatBerkah' => $request->user()->can('manage-jumat-berkah'),
                     'roles' => $request->user()->roles->map(fn($role) => [
                         'id' => $role->id,

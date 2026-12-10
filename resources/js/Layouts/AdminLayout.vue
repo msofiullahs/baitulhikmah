@@ -7,7 +7,7 @@ import {
   MegaphoneIcon, Bars3Icon, XMarkIcon,
   UserCircleIcon, ChevronDownIcon,
   DocumentChartBarIcon, UserGroupIcon, CogIcon, ShieldCheckIcon,
-  GlobeAltIcon, Bars3CenterLeftIcon
+  GlobeAltIcon, Bars3CenterLeftIcon, PhotoIcon
 } from '@heroicons/vue/24/outline';
 import FlashMessage from '@/Components/FlashMessage.vue';
 
@@ -56,8 +56,9 @@ const allMenus = [
   { name: 'Jamaah', href: 'jamaah.index', icon: UsersIcon, roles: ['Ketua', 'Wakil Ketua', 'Sekretaris', 'Sie Humas & Kemasyarakatan', 'Sie Kemudaan dan Remaja Masjid', 'Sie Pemberdayaan Perempuan'] },
   { name: 'TPQ', href: 'tpq.students.index', icon: BookOpenIcon, roles: ['Ketua', 'Wakil Ketua', 'Sie Pendidikan'] },
   { name: 'ZISWAF', href: 'ziswaf.donations.index', icon: CurrencyDollarIcon, roles: ['Ketua', 'Wakil Ketua', 'Bendahara'] },
-  { name: 'Jumat Berkah', href: 'jumat-berkah.index', icon: CurrencyDollarIcon, canManageJumatBerkah: true },
+  { name: 'Jumat Berkah', href: 'jumat-berkah.index', icon: CurrencyDollarIcon, permission: 'canManageJumatBerkah' },
   { name: 'Jadwal Jumat', href: 'jumah.index', icon: CalendarIcon, roles: ['Ketua', 'Wakil Ketua', 'Sekretaris', 'Sie Peribadatan & Dakwah'] },
+  { name: 'Galeri', href: 'gallery.index', icon: PhotoIcon, permission: 'canManageGallery' },
   { name: 'Pengumuman', href: 'announcements.index', icon: MegaphoneIcon, roles: ['all'] },
   // { name: 'Laporan', href: 'reports.index', icon: DocumentChartBarIcon, roles: ['Ketua', 'Wakil Ketua', 'Sekretaris', 'Bendahara'] },
   { name: 'Pengguna', href: 'users.index', icon: UserGroupIcon, roles: ['Ketua', 'Super Admin'] },
@@ -67,13 +68,9 @@ const allMenus = [
 
 // Filter menu berdasarkan role
 const navigation = computed(() => {
-  if (isSuperAdmin.value) {
-    // Super Admin melihat SEMUA menu
-    return allMenus.filter(menu => !menu.canManageJumatBerkah || page.props.auth.user.canManageJumatBerkah);
-  }
-
   return allMenus.filter(menu => {
-    if (menu.canManageJumatBerkah) return page.props.auth.user.canManageJumatBerkah;
+    if (menu.permission) return page.props.auth.user[menu.permission];
+    if (isSuperAdmin.value) return true;
     return menu.roles.includes('all') || menu.roles.some(role => normalizedRole(role) === normalizedRole(userRole.value));
   });
 });

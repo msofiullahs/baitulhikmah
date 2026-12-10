@@ -21,6 +21,7 @@ class PublicSeo
             'public.jumat-berkah' => ['Jumat Berkah', "Lihat laporan program Jumat Berkah di {$siteName}."],
             'public.announcements' => ['Pengumuman', "Baca pengumuman terbaru dan informasi kegiatan dari {$siteName}."],
             'public.announcements.show' => [$announcement['judul'], "Baca pengumuman terbaru dari {$siteName}."],
+            'public.gallery' => ['Galeri', "Lihat foto dan video kegiatan {$siteName}."],
             'public.contact' => ['Kontak', "Temukan alamat, petunjuk arah, dan informasi kontak {$siteName}."],
             default => [null, null],
         };
@@ -37,7 +38,7 @@ class PublicSeo
         }
 
         $page = $request->query('page');
-        if ($route === 'public.announcements' && ! $request->anyFilled(['search', 'tipe'])
+        if (($route === 'public.gallery' || ($route === 'public.announcements' && ! $request->anyFilled(['search', 'tipe'])))
             && is_string($page) && ctype_digit($page) && (int) $page > 1) {
             $parameters['page'] = (int) $page;
             $label .= ' – Halaman '.$parameters['page'];

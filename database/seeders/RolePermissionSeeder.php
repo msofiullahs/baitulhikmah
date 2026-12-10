@@ -113,6 +113,14 @@ class RolePermissionSeeder extends Seeder
             ],
         );
 
+        Permission::firstOrCreate(
+            ['name' => 'manage-gallery', 'guard_name' => 'web'],
+            [
+                'display_name' => 'Kelola Galeri',
+                'description' => 'Tambah, ubah, dan hapus foto galeri publik.',
+            ],
+        );
+
         // ===== 1. SUPER ADMIN (Full System Access) =====
         $superAdmin = Role::firstOrCreate(['name' => 'Super Admin']);
         $superAdmin->syncPermissions(Permission::all());
