@@ -2,12 +2,15 @@
 import { computed, ref } from 'vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { Bars3Icon, XMarkIcon, PhoneIcon, MapPinIcon, EnvelopeIcon, ArrowRightOnRectangleIcon } from '@heroicons/vue/24/outline';
+import PublicSocialLinks from '@/Components/PublicSocialLinks.vue';
 
+const logoSrc = '/assets/mbh-horizontal.png';
 const page = usePage();
 const seo = computed(() => page.props.seo);
 const profile = computed(() => page.props.mosqueProfile);
 const mobileMenuOpen = ref(false);
 const hasContactDetails = computed(() => profile.value.alamat_lengkap || profile.value.no_telepon || profile.value.email);
+const hasSocialLinks = computed(() => ['facebook', 'instagram', 'youtube', 'tiktok'].some(key => profile.value[key]));
 
 const navItems = [
   { name: 'Keuangan', href: 'public.finance' },
@@ -55,7 +58,7 @@ const navItems = [
       <div class="max-w-7xl mx-auto px-4">
         <div class="flex h-16 items-center justify-between gap-3">
           <Link :href="route('public.home')" class="flex min-w-0 items-center">
-            <img src="/assets/mbh-horizontal.png" :alt="profile.nama_masjid" class="h-11 w-auto max-w-full object-contain object-left sm:h-14" />
+            <img :src="logoSrc" :alt="profile.nama_masjid" class="h-11 w-auto max-w-full object-contain object-left sm:h-14" />
           </Link>
 
           <!-- Desktop Menu -->
@@ -114,6 +117,7 @@ const navItems = [
       <div class="max-w-7xl mx-auto px-4 py-9 sm:px-6 sm:py-12">
         <div class="grid gap-y-7 md:grid-cols-2 md:gap-x-8">
           <div class="min-w-0 break-words md:max-w-sm">
+            <img :src="logoSrc" alt="" width="1309" height="547" class="mb-4 h-auto w-36 max-w-full rounded-lg bg-white px-2 py-1" />
             <h3 class="font-bold text-lg mb-4">{{ profile.nama_masjid }}</h3>
             <p class="text-sm text-gray-300">Masjid sebagai pusat ibadah, pendidikan, dan kegiatan sosial umat Islam.</p>
           </div>
@@ -124,9 +128,9 @@ const navItems = [
                 <li v-for="item in navItems" :key="item.href"><Link :href="route(item.href)" class="hover:text-[#c9a96e] transition">{{ item.name }}</Link></li>
               </ul>
             </div>
-            <div v-if="hasContactDetails">
+            <div v-if="hasContactDetails || hasSocialLinks">
               <h4 class="font-semibold mb-4">Kontak</h4>
-              <ul class="space-y-2 text-sm text-gray-300 [overflow-wrap:anywhere]">
+              <ul v-if="hasContactDetails" class="space-y-2 text-sm text-gray-300 [overflow-wrap:anywhere]">
                 <li v-if="profile.alamat_lengkap">{{ profile.alamat_lengkap }}</li>
                 <li v-if="profile.no_telepon">
                   <component :is="profile.whatsapp_url ? 'a' : 'span'" :href="profile.whatsapp_url" class="hover:underline">
@@ -139,6 +143,7 @@ const navItems = [
                   </component>
                 </li>
               </ul>
+              <PublicSocialLinks :class="{ 'mt-4': hasContactDetails }" />
             </div>
           </div>
         </div>

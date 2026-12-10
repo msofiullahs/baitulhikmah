@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { useForm, usePage } from '@inertiajs/vue3';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
+import PublicSocialLinks from '@/Components/PublicSocialLinks.vue';
 import { MapPinIcon, PhoneIcon, EnvelopeIcon, ClockIcon } from '@heroicons/vue/24/outline';
 
 defineProps({
@@ -11,12 +12,6 @@ defineProps({
 
 const page = usePage();
 const profile = computed(() => page.props.mosqueProfile);
-const socialLinks = computed(() => [
-  { key: 'facebook', label: 'Facebook' },
-  { key: 'instagram', label: 'Instagram' },
-  { key: 'youtube', label: 'YouTube' },
-  { key: 'tiktok', label: 'TikTok' },
-].filter(({ key }) => profile.value[key]));
 
 const form = useForm({
   nama: '',
@@ -106,16 +101,9 @@ const submitContact = () => {
           </div>
 
           <!-- Social Media -->
-          <div v-if="socialLinks.length" class="mt-8 border-t pt-8">
+          <PublicSocialLinks class="mt-8 border-t pt-8">
             <h3 class="mb-4 font-semibold text-gray-800">Ikuti Kami di Media Sosial</h3>
-            <div class="flex flex-wrap gap-3">
-              <a v-for="{ key, label } in socialLinks" :key="key" :href="profile[key]" :aria-label="label" :title="label"
-                 target="_blank" rel="noopener noreferrer"
-                 class="flex h-11 w-11 items-center justify-center rounded-full bg-primary transition hover:bg-primary-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-                <img :src="`/assets/social/${key}.svg`" alt="" class="h-5 w-5" />
-              </a>
-            </div>
-          </div>
+          </PublicSocialLinks>
         </div>
 
         <!-- Contact Form -->
