@@ -11,6 +11,7 @@ use Illuminate\Support\Str;
 use Endroid\QrCode\Builder\Builder;
 use Endroid\QrCode\Encoding\Encoding;
 use Endroid\QrCode\ErrorCorrectionLevel;
+use Endroid\QrCode\Label\Font\OpenSans;
 use Endroid\QrCode\RoundBlockSizeMode;
 use Endroid\QrCode\Writer\PngWriter;
 
@@ -85,7 +86,27 @@ class AssetController extends Controller
             ->roundBlockSizeMode(RoundBlockSizeMode::Margin)
             ->build();
 
-        return response($result->getString(), 200, ['Content-Type' => $result->getMimeType()]);
+        $qr = $result->getImage();
+        $font = new OpenSans(12);
+        $labels = "Kode: {$asset->kode_aset}\n".Str::wordWrap("Nama Aset: {$asset->nama}", 32, "\n", true);
+        $lines = explode("\n", $labels);
+        $width = imagesx($qr);
+        foreach ($lines as $line) {
+            $bounds = imagettfbbox($font->getSize(), 0, $font->getPath(), $line);
+            $width = max($width, $bounds[2] - $bounds[0] + 24);
+        }
+
+        $lineHeight = 24;
+        $image = imagecreatetruecolor($width, imagesy($qr) + count($lines) * $lineHeight + 12);
+        imagefill($image, 0, 0, imagecolorallocate($image, 255, 255, 255));
+        imagecopy($image, $qr, intdiv($width - imagesx($qr), 2), 0, 0, 0, imagesx($qr), imagesy($qr));
+        $ink = imagecolorallocate($image, 0, 0, 0);
+        foreach ($lines as $index => $line) {
+            $baseline = imagesy($qr) + 18 + $index * $lineHeight;
+            imagettftext($image, $font->getSize(), 0, 12, $baseline, $ink, $font->getPath(), $line);
+        }
+
+        return response()->stream(fn () => imagepng($image), 200, ['Content-Type' => 'image/png']);
     }
 
     public function update(Request $request, Asset $asset)

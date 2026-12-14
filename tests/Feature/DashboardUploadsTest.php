@@ -92,7 +92,13 @@ class DashboardUploadsTest extends TestCase
             ->assertRedirect(route('assets.index'))->assertSessionHasNoErrors();
         $asset = Asset::firstOrFail();
         $disk->assertExists($asset->foto);
-        $this->get(route('assets.qr', $asset))->assertOk()->assertHeader('Content-Type', 'image/png');
+        $response = $this->get(route('assets.qr', $asset))->assertOk()->assertHeader('Content-Type', 'image/png');
+        $image = imagecreatefromstring($response->streamedContent());
+        $this->assertGreaterThan(imagesx($image), imagesy($image));
+        foreach (['Kode', 'Nama Aset'] as $index => $label) {
+            $row = imagecrop($image, ['x' => 0, 'y' => imagesy($image) - 60 + $index * 24, 'width' => imagesx($image), 'height' => 24]);
+            $this->assertNotFalse(imagecropauto($row, IMG_CROP_WHITE), "Missing {$label} caption");
+        }
     }
 
     public function test_jamaah_and_transaction_uploads_can_be_added_when_editing(): void
