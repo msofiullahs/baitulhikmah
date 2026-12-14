@@ -13,7 +13,10 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue']);
 const input = ref(null);
 const camera = ref(null);
-const acceptsImages = computed(() => props.accept?.split(',').some(type => type.trim().startsWith('image/')));
+const cameraAccept = computed(() => props.accept?.split(',')
+    .map(type => type.trim())
+    .filter(type => type.startsWith('image/'))
+    .join(','));
 
 function selectPhoto(event) {
     const file = event.target.files[0];
@@ -60,10 +63,10 @@ const isImage = computed(() => {
                :aria-describedby="[helpId, error && id + '-error'].filter(Boolean).join(' ') || undefined"
                @change="emit('update:modelValue', $event.target.files[0] ?? null)"
                class="block w-full text-sm text-gray-600 file:mr-3 file:rounded-md file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:font-medium hover:file:bg-gray-200" />
-        <template v-if="acceptsImages">
-            <input ref="camera" type="file" accept="image/*" capture="environment" hidden @change="selectPhoto" />
+        <template v-if="cameraAccept">
+            <input ref="camera" type="file" :accept="cameraAccept" capture="environment" hidden @change="selectPhoto" />
             <button type="button" class="camera-button rounded-md bg-gray-100 px-3 py-2 text-sm font-medium text-gray-700"
-                    @click="camera.click()">Ambil foto</button>
+                    @click="camera.click()">Ambil Foto</button>
         </template>
         <div v-if="previewUrl">
             <a :href="previewUrl" target="_blank" rel="noopener noreferrer" class="inline-block text-sm font-medium text-primary hover:underline">
@@ -81,7 +84,7 @@ const isImage = computed(() => {
     display: none;
 }
 
-@media (any-pointer: coarse) {
+@media (max-width: 767px), (any-pointer: coarse) {
     .camera-button {
         display: inline-block;
     }
