@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
+import UploadField from '@/Components/UploadField.vue';
 import Modal from '@/Components/Modal.vue';
 import InputError from '@/Components/InputError.vue';
 import Pagination from '@/Components/Pagination.vue';
@@ -125,11 +126,9 @@ function remove(photo) {
         </div>
         <div v-else>
           <label for="gallery-image" class="block font-medium text-gray-900">{{ editing ? 'Ganti foto (opsional)' : 'Foto' }}</label>
-          <input id="gallery-image" type="file" accept="image/jpeg,image/png,image/webp" :required="!editing"
-            aria-describedby="gallery-image-help" class="mt-1 block w-full text-sm"
-            @change="form.image = $event.target.files[0] ?? null">
+          <UploadField id="gallery-image" v-model="form.image" accept="image/jpeg,image/png,image/webp"
+            :required="!editing" help-id="gallery-image-help" :error="form.errors.image" />
           <p id="gallery-image-help" class="mt-1 text-xs text-gray-600">JPG, PNG, atau WebP. Maksimal 10 MB dan 26 megapiksel. Foto dikompresi otomatis.</p>
-          <InputError class="mt-1" :message="form.errors.image" />
         </div>
         <p v-if="form.processing" role="status">
           {{ !videoMode && form.progress ? `Mengunggah foto (${form.progress.percentage}%)…` : 'Menyimpan…' }}
