@@ -78,7 +78,7 @@ class AssetController extends Controller
     {
         $result = Builder::create()
             ->writer(new PngWriter())
-            ->data(route('assets.index', ['search' => $asset->kode_aset]))
+            ->data(route('public.inventory', ['asset' => $asset->id]))
             ->encoding(new Encoding('UTF-8'))
             ->errorCorrectionLevel(ErrorCorrectionLevel::High)
             ->size(300)

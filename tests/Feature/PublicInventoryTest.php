@@ -34,10 +34,21 @@ class PublicInventoryTest extends TestCase
             ->component('Public/Inventory/Index')
             ->has('assets.data', 1, fn (Assert $item) => $item
                 ->where('id', $asset->id)
+                ->where('kode_aset', 'AST-0001')
                 ->where('nama', 'Mikrofon')
                 ->where('kategori', 'Audio')
                 ->where('jumlah', 2)
                 ->where('kondisi', 'baik')
                 ->where('foto_url', Storage::disk('public')->url('assets/mikrofon.jpg'))));
+
+        foreach (['Mikro', 'AST-0001', 'Audio'] as $search) {
+            $this->get(route('public.inventory', ['search' => $search]))
+                ->assertInertia(fn (Assert $page) => $page->has('assets.data', 1)->where('assets.data.0.id', $asset->id));
+        }
+
+        $this->get(route('public.inventory', ['search' => 'unmatched', 'asset' => $asset->id]))
+            ->assertInertia(fn (Assert $page) => $page->has('assets.data', 0)->where('selectedAsset.id', $asset->id));
+        $this->get(route('public.inventory', ['asset' => $deleted->id]))
+            ->assertInertia(fn (Assert $page) => $page->where('selectedAsset', null)->where('assetUnavailable', true));
     }
 }

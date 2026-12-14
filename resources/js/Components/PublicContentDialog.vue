@@ -8,11 +8,12 @@ const props = defineProps({
 const emit = defineEmits(['close']);
 const dialog = ref(null);
 const title = computed(() => props.item?.nama ?? props.item?.judul);
-const image = computed(() => props.item?.poster ?? props.item?.gambar);
+const image = computed(() => props.item?.poster ?? props.item?.gambar ?? props.item?.foto_url);
 const description = computed(() => props.item?.deskripsi ?? props.item?.isi);
 const schedule = computed(() => [props.item?.tanggal, props.item?.waktu].filter(Boolean).join(' · '));
 
-watch(() => props.item, (item) => {
+watch([dialog, () => props.item], ([element, item]) => {
+  if (!element) return;
   if (item && !dialog.value.open) {
     dialog.value.showModal();
   } else if (!item && dialog.value.open) {
@@ -42,6 +43,7 @@ watch(() => props.item, (item) => {
         <p v-if="schedule || item.published_at" class="text-sm text-gray-600">{{ schedule || item.published_at }}</p>
         <p v-if="item.lokasi" class="text-sm text-gray-600">{{ item.lokasi }}</p>
         <p v-if="description" class="whitespace-pre-wrap break-words leading-relaxed text-gray-700">{{ description }}</p>
+        <slot />
       </div>
     </article>
   </dialog>
