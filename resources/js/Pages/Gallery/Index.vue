@@ -59,7 +59,7 @@ function remove(photo) {
   <AdminLayout>
     <Head title="Kelola Galeri" />
 
-    <div class="flex flex-wrap items-center justify-between gap-4">
+    <div class="dashboard-header flex flex-wrap items-center justify-between gap-4">
       <h1 class="text-2xl font-bold text-gray-900 sm:text-3xl">Kelola Galeri</h1>
       <div class="flex flex-wrap items-center gap-3">
         <Link :href="route('public.gallery')" class="rounded-md px-2 py-2 text-sm font-semibold text-emerald-800 hover:underline">

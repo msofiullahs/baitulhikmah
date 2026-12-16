@@ -35,7 +35,7 @@ const printReport = () => {
   <AdminLayout>
     <Head title="Laporan Jamaah" />
 
-    <div class="mb-6 flex justify-between items-center">
+    <div class="dashboard-header mb-6 flex justify-between items-center">
       <div>
         <h1 class="text-2xl font-bold text-gray-800">Laporan Jamaah</h1>
         <p class="text-gray-500 text-sm">Data demografi dan statistik jamaah masjid</p>
@@ -138,51 +138,53 @@ const printReport = () => {
 
     <!-- Data Table -->
     <div class="bg-white rounded-xl shadow-sm overflow-hidden">
-      <table class="w-full text-sm">
-        <thead class="bg-gray-50 text-gray-600 text-xs uppercase">
-          <tr>
-            <th class="px-4 py-3 text-left">Nama</th>
-            <th class="px-4 py-3 text-left">Jenis Kelamin</th>
-            <th class="px-4 py-3 text-left">Status</th>
-            <th class="px-4 py-3 text-left">Kontak</th>
-            <th class="px-4 py-3 text-left">Kategori</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y">
-          <tr v-for="jamaah in jamaahs.data" :key="jamaah.id" class="hover:bg-gray-50">
-            <td class="px-4 py-3 font-medium">{{ jamaah.nama }}</td>
-            <td class="px-4 py-3">{{ jamaah.jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan' }}</td>
-            <td class="px-4 py-3">
-              <span :class="{
-                'bg-green-100 text-green-800': jamaah.status === 'aktif',
-                'bg-yellow-100 text-yellow-800': jamaah.status === 'pindah',
-                'bg-gray-100 text-gray-800': jamaah.status === 'meninggal',
-                'bg-red-100 text-red-800': jamaah.status === 'nonaktif'
-              }" class="px-2 py-1 text-xs rounded">
-                {{ jamaah.status }}
-              </span>
-            </td>
-            <td class="px-4 py-3">
-              <div class="text-sm">{{ jamaah.no_hp || '-' }}</div>
-              <div class="text-xs text-gray-500">{{ jamaah.email || '-' }}</div>
-            </td>
-            <td class="px-4 py-3">
-              <div class="flex flex-wrap gap-1">
-                <span v-for="cat in jamaah.categories" :key="cat.id" class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded">
-                  {{ cat.nama }}
+      <div class="overflow-x-auto" tabindex="0">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 text-gray-600 text-xs uppercase">
+            <tr>
+              <th class="px-4 py-3 text-left">Nama</th>
+              <th class="px-4 py-3 text-left">Jenis Kelamin</th>
+              <th class="px-4 py-3 text-left">Status</th>
+              <th class="px-4 py-3 text-left">Kontak</th>
+              <th class="px-4 py-3 text-left">Kategori</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y">
+            <tr v-for="jamaah in jamaahs.data" :key="jamaah.id" class="hover:bg-gray-50">
+              <td class="px-4 py-3 font-medium">{{ jamaah.nama }}</td>
+              <td class="px-4 py-3">{{ jamaah.jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan' }}</td>
+              <td class="px-4 py-3">
+                <span :class="{
+                  'bg-green-100 text-green-800': jamaah.status === 'aktif',
+                  'bg-yellow-100 text-yellow-800': jamaah.status === 'pindah',
+                  'bg-gray-100 text-gray-800': jamaah.status === 'meninggal',
+                  'bg-red-100 text-red-800': jamaah.status === 'nonaktif'
+                }" class="px-2 py-1 text-xs rounded">
+                  {{ jamaah.status }}
                 </span>
-                <span v-if="!jamaah.categories || jamaah.categories.length === 0" class="text-gray-400">-</span>
-              </div>
-            </td>
-          </tr>
-          <tr v-if="!jamaahs.data || jamaahs.data.length === 0">
-            <td colspan="5" class="px-4 py-12 text-center text-gray-500">
-              <UserGroupIcon class="w-12 h-12 mx-auto mb-3 text-gray-300" />
-              <p>Tidak ada data jamaah</p>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+              </td>
+              <td class="px-4 py-3">
+                <div class="text-sm">{{ jamaah.no_hp || '-' }}</div>
+                <div class="text-xs text-gray-500">{{ jamaah.email || '-' }}</div>
+              </td>
+              <td class="px-4 py-3">
+                <div class="flex flex-wrap gap-1">
+                  <span v-for="cat in jamaah.categories" :key="cat.id" class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded">
+                    {{ cat.nama }}
+                  </span>
+                  <span v-if="!jamaah.categories || jamaah.categories.length === 0" class="text-gray-400">-</span>
+                </div>
+              </td>
+            </tr>
+            <tr v-if="!jamaahs.data || jamaahs.data.length === 0">
+              <td colspan="5" class="px-4 py-12 text-center text-gray-500">
+                <UserGroupIcon class="w-12 h-12 mx-auto mb-3 text-gray-300" />
+                <p>Tidak ada data jamaah</p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <div class="px-4 py-3 border-t">
         <Pagination :links="jamaahs.links" />
       </div>

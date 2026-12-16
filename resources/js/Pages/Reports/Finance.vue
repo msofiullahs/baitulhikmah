@@ -40,7 +40,7 @@ const printReport = () => {
   <AdminLayout>
     <Head title="Laporan Keuangan" />
 
-    <div class="mb-6 flex justify-between items-center">
+    <div class="dashboard-header mb-6 flex justify-between items-center">
       <div>
         <h1 class="text-2xl font-bold text-gray-800">Laporan Keuangan</h1>
         <p class="text-gray-500 text-sm">Analisis pemasukan dan pengeluaran masjid</p>
@@ -121,47 +121,49 @@ const printReport = () => {
 
     <!-- Transactions Table -->
     <div class="bg-white rounded-xl shadow-sm overflow-hidden">
-      <table class="w-full text-sm">
-        <thead class="bg-gray-50 text-gray-600 text-xs uppercase">
-          <tr>
-            <th class="px-4 py-3 text-left">Tanggal</th>
-            <th class="px-4 py-3 text-left">No. Transaksi</th>
-            <th class="px-4 py-3 text-left">Keterangan</th>
-            <th class="px-4 py-3 text-left">Kategori</th>
-            <th class="px-4 py-3 text-center">Kas Box</th>
-            <th class="px-4 py-3 text-right">Jumlah</th>
-            <th class="px-4 py-3 text-center">Status</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y">
-          <tr v-for="trx in transactions.data" :key="trx.id" class="hover:bg-gray-50">
-            <td class="px-4 py-3">{{ formatCalendarDate(trx.tanggal) }}</td>
-            <td class="px-4 py-3 font-mono text-xs">{{ trx.no_transaksi }}</td>
-            <td class="px-4 py-3">{{ trx.keterangan }}</td>
-            <td class="px-4 py-3">
-              <span class="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded">{{ trx.category?.nama || '-' }}</span>
-            </td>
-            <td class="px-4 py-3 text-center">
-              <span class="px-2 py-1 rounded text-xs bg-gray-100 text-gray-700">{{ trx.cashbox?.nama || '-' }}</span>
-            </td>
-            <td class="px-4 py-3 text-right font-semibold" :class="trx.jenis === 'pemasukan' ? 'text-green-600' : 'text-red-600'">
-              {{ trx.jenis === 'pemasukan' ? '+' : '-' }} Rp {{ trx.jumlah.toLocaleString('id-ID') }}
-            </td>
-            <td class="px-4 py-3 text-center">
-              <span :class="{
-                'bg-green-100 text-green-800': trx.status === 'approved',
-                'bg-yellow-100 text-yellow-800': trx.status === 'pending',
-                'bg-red-100 text-red-800': trx.status === 'rejected'
-              }" class="px-2 py-1 text-xs rounded">
-                {{ trx.status }}
-              </span>
-            </td>
-          </tr>
-          <tr v-if="!transactions.data || transactions.data.length === 0">
-            <td colspan="7" class="px-4 py-12 text-center text-gray-500">Tidak ada data transaksi</td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="overflow-x-auto" tabindex="0">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 text-gray-600 text-xs uppercase">
+            <tr>
+              <th class="px-4 py-3 text-left">Tanggal</th>
+              <th class="px-4 py-3 text-left">No. Transaksi</th>
+              <th class="px-4 py-3 text-left">Keterangan</th>
+              <th class="px-4 py-3 text-left">Kategori</th>
+              <th class="px-4 py-3 text-center">Kas Box</th>
+              <th class="px-4 py-3 text-right">Jumlah</th>
+              <th class="px-4 py-3 text-center">Status</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y">
+            <tr v-for="trx in transactions.data" :key="trx.id" class="hover:bg-gray-50">
+              <td class="px-4 py-3">{{ formatCalendarDate(trx.tanggal) }}</td>
+              <td class="px-4 py-3 font-mono text-xs">{{ trx.no_transaksi }}</td>
+              <td class="px-4 py-3">{{ trx.keterangan }}</td>
+              <td class="px-4 py-3">
+                <span class="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded">{{ trx.category?.nama || '-' }}</span>
+              </td>
+              <td class="px-4 py-3 text-center">
+                <span class="px-2 py-1 rounded text-xs bg-gray-100 text-gray-700">{{ trx.cashbox?.nama || '-' }}</span>
+              </td>
+              <td class="px-4 py-3 text-right font-semibold" :class="trx.jenis === 'pemasukan' ? 'text-green-600' : 'text-red-600'">
+                {{ trx.jenis === 'pemasukan' ? '+' : '-' }} Rp {{ trx.jumlah.toLocaleString('id-ID') }}
+              </td>
+              <td class="px-4 py-3 text-center">
+                <span :class="{
+                  'bg-green-100 text-green-800': trx.status === 'approved',
+                  'bg-yellow-100 text-yellow-800': trx.status === 'pending',
+                  'bg-red-100 text-red-800': trx.status === 'rejected'
+                }" class="px-2 py-1 text-xs rounded">
+                  {{ trx.status }}
+                </span>
+              </td>
+            </tr>
+            <tr v-if="!transactions.data || transactions.data.length === 0">
+              <td colspan="7" class="px-4 py-12 text-center text-gray-500">Tidak ada data transaksi</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <div class="px-4 py-3 border-t">
         <Pagination :links="transactions.links" />
       </div>

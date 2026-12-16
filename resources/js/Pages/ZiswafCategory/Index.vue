@@ -69,7 +69,7 @@ const doSearch = () => {
   <AdminLayout>
     <Head title="Kategori ZISWAF" />
 
-    <div class="mb-6 flex justify-between items-center">
+    <div class="dashboard-header mb-6 flex justify-between items-center">
       <div class="flex items-center gap-4">
         <Link :href="route('ziswaf.donations.index')" class="text-gray-500 hover:text-primary transition flex items-center gap-1">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -107,42 +107,44 @@ const doSearch = () => {
 
     <!-- Table -->
     <div class="bg-white rounded-xl shadow-sm overflow-hidden">
-      <table class="w-full text-sm">
-        <thead class="bg-gray-50 text-gray-600 text-xs uppercase">
-          <tr>
-            <th class="px-6 py-3 text-left">Nama</th>
-            <th class="px-6 py-3 text-left">Kategori</th>
-            <th class="px-6 py-3 text-left">Nisab</th>
-            <th class="px-6 py-3 text-left">Persentase</th>
-            <th class="px-6 py-3 text-center">Aksi</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y">
-          <tr v-for="item in items.data" :key="item.id" class="hover:bg-gray-50">
-            <td class="px-6 py-4">{{ item.nama }}</td>
-            <td class="px-6 py-4">
-              <span class="px-2 py-1 text-xs rounded-full" 
-                    :class="{
-                      'bg-green-100 text-green-800': item.kategori === 'zakat',
-                      'bg-blue-100 text-blue-800': item.kategori === 'infaq',
-                      'bg-yellow-100 text-yellow-800': item.kategori === 'sedekah',
-                      'bg-purple-100 text-purple-800': item.kategori === 'wakaf'
-                    }">
-                {{ item.kategori }}
-              </span>
-            </td>
-            <td class="px-6 py-4">{{ item.nisab ? 'Rp ' + Number(item.nisab).toLocaleString() : '-' }}</td>
-            <td class="px-6 py-4">{{ item.persentase ? item.persentase + '%' : '-' }}</td>
-            <td class="px-6 py-4 text-center">
-              <button @click="openEdit(item)" class="text-gray-400 hover:text-primary mx-1"><PencilIcon class="w-5 h-5 inline" /></button>
-              <button @click="deleteItem(item)" class="text-gray-400 hover:text-red-600 mx-1"><TrashIcon class="w-5 h-5 inline" /></button>
-            </td>
-          </tr>
-          <tr v-if="!items.data.length">
-            <td colspan="5" class="px-6 py-12 text-center text-gray-500">Tidak ada data</td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="overflow-x-auto" tabindex="0">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 text-gray-600 text-xs uppercase">
+            <tr>
+              <th class="px-6 py-3 text-left">Nama</th>
+              <th class="px-6 py-3 text-left">Kategori</th>
+              <th class="px-6 py-3 text-left">Nisab</th>
+              <th class="px-6 py-3 text-left">Persentase</th>
+              <th class="px-6 py-3 text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y">
+            <tr v-for="item in items.data" :key="item.id" class="hover:bg-gray-50">
+              <td class="px-6 py-4">{{ item.nama }}</td>
+              <td class="px-6 py-4">
+                <span class="px-2 py-1 text-xs rounded-full"
+                      :class="{
+                        'bg-green-100 text-green-800': item.kategori === 'zakat',
+                        'bg-blue-100 text-blue-800': item.kategori === 'infaq',
+                        'bg-yellow-100 text-yellow-800': item.kategori === 'sedekah',
+                        'bg-purple-100 text-purple-800': item.kategori === 'wakaf'
+                      }">
+                  {{ item.kategori }}
+                </span>
+              </td>
+              <td class="px-6 py-4">{{ item.nisab ? 'Rp ' + Number(item.nisab).toLocaleString() : '-' }}</td>
+              <td class="px-6 py-4">{{ item.persentase ? item.persentase + '%' : '-' }}</td>
+              <td class="px-6 py-4 text-center">
+                <button @click="openEdit(item)" class="text-gray-400 hover:text-primary mx-1"><PencilIcon class="w-5 h-5 inline" /></button>
+                <button @click="deleteItem(item)" class="text-gray-400 hover:text-red-600 mx-1"><TrashIcon class="w-5 h-5 inline" /></button>
+              </td>
+            </tr>
+            <tr v-if="!items.data.length">
+              <td colspan="5" class="px-6 py-12 text-center text-gray-500">Tidak ada data</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <div class="px-6 py-4 border-t">
         <Pagination :links="items.links" />
       </div>

@@ -109,7 +109,7 @@ const statusBadge = (status) => {
     <Head title="Pengumuman" />
 
     <!-- Header -->
-    <div class="mb-6 flex justify-between items-center">
+    <div class="dashboard-header mb-6 flex justify-between items-center">
       <div>
         <h1 class="text-2xl font-bold text-gray-800">Pengumuman</h1>
         <p class="text-gray-500 text-sm">Kelola pengumuman untuk jamaah</p>
@@ -138,39 +138,41 @@ const statusBadge = (status) => {
 
     <!-- Table -->
     <div class="bg-white rounded-xl shadow-sm overflow-hidden">
-      <table class="w-full text-sm">
-        <thead class="bg-gray-50 text-gray-600 text-xs uppercase">
-          <tr>
-            <th class="px-6 py-3 text-left">Judul</th>
-            <th class="px-6 py-3 text-center">Tipe</th>
-            <th class="px-6 py-3 text-center">Status</th>
-            <th class="px-6 py-3 text-left">Dibuat Oleh</th>
-            <th class="px-6 py-3 text-center">Tanggal</th>
-            <th class="px-6 py-3 text-center">Aksi</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y">
-          <tr v-for="item in announcements.data" :key="item.id" class="hover:bg-gray-50">
-            <td class="px-6 py-4">
-              <div class="font-medium">{{ item.judul }}</div>
-              <div class="text-xs text-gray-500 truncate max-w-xs">{{ item.isi.substring(0, 80) }}...</div>
-            </td>
-            <td class="px-6 py-4 text-center" v-html="tipeBadge(item.tipe)"></td>
-            <td class="px-6 py-4 text-center" v-html="statusBadge(item.status)"></td>
-            <td class="px-6 py-4">{{ item.creator?.name || '-' }}</td>
-            <td class="px-6 py-4 text-center text-xs">
-              <div>{{ formatJakartaTimestamp(item.created_at, { dateOnly: true }) }}</div>
-            </td>
-            <td class="px-6 py-4 text-center">
-              <button @click="openEdit(item)" class="text-gray-400 hover:text-primary mx-1" title="Edit"><PencilIcon class="w-5 h-5 inline" /></button>
-              <button @click="deleteItem(item)" class="text-gray-400 hover:text-red-600 mx-1" title="Hapus"><TrashIcon class="w-5 h-5 inline" /></button>
-            </td>
-          </tr>
-          <tr v-if="!announcements.data.length">
-            <td colspan="6" class="px-6 py-12 text-center text-gray-500">Tidak ada data pengumuman</td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="overflow-x-auto" tabindex="0">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 text-gray-600 text-xs uppercase">
+            <tr>
+              <th class="px-6 py-3 text-left">Judul</th>
+              <th class="px-6 py-3 text-center">Tipe</th>
+              <th class="px-6 py-3 text-center">Status</th>
+              <th class="px-6 py-3 text-left">Dibuat Oleh</th>
+              <th class="px-6 py-3 text-center">Tanggal</th>
+              <th class="px-6 py-3 text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y">
+            <tr v-for="item in announcements.data" :key="item.id" class="hover:bg-gray-50">
+              <td class="px-6 py-4">
+                <div class="font-medium">{{ item.judul }}</div>
+                <div class="text-xs text-gray-500 truncate max-w-xs">{{ item.isi.substring(0, 80) }}...</div>
+              </td>
+              <td class="px-6 py-4 text-center" v-html="tipeBadge(item.tipe)"></td>
+              <td class="px-6 py-4 text-center" v-html="statusBadge(item.status)"></td>
+              <td class="px-6 py-4">{{ item.creator?.name || '-' }}</td>
+              <td class="px-6 py-4 text-center text-xs">
+                <div>{{ formatJakartaTimestamp(item.created_at, { dateOnly: true }) }}</div>
+              </td>
+              <td class="px-6 py-4 text-center">
+                <button @click="openEdit(item)" class="text-gray-400 hover:text-primary mx-1" title="Edit"><PencilIcon class="w-5 h-5 inline" /></button>
+                <button @click="deleteItem(item)" class="text-gray-400 hover:text-red-600 mx-1" title="Hapus"><TrashIcon class="w-5 h-5 inline" /></button>
+              </td>
+            </tr>
+            <tr v-if="!announcements.data.length">
+              <td colspan="6" class="px-6 py-12 text-center text-gray-500">Tidak ada data pengumuman</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <div class="px-6 py-4 border-t">
         <Pagination :links="announcements.links" />
       </div>

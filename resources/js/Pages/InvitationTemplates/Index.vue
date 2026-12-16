@@ -2,7 +2,7 @@
     <AdminLayout title="Template Undangan">
         <div class="space-y-6">
             <!-- Header -->
-            <div class="flex justify-between items-center">
+            <div class="dashboard-header flex justify-between items-center">
                 <h1 class="text-2xl font-bold text-gray-900">Kelola Template Undangan</h1>
                 <button @click="resetForm(); showModal = true" class="btn-primary">
                     <i class="fas fa-plus mr-2"></i>Tambah Template Baru
@@ -39,64 +39,66 @@
 
             <!-- Table -->
             <div class="bg-white rounded-lg shadow overflow-hidden">
-                <table class="min-w-full divide-y divide-gray-200">
-                    <thead class="bg-gray-50">
-                        <tr>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nama Template</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Kategori</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Warna Tema</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Preview</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody class="bg-white divide-y divide-gray-200">
-                        <tr v-for="tpl in filteredTemplates" :key="tpl.id">
-                            <td class="px-6 py-4">
-                                <div class="font-medium text-gray-900">{{ tpl.nama }}</div>
-                                <div class="text-sm text-gray-500 truncate max-w-xs">{{ tpl.deskripsi }}</div>
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                <span class="px-2 py-1 text-xs rounded-full bg-purple-100 text-purple-800">
-                                    {{ categoryLabels[tpl.kategori] || tpl.kategori }}
-                                </span>
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                <div v-if="tpl.warna_tema" class="flex items-center gap-2">
-                                    <div class="w-6 h-6 rounded border" :style="{ backgroundColor: tpl.warna_tema }"></div>
-                                    <span class="text-sm text-gray-600">{{ tpl.warna_tema }}</span>
-                                </div>
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                <img v-if="tpl.preview_image" :src="`/storage/${tpl.preview_image}`" :alt="tpl.nama" 
-                                     class="h-16 w-24 object-cover rounded border"/>
-                                <span v-else class="text-gray-400 text-sm">Tidak ada preview</span>
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                <span :class="getStatusClass(tpl.is_active)" class="px-2 py-1 text-xs rounded-full">
-                                    {{ tpl.is_active ? 'Aktif' : 'Nonaktif' }}
-                                </span>
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
-                                <button @click="toggleActive(tpl)" :title="tpl.is_active ? 'Nonaktifkan' : 'Aktifkan'"
-                                        class="text-blue-600 hover:text-blue-900">
-                                    <i :class="tpl.is_active ? 'fas fa-toggle-on' : 'fas fa-toggle-off'"></i>
-                                </button>
-                                <button @click="editTemplate(tpl)" class="text-yellow-600 hover:text-yellow-900" title="Edit">
-                                    <i class="fas fa-edit"></i>
-                                </button>
-                                <button @click="deleteTemplate(tpl.id)" class="text-red-600 hover:text-red-900" title="Hapus">
-                                    <i class="fas fa-trash"></i>
-                                </button>
-                            </td>
-                        </tr>
-                        <tr v-if="filteredTemplates.length === 0">
-                            <td colspan="6" class="px-6 py-8 text-center text-gray-500">
-                                Tidak ada template yang ditemukan
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+                <div class="overflow-x-auto" tabindex="0">
+                  <table class="min-w-full divide-y divide-gray-200">
+                      <thead class="bg-gray-50">
+                          <tr>
+                              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nama Template</th>
+                              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Kategori</th>
+                              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Warna Tema</th>
+                              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Preview</th>
+                              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Aksi</th>
+                          </tr>
+                      </thead>
+                      <tbody class="bg-white divide-y divide-gray-200">
+                          <tr v-for="tpl in filteredTemplates" :key="tpl.id">
+                              <td class="px-6 py-4">
+                                  <div class="font-medium text-gray-900">{{ tpl.nama }}</div>
+                                  <div class="text-sm text-gray-500 truncate max-w-xs">{{ tpl.deskripsi }}</div>
+                              </td>
+                              <td class="px-6 py-4 whitespace-nowrap">
+                                  <span class="px-2 py-1 text-xs rounded-full bg-purple-100 text-purple-800">
+                                      {{ categoryLabels[tpl.kategori] || tpl.kategori }}
+                                  </span>
+                              </td>
+                              <td class="px-6 py-4 whitespace-nowrap">
+                                  <div v-if="tpl.warna_tema" class="flex items-center gap-2">
+                                      <div class="w-6 h-6 rounded border" :style="{ backgroundColor: tpl.warna_tema }"></div>
+                                      <span class="text-sm text-gray-600">{{ tpl.warna_tema }}</span>
+                                  </div>
+                              </td>
+                              <td class="px-6 py-4 whitespace-nowrap">
+                                  <img v-if="tpl.preview_image" :src="`/storage/${tpl.preview_image}`" :alt="tpl.nama"
+                                       class="h-16 w-24 object-cover rounded border"/>
+                                  <span v-else class="text-gray-400 text-sm">Tidak ada preview</span>
+                              </td>
+                              <td class="px-6 py-4 whitespace-nowrap">
+                                  <span :class="getStatusClass(tpl.is_active)" class="px-2 py-1 text-xs rounded-full">
+                                      {{ tpl.is_active ? 'Aktif' : 'Nonaktif' }}
+                                  </span>
+                              </td>
+                              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
+                                  <button @click="toggleActive(tpl)" :title="tpl.is_active ? 'Nonaktifkan' : 'Aktifkan'"
+                                          class="text-blue-600 hover:text-blue-900">
+                                      <i :class="tpl.is_active ? 'fas fa-toggle-on' : 'fas fa-toggle-off'"></i>
+                                  </button>
+                                  <button @click="editTemplate(tpl)" class="text-yellow-600 hover:text-yellow-900" title="Edit">
+                                      <i class="fas fa-edit"></i>
+                                  </button>
+                                  <button @click="deleteTemplate(tpl.id)" class="text-red-600 hover:text-red-900" title="Hapus">
+                                      <i class="fas fa-trash"></i>
+                                  </button>
+                              </td>
+                          </tr>
+                          <tr v-if="filteredTemplates.length === 0">
+                              <td colspan="6" class="px-6 py-8 text-center text-gray-500">
+                                  Tidak ada template yang ditemukan
+                              </td>
+                          </tr>
+                      </tbody>
+                  </table>
+                </div>
             </div>
 
             <!-- Modal Form -->

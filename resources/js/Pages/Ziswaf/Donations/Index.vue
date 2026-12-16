@@ -114,7 +114,7 @@ const ziswafLabel = (category) => {
     <Head title="ZISWAF - Donasi" />
 
     <!-- Header -->
-    <div class="mb-6 flex justify-between items-center">
+    <div class="dashboard-header mb-6 flex justify-between items-center">
       <div class="flex items-center gap-4">
         <Link :href="route('dashboard')" class="text-gray-500 hover:text-primary transition flex items-center gap-1">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -155,41 +155,43 @@ const ziswafLabel = (category) => {
 
     <!-- Table -->
     <div class="bg-white rounded-xl shadow-sm overflow-hidden">
-      <table class="w-full text-sm">
-        <thead class="bg-gray-50 text-gray-600 text-xs uppercase">
-          <tr>
-            <th class="px-6 py-3 text-left">No. Donasi</th>
-            <th class="px-6 py-3 text-left">Donatur</th>
-            <th class="px-6 py-3 text-left">Jenis</th>
-            <th class="px-6 py-3 text-right">Jumlah</th>
-            <th class="px-6 py-3 text-center">Metode</th>
-            <th class="px-6 py-3 text-center">Kas Box</th>
-            <th class="px-6 py-3 text-center">Tanggal</th>
-            <th class="px-6 py-3 text-center">Aksi</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y">
-          <tr v-for="item in donations.data" :key="item.id" class="hover:bg-gray-50">
-            <td class="px-6 py-4 font-mono text-xs">{{ item.no_donasi }}</td>
-            <td class="px-6 py-4">
-              <div class="font-medium">{{ item.is_anonymous ? 'Anonim' : (item.nama_donatur || '-') }}</div>
-              <div class="text-xs text-gray-500">{{ item.no_hp_donatur || '-' }}</div>
-            </td>
-            <td class="px-6 py-4">{{ ziswafLabel(item.category) }}</td>
-            <td class="px-6 py-4 text-right font-medium">{{ formatCurrency(item.jumlah) }}</td>
-            <td class="px-6 py-4 text-center" v-html="metodeBadge(item.metode)"></td>
-            <td class="px-6 py-4 text-center text-xs">{{ item.cashbox?.nama || '-' }}</td>
-            <td class="px-6 py-4 text-center text-xs">{{ formatCalendarDate(item.tanggal) }}</td>
-            <td class="px-6 py-4 text-center">
-              <button @click="openEdit(item)" class="text-gray-400 hover:text-primary mx-1" title="Edit"><PencilIcon class="w-5 h-5 inline" /></button>
-              <button @click="deleteItem(item)" class="text-gray-400 hover:text-red-600 mx-1" title="Hapus"><TrashIcon class="w-5 h-5 inline" /></button>
-            </td>
-          </tr>
-          <tr v-if="!donations.data.length">
-            <td colspan="8" class="px-6 py-12 text-center text-gray-500">Tidak ada data donasi</td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="overflow-x-auto" tabindex="0">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 text-gray-600 text-xs uppercase">
+            <tr>
+              <th class="px-6 py-3 text-left">No. Donasi</th>
+              <th class="px-6 py-3 text-left">Donatur</th>
+              <th class="px-6 py-3 text-left">Jenis</th>
+              <th class="px-6 py-3 text-right">Jumlah</th>
+              <th class="px-6 py-3 text-center">Metode</th>
+              <th class="px-6 py-3 text-center">Kas Box</th>
+              <th class="px-6 py-3 text-center">Tanggal</th>
+              <th class="px-6 py-3 text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y">
+            <tr v-for="item in donations.data" :key="item.id" class="hover:bg-gray-50">
+              <td class="px-6 py-4 font-mono text-xs">{{ item.no_donasi }}</td>
+              <td class="px-6 py-4">
+                <div class="font-medium">{{ item.is_anonymous ? 'Anonim' : (item.nama_donatur || '-') }}</div>
+                <div class="text-xs text-gray-500">{{ item.no_hp_donatur || '-' }}</div>
+              </td>
+              <td class="px-6 py-4">{{ ziswafLabel(item.category) }}</td>
+              <td class="px-6 py-4 text-right font-medium">{{ formatCurrency(item.jumlah) }}</td>
+              <td class="px-6 py-4 text-center" v-html="metodeBadge(item.metode)"></td>
+              <td class="px-6 py-4 text-center text-xs">{{ item.cashbox?.nama || '-' }}</td>
+              <td class="px-6 py-4 text-center text-xs">{{ formatCalendarDate(item.tanggal) }}</td>
+              <td class="px-6 py-4 text-center">
+                <button @click="openEdit(item)" class="text-gray-400 hover:text-primary mx-1" title="Edit"><PencilIcon class="w-5 h-5 inline" /></button>
+                <button @click="deleteItem(item)" class="text-gray-400 hover:text-red-600 mx-1" title="Hapus"><TrashIcon class="w-5 h-5 inline" /></button>
+              </td>
+            </tr>
+            <tr v-if="!donations.data.length">
+              <td colspan="8" class="px-6 py-12 text-center text-gray-500">Tidak ada data donasi</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <div class="px-6 py-4 border-t">
         <Pagination :links="donations.links" />
       </div>

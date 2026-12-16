@@ -2,7 +2,7 @@
     <AdminLayout title="Mustahik ZISWAF">
         <div class="space-y-6">
             <!-- Header -->
-            <div class="flex justify-between items-center">
+            <div class="dashboard-header flex justify-between items-center">
                 <div class="flex items-center gap-4">
                     <a :href="route('ziswaf.donations.index')" class="text-gray-500 hover:text-primary transition flex items-center gap-1">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -59,40 +59,42 @@
 
             <!-- Table -->
             <div class="bg-white rounded-lg shadow overflow-hidden">
-                <table class="min-w-full divide-y divide-gray-200">
-                    <thead class="bg-gray-50">
-                        <tr>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nama</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Kategori (Asnaf)</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Alamat</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">No. HP</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody class="bg-white divide-y divide-gray-200">
-                        <tr v-for="mustahiq in mustahiqs.data" :key="mustahiq.id">
-                            <td class="px-6 py-4 whitespace-nowrap">{{ mustahiq.nama }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                <span class="px-2 py-1 text-xs rounded-full capitalize bg-blue-100 text-blue-800">
-                                    {{ mustahiq.kategori.replace('_', ' ') }}
-                                </span>
-                            </td>
-                            <td class="px-6 py-4 text-sm text-gray-500">{{ mustahiq.alamat }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap">{{ mustahiq.no_hp || '-' }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                <span :class="mustahiq.status === 'aktif' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'"
-                                      class="px-2 py-1 text-xs rounded-full">
-                                    {{ mustahiq.status === 'aktif' ? 'Aktif' : 'Nonaktif' }}
-                                </span>
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                <button @click="editMustahiq(mustahiq)" class="text-blue-600 hover:text-blue-900 mr-3">Edit</button>
-                                <button @click="deleteMustahiq(mustahiq.id)" class="text-red-600 hover:text-red-900">Hapus</button>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+                <div class="overflow-x-auto" tabindex="0">
+                  <table class="min-w-full divide-y divide-gray-200">
+                      <thead class="bg-gray-50">
+                          <tr>
+                              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nama</th>
+                              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Kategori (Asnaf)</th>
+                              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Alamat</th>
+                              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">No. HP</th>
+                              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Aksi</th>
+                          </tr>
+                      </thead>
+                      <tbody class="bg-white divide-y divide-gray-200">
+                          <tr v-for="mustahiq in mustahiqs.data" :key="mustahiq.id">
+                              <td class="px-6 py-4 whitespace-nowrap">{{ mustahiq.nama }}</td>
+                              <td class="px-6 py-4 whitespace-nowrap">
+                                  <span class="px-2 py-1 text-xs rounded-full capitalize bg-blue-100 text-blue-800">
+                                      {{ mustahiq.kategori.replace('_', ' ') }}
+                                  </span>
+                              </td>
+                              <td class="px-6 py-4 text-sm text-gray-500">{{ mustahiq.alamat }}</td>
+                              <td class="px-6 py-4 whitespace-nowrap">{{ mustahiq.no_hp || '-' }}</td>
+                              <td class="px-6 py-4 whitespace-nowrap">
+                                  <span :class="mustahiq.status === 'aktif' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'"
+                                        class="px-2 py-1 text-xs rounded-full">
+                                      {{ mustahiq.status === 'aktif' ? 'Aktif' : 'Nonaktif' }}
+                                  </span>
+                              </td>
+                              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                  <button @click="editMustahiq(mustahiq)" class="text-blue-600 hover:text-blue-900 mr-3">Edit</button>
+                                  <button @click="deleteMustahiq(mustahiq.id)" class="text-red-600 hover:text-red-900">Hapus</button>
+                              </td>
+                          </tr>
+                      </tbody>
+                  </table>
+                </div>
             </div>
 
             <!-- Pagination -->

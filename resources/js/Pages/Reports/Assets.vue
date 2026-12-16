@@ -33,7 +33,7 @@ const printReport = () => {
   <AdminLayout>
     <Head title="Laporan Aset" />
 
-    <div class="mb-6 flex justify-between items-center">
+    <div class="dashboard-header mb-6 flex justify-between items-center">
       <div>
         <h1 class="text-2xl font-bold text-gray-800">Laporan Aset & Inventaris</h1>
         <p class="text-gray-500 text-sm">Nilai buku dan kondisi aset masjid</p>
@@ -131,44 +131,46 @@ const printReport = () => {
 
     <!-- Assets Table -->
     <div class="bg-white rounded-xl shadow-sm overflow-hidden">
-      <table class="w-full text-sm">
-        <thead class="bg-gray-50 text-gray-600 text-xs uppercase">
-          <tr>
-            <th class="px-4 py-3 text-left">Kode</th>
-            <th class="px-4 py-3 text-left">Nama Aset</th>
-            <th class="px-4 py-3 text-left">Kategori</th>
-            <th class="px-4 py-3 text-left">Lokasi</th>
-            <th class="px-4 py-3 text-center">Kondisi</th>
-            <th class="px-4 py-3 text-right">Nilai Buku</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y">
-          <tr v-for="asset in assets.data" :key="asset.id" class="hover:bg-gray-50">
-            <td class="px-4 py-3 font-mono text-xs">{{ asset.kode_aset }}</td>
-            <td class="px-4 py-3 font-medium">{{ asset.nama }}</td>
-            <td class="px-4 py-3">
-              <span class="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded capitalize">{{ asset.category?.nama || '-' }}</span>
-            </td>
-            <td class="px-4 py-3">{{ asset.lokasi || '-' }}</td>
-            <td class="px-4 py-3 text-center">
-              <span :class="{
-                'bg-green-100 text-green-800': asset.kondisi === 'baik',
-                'bg-yellow-100 text-yellow-800': asset.kondisi === 'rusak_ringan',
-                'bg-red-100 text-red-800': asset.kondisi === 'rusak_berat'
-              }" class="px-2 py-1 text-xs rounded capitalize">
-                {{ asset.kondisi.replace('_', ' ') }}
-              </span>
-            </td>
-            <td class="px-4 py-3 text-right font-semibold">Rp {{ (asset.nilai_sisa || 0).toLocaleString('id-ID') }}</td>
-          </tr>
-          <tr v-if="!assets.data || assets.data.length === 0">
-            <td colspan="6" class="px-4 py-12 text-center text-gray-500">
-              <BuildingLibraryIcon class="w-12 h-12 mx-auto mb-3 text-gray-300" />
-              <p>Tidak ada data aset</p>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="overflow-x-auto" tabindex="0">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 text-gray-600 text-xs uppercase">
+            <tr>
+              <th class="px-4 py-3 text-left">Kode</th>
+              <th class="px-4 py-3 text-left">Nama Aset</th>
+              <th class="px-4 py-3 text-left">Kategori</th>
+              <th class="px-4 py-3 text-left">Lokasi</th>
+              <th class="px-4 py-3 text-center">Kondisi</th>
+              <th class="px-4 py-3 text-right">Nilai Buku</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y">
+            <tr v-for="asset in assets.data" :key="asset.id" class="hover:bg-gray-50">
+              <td class="px-4 py-3 font-mono text-xs">{{ asset.kode_aset }}</td>
+              <td class="px-4 py-3 font-medium">{{ asset.nama }}</td>
+              <td class="px-4 py-3">
+                <span class="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded capitalize">{{ asset.category?.nama || '-' }}</span>
+              </td>
+              <td class="px-4 py-3">{{ asset.lokasi || '-' }}</td>
+              <td class="px-4 py-3 text-center">
+                <span :class="{
+                  'bg-green-100 text-green-800': asset.kondisi === 'baik',
+                  'bg-yellow-100 text-yellow-800': asset.kondisi === 'rusak_ringan',
+                  'bg-red-100 text-red-800': asset.kondisi === 'rusak_berat'
+                }" class="px-2 py-1 text-xs rounded capitalize">
+                  {{ asset.kondisi.replace('_', ' ') }}
+                </span>
+              </td>
+              <td class="px-4 py-3 text-right font-semibold">Rp {{ (asset.nilai_sisa || 0).toLocaleString('id-ID') }}</td>
+            </tr>
+            <tr v-if="!assets.data || assets.data.length === 0">
+              <td colspan="6" class="px-4 py-12 text-center text-gray-500">
+                <BuildingLibraryIcon class="w-12 h-12 mx-auto mb-3 text-gray-300" />
+                <p>Tidak ada data aset</p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <div class="px-4 py-3 border-t">
         <Pagination :links="assets.links" />
       </div>

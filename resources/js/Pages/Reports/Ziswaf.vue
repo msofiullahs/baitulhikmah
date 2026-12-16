@@ -35,7 +35,7 @@ const printReport = () => {
   <AdminLayout>
     <Head title="Laporan ZISWAF" />
 
-    <div class="mb-6 flex justify-between items-center">
+    <div class="dashboard-header mb-6 flex justify-between items-center">
       <div>
         <h1 class="text-2xl font-bold text-gray-800">Laporan ZISWAF</h1>
         <p class="text-gray-500 text-sm">Zakat, Infaq, Sedekah, dan Wakaf</p>
@@ -110,49 +110,51 @@ const printReport = () => {
 
     <!-- Donations Table -->
     <div class="bg-white rounded-xl shadow-sm overflow-hidden">
-      <table class="w-full text-sm">
-        <thead class="bg-gray-50 text-gray-600 text-xs uppercase">
-          <tr>
-            <th class="px-4 py-3 text-left">Tanggal</th>
-            <th class="px-4 py-3 text-left">Jenis</th>
-            <th class="px-4 py-3 text-left">Donatur</th>
-            <th class="px-4 py-3 text-left">Metode</th>
-            <th class="px-4 py-3 text-right">Jumlah</th>
-            <th class="px-4 py-3 text-center">Keterangan</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y">
-          <tr v-for="donation in donations.data" :key="donation.id" class="hover:bg-gray-50">
-            <td class="px-4 py-3">{{ formatCalendarDate(donation.tanggal) }}</td>
-            <td class="px-4 py-3">
-              <span :class="{
-                'bg-green-100 text-green-800': donation.category?.kategori === 'zakat',
-                'bg-purple-100 text-purple-800': donation.category?.kategori === 'infaq',
-                'bg-pink-100 text-pink-800': donation.category?.kategori === 'sedekah',
-                'bg-indigo-100 text-indigo-800': donation.category?.kategori === 'wakaf'
-              }" class="px-2 py-1 text-xs rounded capitalize">
-                {{ donation.category?.nama || '-' }}
-              </span>
-            </td>
-            <td class="px-4 py-3">
-              <div v-if="donation.is_anonymous" class="text-gray-400 italic">Anonim</div>
-              <div v-else>
-                <div class="font-medium">{{ donation.nama_donatur || '-' }}</div>
-                <div class="text-xs text-gray-500">{{ donation.no_hp_donatur || '-' }}</div>
-              </div>
-            </td>
-            <td class="px-4 py-3 capitalize">{{ donation.metode || 'tunai' }}</td>
-            <td class="px-4 py-3 text-right font-semibold text-green-600">+ Rp {{ (donation.jumlah || 0).toLocaleString('id-ID') }}</td>
-            <td class="px-4 py-3 text-center text-sm">{{ donation.catatan || '-' }}</td>
-          </tr>
-          <tr v-if="!donations.data || donations.data.length === 0">
-            <td colspan="6" class="px-4 py-12 text-center text-gray-500">
-              <GiftIcon class="w-12 h-12 mx-auto mb-3 text-gray-300" />
-              <p>Tidak ada data donasi</p>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="overflow-x-auto" tabindex="0">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 text-gray-600 text-xs uppercase">
+            <tr>
+              <th class="px-4 py-3 text-left">Tanggal</th>
+              <th class="px-4 py-3 text-left">Jenis</th>
+              <th class="px-4 py-3 text-left">Donatur</th>
+              <th class="px-4 py-3 text-left">Metode</th>
+              <th class="px-4 py-3 text-right">Jumlah</th>
+              <th class="px-4 py-3 text-center">Keterangan</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y">
+            <tr v-for="donation in donations.data" :key="donation.id" class="hover:bg-gray-50">
+              <td class="px-4 py-3">{{ formatCalendarDate(donation.tanggal) }}</td>
+              <td class="px-4 py-3">
+                <span :class="{
+                  'bg-green-100 text-green-800': donation.category?.kategori === 'zakat',
+                  'bg-purple-100 text-purple-800': donation.category?.kategori === 'infaq',
+                  'bg-pink-100 text-pink-800': donation.category?.kategori === 'sedekah',
+                  'bg-indigo-100 text-indigo-800': donation.category?.kategori === 'wakaf'
+                }" class="px-2 py-1 text-xs rounded capitalize">
+                  {{ donation.category?.nama || '-' }}
+                </span>
+              </td>
+              <td class="px-4 py-3">
+                <div v-if="donation.is_anonymous" class="text-gray-400 italic">Anonim</div>
+                <div v-else>
+                  <div class="font-medium">{{ donation.nama_donatur || '-' }}</div>
+                  <div class="text-xs text-gray-500">{{ donation.no_hp_donatur || '-' }}</div>
+                </div>
+              </td>
+              <td class="px-4 py-3 capitalize">{{ donation.metode || 'tunai' }}</td>
+              <td class="px-4 py-3 text-right font-semibold text-green-600">+ Rp {{ (donation.jumlah || 0).toLocaleString('id-ID') }}</td>
+              <td class="px-4 py-3 text-center text-sm">{{ donation.catatan || '-' }}</td>
+            </tr>
+            <tr v-if="!donations.data || donations.data.length === 0">
+              <td colspan="6" class="px-4 py-12 text-center text-gray-500">
+                <GiftIcon class="w-12 h-12 mx-auto mb-3 text-gray-300" />
+                <p>Tidak ada data donasi</p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <div class="px-4 py-3 border-t">
         <Pagination :links="donations.links" />
       </div>

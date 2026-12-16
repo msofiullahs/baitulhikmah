@@ -101,7 +101,7 @@ const statusBadge = (isActive) => {
     <Head title="Manajemen Pengguna" />
 
     <!-- Header -->
-    <div class="mb-6 flex justify-between items-center">
+    <div class="dashboard-header mb-6 flex justify-between items-center">
       <div>
         <h1 class="text-2xl font-bold text-gray-800">Manajemen Pengguna</h1>
         <p class="text-gray-500 text-sm">Kelola user, role, dan permissions</p>
@@ -128,50 +128,52 @@ const statusBadge = (isActive) => {
 
     <!-- Table -->
     <div class="bg-white rounded-xl shadow-sm overflow-hidden">
-      <table class="w-full text-sm">
-        <thead class="bg-gray-50 text-gray-600 text-xs uppercase">
-          <tr>
-            <th class="px-6 py-3 text-left">User</th>
-            <th class="px-6 py-3 text-left">Username</th>
-            <th class="px-6 py-3 text-left">Role</th>
-            <th class="px-6 py-3 text-center">Status</th>
-            <th class="px-6 py-3 text-center">Login Terakhir</th>
-            <th class="px-6 py-3 text-center">Aksi</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y">
-          <tr v-for="user in users.data" :key="user.id" class="hover:bg-gray-50">
-            <td class="px-6 py-4">
-              <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-primary-light text-white flex items-center justify-center font-bold">
-                  {{ user.name.charAt(0).toUpperCase() }}
+      <div class="overflow-x-auto" tabindex="0">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 text-gray-600 text-xs uppercase">
+            <tr>
+              <th class="px-6 py-3 text-left">User</th>
+              <th class="px-6 py-3 text-left">Username</th>
+              <th class="px-6 py-3 text-left">Role</th>
+              <th class="px-6 py-3 text-center">Status</th>
+              <th class="px-6 py-3 text-center">Login Terakhir</th>
+              <th class="px-6 py-3 text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y">
+            <tr v-for="user in users.data" :key="user.id" class="hover:bg-gray-50">
+              <td class="px-6 py-4">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-full bg-primary-light text-white flex items-center justify-center font-bold">
+                    {{ user.name.charAt(0).toUpperCase() }}
+                  </div>
+                  <div>
+                    <div class="font-medium">{{ user.name }}</div>
+                    <div class="text-xs text-gray-500">{{ user.email || '-' }}</div>
+                  </div>
                 </div>
-                <div>
-                  <div class="font-medium">{{ user.name }}</div>
-                  <div class="text-xs text-gray-500">{{ user.email || '-' }}</div>
-                </div>
-              </div>
-            </td>
-            <td class="px-6 py-4 font-mono text-xs">{{ user.username }}</td>
-            <td class="px-6 py-4">
-              <span v-if="!user.roles.length" class="text-gray-400">-</span>
-              <span v-for="role in user.roles" :key="role.id" class="inline-block rounded-full bg-blue-100 px-2 py-1 text-xs font-medium text-blue-800">{{ role.display_name || role.name }}</span>
-            </td>
-            <td class="px-6 py-4 text-center" v-html="statusBadge(user.is_active)"></td>
-            <td class="px-6 py-4 text-center text-xs">
-              <div v-if="user.last_login_at">{{ formatJakartaTimestamp(user.last_login_at) }}</div>
-              <div v-else class="text-gray-400">Belum tercatat</div>
-            </td>
-            <td class="px-6 py-4 text-center">
-              <button @click="openEdit(user)" class="text-gray-400 hover:text-primary mx-1" title="Edit"><PencilIcon class="w-5 h-5 inline" /></button>
-              <button @click="deleteItem(user)" class="text-gray-400 hover:text-red-600 mx-1" title="Hapus"><TrashIcon class="w-5 h-5 inline" /></button>
-            </td>
-          </tr>
-          <tr v-if="!users.data.length">
-            <td colspan="6" class="px-6 py-12 text-center text-gray-500">Tidak ada data user</td>
-          </tr>
-        </tbody>
-      </table>
+              </td>
+              <td class="px-6 py-4 font-mono text-xs">{{ user.username }}</td>
+              <td class="px-6 py-4">
+                <span v-if="!user.roles.length" class="text-gray-400">-</span>
+                <span v-for="role in user.roles" :key="role.id" class="inline-block rounded-full bg-blue-100 px-2 py-1 text-xs font-medium text-blue-800">{{ role.display_name || role.name }}</span>
+              </td>
+              <td class="px-6 py-4 text-center" v-html="statusBadge(user.is_active)"></td>
+              <td class="px-6 py-4 text-center text-xs">
+                <div v-if="user.last_login_at">{{ formatJakartaTimestamp(user.last_login_at) }}</div>
+                <div v-else class="text-gray-400">Belum tercatat</div>
+              </td>
+              <td class="px-6 py-4 text-center">
+                <button @click="openEdit(user)" class="text-gray-400 hover:text-primary mx-1" title="Edit"><PencilIcon class="w-5 h-5 inline" /></button>
+                <button @click="deleteItem(user)" class="text-gray-400 hover:text-red-600 mx-1" title="Hapus"><TrashIcon class="w-5 h-5 inline" /></button>
+              </td>
+            </tr>
+            <tr v-if="!users.data.length">
+              <td colspan="6" class="px-6 py-12 text-center text-gray-500">Tidak ada data user</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <div class="px-6 py-4 border-t">
         <Pagination :links="users.links" />
       </div>

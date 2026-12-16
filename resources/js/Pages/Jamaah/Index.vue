@@ -104,7 +104,7 @@ const searchJamaah = () => {
   <AdminLayout>
     <Head title="Data Jamaah" />
 
-    <div class="mb-6 flex justify-between items-center">
+    <div class="dashboard-header mb-6 flex justify-between items-center">
       <div>
         <h1 class="text-2xl font-bold text-gray-800">Data Jamaah</h1>
         <p class="text-gray-500 text-sm">Kelola data jamaah masjid</p>
@@ -135,81 +135,83 @@ const searchJamaah = () => {
 
     <!-- Table -->
     <div class="bg-white rounded-xl shadow-sm overflow-hidden">
-      <table class="w-full text-sm">
-        <thead class="bg-gray-50 text-gray-600 text-xs uppercase">
-          <tr>
-            <th class="px-6 py-3 text-left">Nama</th>
-            <th class="px-6 py-3 text-left">Kontak</th>
-            <th class="px-6 py-3 text-left">Alamat</th>
-            <th class="px-6 py-3 text-center">Kategori</th>
-            <th class="px-6 py-3 text-center">Status</th>
-            <th class="px-6 py-3 text-center">Aksi</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y">
-          <tr v-for="item in jamaahs.data" :key="item.id" class="hover:bg-gray-50">
-            <td class="px-6 py-4">
-              <div class="flex items-center gap-3">
-                <div v-if="item.foto" class="w-10 h-10 rounded-full overflow-hidden bg-gray-200">
-                  <img :src="`/storage/${item.foto}`" :alt="item.nama" class="w-full h-full object-cover">
+      <div class="overflow-x-auto" tabindex="0">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 text-gray-600 text-xs uppercase">
+            <tr>
+              <th class="px-6 py-3 text-left">Nama</th>
+              <th class="px-6 py-3 text-left">Kontak</th>
+              <th class="px-6 py-3 text-left">Alamat</th>
+              <th class="px-6 py-3 text-center">Kategori</th>
+              <th class="px-6 py-3 text-center">Status</th>
+              <th class="px-6 py-3 text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y">
+            <tr v-for="item in jamaahs.data" :key="item.id" class="hover:bg-gray-50">
+              <td class="px-6 py-4">
+                <div class="flex items-center gap-3">
+                  <div v-if="item.foto" class="w-10 h-10 rounded-full overflow-hidden bg-gray-200">
+                    <img :src="`/storage/${item.foto}`" :alt="item.nama" class="w-full h-full object-cover">
+                  </div>
+                  <div v-else class="w-10 h-10 rounded-full bg-primary-light flex items-center justify-center text-white font-semibold">
+                    {{ item.nama.charAt(0).toUpperCase() }}
+                  </div>
+                  <div>
+                    <div class="font-medium text-gray-900">{{ item.nama }}</div>
+                    <div class="text-xs text-gray-500">{{ item.jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan' }}</div>
+                  </div>
                 </div>
-                <div v-else class="w-10 h-10 rounded-full bg-primary-light flex items-center justify-center text-white font-semibold">
-                  {{ item.nama.charAt(0).toUpperCase() }}
+              </td>
+              <td class="px-6 py-4">
+                <div class="flex items-center gap-2 text-gray-600">
+                  <PhoneIcon class="w-4 h-4" />
+                  <span>{{ item.no_hp || '-' }}</span>
                 </div>
-                <div>
-                  <div class="font-medium text-gray-900">{{ item.nama }}</div>
-                  <div class="text-xs text-gray-500">{{ item.jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan' }}</div>
+                <div class="text-xs text-gray-500 mt-1">{{ item.email || '-' }}</div>
+              </td>
+              <td class="px-6 py-4">
+                <div class="flex items-center gap-2 text-gray-600">
+                  <MapPinIcon class="w-4 h-4" />
+                  <span class="truncate max-w-xs">{{ item.alamat || '-' }}</span>
                 </div>
-              </div>
-            </td>
-            <td class="px-6 py-4">
-              <div class="flex items-center gap-2 text-gray-600">
-                <PhoneIcon class="w-4 h-4" />
-                <span>{{ item.no_hp || '-' }}</span>
-              </div>
-              <div class="text-xs text-gray-500 mt-1">{{ item.email || '-' }}</div>
-            </td>
-            <td class="px-6 py-4">
-              <div class="flex items-center gap-2 text-gray-600">
-                <MapPinIcon class="w-4 h-4" />
-                <span class="truncate max-w-xs">{{ item.alamat || '-' }}</span>
-              </div>
-            </td>
-            <td class="px-6 py-4 text-center">
-              <div class="flex flex-wrap gap-1 justify-center">
-                <span v-for="cat in item.categories" :key="cat.id" class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">
-                  {{ cat.nama }}
+              </td>
+              <td class="px-6 py-4 text-center">
+                <div class="flex flex-wrap gap-1 justify-center">
+                  <span v-for="cat in item.categories" :key="cat.id" class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">
+                    {{ cat.nama }}
+                  </span>
+                  <span v-if="!item.categories || item.categories.length === 0" class="text-gray-400">-</span>
+                </div>
+              </td>
+              <td class="px-6 py-4 text-center">
+                <span :class="{
+                  'bg-green-100 text-green-800': item.status === 'aktif',
+                  'bg-yellow-100 text-yellow-800': item.status === 'pindah',
+                  'bg-gray-100 text-gray-800': item.status === 'meninggal',
+                  'bg-red-100 text-red-800': item.status === 'nonaktif'
+                }" class="px-2 py-1 text-xs rounded-full font-medium">
+                  {{ item.status }}
                 </span>
-                <span v-if="!item.categories || item.categories.length === 0" class="text-gray-400">-</span>
-              </div>
-            </td>
-            <td class="px-6 py-4 text-center">
-              <span :class="{
-                'bg-green-100 text-green-800': item.status === 'aktif',
-                'bg-yellow-100 text-yellow-800': item.status === 'pindah',
-                'bg-gray-100 text-gray-800': item.status === 'meninggal',
-                'bg-red-100 text-red-800': item.status === 'nonaktif'
-              }" class="px-2 py-1 text-xs rounded-full font-medium">
-                {{ item.status }}
-              </span>
-            </td>
-            <td class="px-6 py-4 text-center">
-              <button @click="openEditModal(item)" class="text-gray-400 hover:text-primary mx-1" title="Edit">
-                <PencilIcon class="w-5 h-5 inline" />
-              </button>
-              <button @click="deleteItem(item)" class="text-gray-400 hover:text-red-600 mx-1" title="Hapus">
-                <TrashIcon class="w-5 h-5 inline" />
-              </button>
-            </td>
-          </tr>
-          <tr v-if="!jamaahs.data || jamaahs.data.length === 0">
-            <td colspan="6" class="px-6 py-12 text-center text-gray-500">
-              <UserIcon class="w-12 h-12 mx-auto mb-3 text-gray-300" />
-              <p>Tidak ada data jamaah</p>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+              </td>
+              <td class="px-6 py-4 text-center">
+                <button @click="openEditModal(item)" class="text-gray-400 hover:text-primary mx-1" title="Edit">
+                  <PencilIcon class="w-5 h-5 inline" />
+                </button>
+                <button @click="deleteItem(item)" class="text-gray-400 hover:text-red-600 mx-1" title="Hapus">
+                  <TrashIcon class="w-5 h-5 inline" />
+                </button>
+              </td>
+            </tr>
+            <tr v-if="!jamaahs.data || jamaahs.data.length === 0">
+              <td colspan="6" class="px-6 py-12 text-center text-gray-500">
+                <UserIcon class="w-12 h-12 mx-auto mb-3 text-gray-300" />
+                <p>Tidak ada data jamaah</p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <div class="px-6 py-4 border-t">
         <Pagination :links="jamaahs.links" />
       </div>

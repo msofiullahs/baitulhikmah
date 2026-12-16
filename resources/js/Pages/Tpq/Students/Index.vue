@@ -107,7 +107,7 @@ const statusBadge = (status) => {
     <Head title="TPQ - Santri" />
 
     <!-- Header -->
-    <div class="mb-6 flex justify-between items-center">
+    <div class="dashboard-header mb-6 flex justify-between items-center">
       <div>
         <h1 class="text-2xl font-bold text-gray-800">Data Santri TPQ</h1>
         <p class="text-gray-500 text-sm">Kelola data santri, kelas, dan pembayaran SPP</p>
@@ -130,44 +130,46 @@ const statusBadge = (status) => {
 
     <!-- Table -->
     <div class="bg-white rounded-xl shadow-sm overflow-hidden">
-      <table class="w-full text-sm">
-        <thead class="bg-gray-50 text-gray-600 text-xs uppercase">
-          <tr>
-            <th class="px-6 py-3 text-left">NIS</th>
-            <th class="px-6 py-3 text-left">Nama Santri</th>
-            <th class="px-6 py-3 text-center">L/P</th>
-            <th class="px-6 py-3 text-left">Nama Orang Tua</th>
-            <th class="px-6 py-3 text-left">No. HP</th>
-            <th class="px-6 py-3 text-center">Kelas</th>
-            <th class="px-6 py-3 text-center">Status</th>
-            <th class="px-6 py-3 text-center">Aksi</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y">
-          <tr v-for="item in students.data" :key="item.id" class="hover:bg-gray-50">
-            <td class="px-6 py-4 font-mono text-xs">{{ item.nis }}</td>
-            <td class="px-6 py-4">
-              <div class="font-medium">{{ item.nama }}</div>
-              <div class="text-xs text-gray-500">{{ item.alamat || '-' }}</div>
-            </td>
-            <td class="px-6 py-4 text-center" v-html="genderBadge(item.jenis_kelamin)"></td>
-            <td class="px-6 py-4">{{ item.nama_ortu }}</td>
-            <td class="px-6 py-4">{{ item.no_hp_ortu }}</td>
-            <td class="px-6 py-4 text-center text-xs">
-              <span v-if="item.classes?.length">{{ item.classes.map(c => c.nama).join(', ') }}</span>
-              <span v-else class="text-gray-400">-</span>
-            </td>
-            <td class="px-6 py-4 text-center" v-html="statusBadge(item.status || 'aktif')"></td>
-            <td class="px-6 py-4 text-center">
-              <button @click="openEdit(item)" class="text-gray-400 hover:text-primary mx-1" title="Edit"><PencilIcon class="w-5 h-5 inline" /></button>
-              <button @click="deleteItem(item)" class="text-gray-400 hover:text-red-600 mx-1" title="Hapus"><TrashIcon class="w-5 h-5 inline" /></button>
-            </td>
-          </tr>
-          <tr v-if="!students.data.length">
-            <td colspan="8" class="px-6 py-12 text-center text-gray-500">Tidak ada data santri</td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="overflow-x-auto" tabindex="0">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 text-gray-600 text-xs uppercase">
+            <tr>
+              <th class="px-6 py-3 text-left">NIS</th>
+              <th class="px-6 py-3 text-left">Nama Santri</th>
+              <th class="px-6 py-3 text-center">L/P</th>
+              <th class="px-6 py-3 text-left">Nama Orang Tua</th>
+              <th class="px-6 py-3 text-left">No. HP</th>
+              <th class="px-6 py-3 text-center">Kelas</th>
+              <th class="px-6 py-3 text-center">Status</th>
+              <th class="px-6 py-3 text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y">
+            <tr v-for="item in students.data" :key="item.id" class="hover:bg-gray-50">
+              <td class="px-6 py-4 font-mono text-xs">{{ item.nis }}</td>
+              <td class="px-6 py-4">
+                <div class="font-medium">{{ item.nama }}</div>
+                <div class="text-xs text-gray-500">{{ item.alamat || '-' }}</div>
+              </td>
+              <td class="px-6 py-4 text-center" v-html="genderBadge(item.jenis_kelamin)"></td>
+              <td class="px-6 py-4">{{ item.nama_ortu }}</td>
+              <td class="px-6 py-4">{{ item.no_hp_ortu }}</td>
+              <td class="px-6 py-4 text-center text-xs">
+                <span v-if="item.classes?.length">{{ item.classes.map(c => c.nama).join(', ') }}</span>
+                <span v-else class="text-gray-400">-</span>
+              </td>
+              <td class="px-6 py-4 text-center" v-html="statusBadge(item.status || 'aktif')"></td>
+              <td class="px-6 py-4 text-center">
+                <button @click="openEdit(item)" class="text-gray-400 hover:text-primary mx-1" title="Edit"><PencilIcon class="w-5 h-5 inline" /></button>
+                <button @click="deleteItem(item)" class="text-gray-400 hover:text-red-600 mx-1" title="Hapus"><TrashIcon class="w-5 h-5 inline" /></button>
+              </td>
+            </tr>
+            <tr v-if="!students.data.length">
+              <td colspan="8" class="px-6 py-12 text-center text-gray-500">Tidak ada data santri</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <div class="px-6 py-4 border-t">
         <Pagination :links="students.links" />
       </div>

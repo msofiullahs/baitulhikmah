@@ -158,7 +158,7 @@ function remove(entry) {
       <JumatBerkahReport :friday="friday" :current-friday="currentFriday" :weeks="weeks" :summary="summary" :meals="meals" route-name="jumat-berkah.index" />
 
       <section class="rounded-xl border border-gray-200 bg-white p-4 sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="dashboard-header flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 id="weekly-entries-title" class="text-lg font-bold">Catatan minggu terpilih</h2>
             <p class="text-sm text-gray-600">Jumat, {{ weekLabel }}</p>

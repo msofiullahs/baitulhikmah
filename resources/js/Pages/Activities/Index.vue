@@ -120,7 +120,7 @@ const applyFilter = () => {
   <AdminLayout>
     <Head title="Kegiatan" />
 
-    <div class="mb-6 flex justify-between items-center">
+    <div class="dashboard-header mb-6 flex justify-between items-center">
       <div>
         <h1 class="text-2xl font-bold text-gray-800">Manajemen Kegiatan</h1>
         <p class="text-gray-500 text-sm">Kelola kegiatan dan acara masjid</p>

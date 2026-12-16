@@ -62,7 +62,7 @@ const resetForm = () => {
   <AdminLayout>
     <Head title="Kas Box" />
 
-    <div class="mb-6 flex justify-between items-center">
+    <div class="dashboard-header mb-6 flex justify-between items-center">
       <div>
         <h1 class="text-2xl font-bold text-gray-800">Kas Box</h1>
         <p class="text-gray-500 text-sm">Manajemen kas box untuk pengelolaan keuangan</p>
@@ -84,34 +84,36 @@ const resetForm = () => {
 
     <!-- Table -->
     <div class="bg-white rounded-xl shadow-sm overflow-hidden">
-      <table class="w-full text-sm">
-        <thead class="bg-gray-50 text-gray-600 text-xs uppercase">
-          <tr>
-            <th class="px-6 py-3 text-left">Nama</th>
-            <th class="px-6 py-3 text-left">Kode</th>
-            <th class="px-6 py-3 text-right">Saldo Awal</th>
-            <th class="px-6 py-3 text-center">Status</th>
-            <th class="px-6 py-3 text-center">Aksi</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y">
-          <tr v-for="item in items.data" :key="item.id" class="hover:bg-gray-50">
-            <td class="px-6 py-4">{{ item.nama }}</td>
-            <td class="px-6 py-4">{{ item.kode || '-' }}</td>
-            <td class="px-6 py-4 text-right">Rp {{ (item.saldo_awal || 0).toLocaleString('id-ID') }}</td>
-            <td class="px-6 py-4 text-center">
-              <span :class="item.is_active ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'" class="px-2 py-1 rounded-full text-xs font-medium">{{ item.is_active ? 'Aktif' : 'Nonaktif' }}</span>
-            </td>
-            <td class="px-6 py-4 text-center">
-              <button @click="openEdit(item)" class="text-gray-400 hover:text-primary mx-1"><PencilIcon class="w-5 h-5 inline" /></button>
-              <button @click="deleteItem(item)" class="text-gray-400 hover:text-red-600 mx-1"><TrashIcon class="w-5 h-5 inline" /></button>
-            </td>
-          </tr>
-          <tr v-if="!items.data.length">
-            <td colspan="5" class="px-6 py-12 text-center text-gray-500">Tidak ada data</td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="overflow-x-auto" tabindex="0">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 text-gray-600 text-xs uppercase">
+            <tr>
+              <th class="px-6 py-3 text-left">Nama</th>
+              <th class="px-6 py-3 text-left">Kode</th>
+              <th class="px-6 py-3 text-right">Saldo Awal</th>
+              <th class="px-6 py-3 text-center">Status</th>
+              <th class="px-6 py-3 text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y">
+            <tr v-for="item in items.data" :key="item.id" class="hover:bg-gray-50">
+              <td class="px-6 py-4">{{ item.nama }}</td>
+              <td class="px-6 py-4">{{ item.kode || '-' }}</td>
+              <td class="px-6 py-4 text-right">Rp {{ (item.saldo_awal || 0).toLocaleString('id-ID') }}</td>
+              <td class="px-6 py-4 text-center">
+                <span :class="item.is_active ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'" class="px-2 py-1 rounded-full text-xs font-medium">{{ item.is_active ? 'Aktif' : 'Nonaktif' }}</span>
+              </td>
+              <td class="px-6 py-4 text-center">
+                <button @click="openEdit(item)" class="text-gray-400 hover:text-primary mx-1"><PencilIcon class="w-5 h-5 inline" /></button>
+                <button @click="deleteItem(item)" class="text-gray-400 hover:text-red-600 mx-1"><TrashIcon class="w-5 h-5 inline" /></button>
+              </td>
+            </tr>
+            <tr v-if="!items.data.length">
+              <td colspan="5" class="px-6 py-12 text-center text-gray-500">Tidak ada data</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <div class="px-6 py-4 border-t">
         <Pagination :links="items.links" />
       </div>

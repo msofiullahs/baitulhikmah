@@ -19,7 +19,7 @@ const props = defineProps({
         </span>
       </div>
 
-      <div class="flex gap-1">
+      <div class="flex flex-wrap gap-1">
         <template v-for="(link, index) in links" :key="index">
           <span
             v-if="link.url === null"

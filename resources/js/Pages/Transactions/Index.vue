@@ -107,7 +107,7 @@ const filteredCategories = computed(() => {
   <AdminLayout>
     <Head title="Arus Kas" />
 
-    <div class="mb-6 flex justify-between items-center">
+    <div class="dashboard-header mb-6 flex justify-between items-center">
       <div>
         <h1 class="text-2xl font-bold text-gray-800">Manajemen Arus Kas</h1>
         <p class="text-gray-500 text-sm">Pencatatan pemasukan dan pengeluaran</p>

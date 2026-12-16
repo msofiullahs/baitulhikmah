@@ -37,7 +37,7 @@ const printReport = () => {
   <AdminLayout>
     <Head title="Laporan Kegiatan" />
 
-    <div class="mb-6 flex justify-between items-center">
+    <div class="dashboard-header mb-6 flex justify-between items-center">
       <div>
         <h1 class="text-2xl font-bold text-gray-800">Laporan Kegiatan</h1>
         <p class="text-gray-500 text-sm">Analisis aktivitas dan event masjid</p>
@@ -143,49 +143,51 @@ const printReport = () => {
 
     <!-- Activities Table -->
     <div class="bg-white rounded-xl shadow-sm overflow-hidden">
-      <table class="w-full text-sm">
-        <thead class="bg-gray-50 text-gray-600 text-xs uppercase">
-          <tr>
-            <th class="px-4 py-3 text-left">Nama Kegiatan</th>
-            <th class="px-4 py-3 text-left">Kategori</th>
-            <th class="px-4 py-3 text-left">Tanggal</th>
-            <th class="px-4 py-3 text-left">Penanggung Jawab</th>
-            <th class="px-4 py-3 text-right">Anggaran</th>
-            <th class="px-4 py-3 text-center">Status</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y">
-          <tr v-for="activity in activities.data" :key="activity.id" class="hover:bg-gray-50">
-            <td class="px-4 py-3 font-medium">{{ activity.nama }}</td>
-            <td class="px-4 py-3">
-              <span class="px-2 py-1 bg-purple-100 text-purple-800 text-xs rounded capitalize">{{ activity.kategori }}</span>
-            </td>
-            <td class="px-4 py-3">
-              <div class="text-sm">{{ formatCalendarDate(activity.tanggal_mulai) }}</div>
-              <div v-if="activity.tanggal_selesai" class="text-xs text-gray-500">s/d {{ formatCalendarDate(activity.tanggal_selesai) }}</div>
-            </td>
-            <td class="px-4 py-3">{{ activity.penanggung_jawab || '-' }}</td>
-            <td class="px-4 py-3 text-right font-semibold">Rp {{ (activity.anggaran || 0).toLocaleString('id-ID') }}</td>
-            <td class="px-4 py-3 text-center">
-              <span :class="{
-                'bg-gray-100 text-gray-800': activity.status === 'draft',
-                'bg-blue-100 text-blue-800': activity.status === 'dijadwalkan',
-                'bg-green-100 text-green-800': activity.status === 'berlangsung',
-                'bg-purple-100 text-purple-800': activity.status === 'selesai',
-                'bg-red-100 text-red-800': activity.status === 'dibatalkan'
-              }" class="px-2 py-1 text-xs rounded capitalize">
-                {{ activity.status }}
-              </span>
-            </td>
-          </tr>
-          <tr v-if="!activities.data || activities.data.length === 0">
-            <td colspan="6" class="px-4 py-12 text-center text-gray-500">
-              <CalendarDaysIcon class="w-12 h-12 mx-auto mb-3 text-gray-300" />
-              <p>Tidak ada data kegiatan</p>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="overflow-x-auto" tabindex="0">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 text-gray-600 text-xs uppercase">
+            <tr>
+              <th class="px-4 py-3 text-left">Nama Kegiatan</th>
+              <th class="px-4 py-3 text-left">Kategori</th>
+              <th class="px-4 py-3 text-left">Tanggal</th>
+              <th class="px-4 py-3 text-left">Penanggung Jawab</th>
+              <th class="px-4 py-3 text-right">Anggaran</th>
+              <th class="px-4 py-3 text-center">Status</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y">
+            <tr v-for="activity in activities.data" :key="activity.id" class="hover:bg-gray-50">
+              <td class="px-4 py-3 font-medium">{{ activity.nama }}</td>
+              <td class="px-4 py-3">
+                <span class="px-2 py-1 bg-purple-100 text-purple-800 text-xs rounded capitalize">{{ activity.kategori }}</span>
+              </td>
+              <td class="px-4 py-3">
+                <div class="text-sm">{{ formatCalendarDate(activity.tanggal_mulai) }}</div>
+                <div v-if="activity.tanggal_selesai" class="text-xs text-gray-500">s/d {{ formatCalendarDate(activity.tanggal_selesai) }}</div>
+              </td>
+              <td class="px-4 py-3">{{ activity.penanggung_jawab || '-' }}</td>
+              <td class="px-4 py-3 text-right font-semibold">Rp {{ (activity.anggaran || 0).toLocaleString('id-ID') }}</td>
+              <td class="px-4 py-3 text-center">
+                <span :class="{
+                  'bg-gray-100 text-gray-800': activity.status === 'draft',
+                  'bg-blue-100 text-blue-800': activity.status === 'dijadwalkan',
+                  'bg-green-100 text-green-800': activity.status === 'berlangsung',
+                  'bg-purple-100 text-purple-800': activity.status === 'selesai',
+                  'bg-red-100 text-red-800': activity.status === 'dibatalkan'
+                }" class="px-2 py-1 text-xs rounded capitalize">
+                  {{ activity.status }}
+                </span>
+              </td>
+            </tr>
+            <tr v-if="!activities.data || activities.data.length === 0">
+              <td colspan="6" class="px-4 py-12 text-center text-gray-500">
+                <CalendarDaysIcon class="w-12 h-12 mx-auto mb-3 text-gray-300" />
+                <p>Tidak ada data kegiatan</p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <div class="px-4 py-3 border-t">
         <Pagination :links="activities.links" />
       </div>

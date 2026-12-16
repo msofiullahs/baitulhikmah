@@ -122,7 +122,7 @@ const openScheduleModal = () => {
 
     <!-- Tab Content: Khatib -->
     <div v-show="activeTab === 'khatib'">
-      <div class="mb-6 flex justify-between items-center">
+      <div class="dashboard-header mb-6 flex justify-between items-center">
         <div>
           <h2 class="text-lg font-semibold text-gray-700">Data Khatib</h2>
           <p class="text-gray-500 text-sm">Kelola data khatib internal dan tamu</p>
@@ -145,37 +145,39 @@ const openScheduleModal = () => {
 
       <!-- Table -->
       <div class="bg-white rounded-xl shadow-sm overflow-hidden">
-        <table class="w-full text-sm">
-          <thead class="bg-gray-50 text-gray-600 text-xs uppercase">
-            <tr>
-              <th class="px-6 py-3 text-left">Nama</th>
-              <th class="px-6 py-3 text-left">Gelar</th>
-              <th class="px-6 py-3 text-left">Tipe</th>
-              <th class="px-6 py-3 text-left">Spesialisasi</th>
-              <th class="px-6 py-3 text-center">Aksi</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y">
-            <tr v-for="item in items.data" :key="item.id" class="hover:bg-gray-50">
-              <td class="px-6 py-4">{{ item.nama }}</td>
-              <td class="px-6 py-4">{{ item.gelar || '-' }}</td>
-              <td class="px-6 py-4">
-                <span :class="item.tipe === 'internal' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'" 
-                      class="px-2 py-1 text-xs rounded-full">
-                  {{ item.tipe }}
-                </span>
-              </td>
-              <td class="px-6 py-4">{{ item.spesialisasi || '-' }}</td>
-              <td class="px-6 py-4 text-center">
-                <button @click="openEdit(item)" class="text-gray-400 hover:text-primary mx-1"><PencilIcon class="w-5 h-5 inline" /></button>
-                <button @click="deleteKhatib(item)" class="text-gray-400 hover:text-red-600 mx-1"><TrashIcon class="w-5 h-5 inline" /></button>
-              </td>
-            </tr>
-            <tr v-if="!items.data.length">
-              <td colspan="5" class="px-6 py-12 text-center text-gray-500">Tidak ada data</td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="overflow-x-auto" tabindex="0">
+          <table class="w-full text-sm">
+            <thead class="bg-gray-50 text-gray-600 text-xs uppercase">
+              <tr>
+                <th class="px-6 py-3 text-left">Nama</th>
+                <th class="px-6 py-3 text-left">Gelar</th>
+                <th class="px-6 py-3 text-left">Tipe</th>
+                <th class="px-6 py-3 text-left">Spesialisasi</th>
+                <th class="px-6 py-3 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y">
+              <tr v-for="item in items.data" :key="item.id" class="hover:bg-gray-50">
+                <td class="px-6 py-4">{{ item.nama }}</td>
+                <td class="px-6 py-4">{{ item.gelar || '-' }}</td>
+                <td class="px-6 py-4">
+                  <span :class="item.tipe === 'internal' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'"
+                        class="px-2 py-1 text-xs rounded-full">
+                    {{ item.tipe }}
+                  </span>
+                </td>
+                <td class="px-6 py-4">{{ item.spesialisasi || '-' }}</td>
+                <td class="px-6 py-4 text-center">
+                  <button @click="openEdit(item)" class="text-gray-400 hover:text-primary mx-1"><PencilIcon class="w-5 h-5 inline" /></button>
+                  <button @click="deleteKhatib(item)" class="text-gray-400 hover:text-red-600 mx-1"><TrashIcon class="w-5 h-5 inline" /></button>
+                </td>
+              </tr>
+              <tr v-if="!items.data.length">
+                <td colspan="5" class="px-6 py-12 text-center text-gray-500">Tidak ada data</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
         <div class="px-6 py-4 border-t">
           <Pagination :links="items.links" />
         </div>
@@ -184,7 +186,7 @@ const openScheduleModal = () => {
 
     <!-- Tab Content: Schedule -->
     <div v-show="activeTab === 'schedule'">
-      <div class="mb-6 flex justify-between items-center">
+      <div class="dashboard-header mb-6 flex justify-between items-center">
         <div>
           <h2 class="text-lg font-semibold text-gray-700">Jadwal Shalat Jumat</h2>
           <p class="text-gray-500 text-sm">Atur jadwal khatib, imam, dan muadzin</p>
@@ -196,33 +198,35 @@ const openScheduleModal = () => {
 
       <!-- Table -->
       <div class="bg-white rounded-xl shadow-sm overflow-hidden">
-        <table class="w-full text-sm">
-          <thead class="bg-gray-50 text-gray-600 text-xs uppercase">
-            <tr>
-              <th class="px-6 py-3 text-left">Tanggal</th>
-              <th class="px-6 py-3 text-left">Khatib</th>
-              <th class="px-6 py-3 text-left">Imam</th>
-              <th class="px-6 py-3 text-left">Muadzin</th>
-              <th class="px-6 py-3 text-left">Tema</th>
-              <th class="px-6 py-3 text-center">Aksi</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y">
-            <tr v-for="item in schedules.data" :key="item.id" class="hover:bg-gray-50">
-              <td class="px-6 py-4">{{ formatCalendarDate(item.tanggal_jumat, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) }}</td>
-              <td class="px-6 py-4">{{ item.khatib?.nama || '-' }}</td>
-              <td class="px-6 py-4">{{ item.imam?.nama || '-' }}</td>
-              <td class="px-6 py-4">{{ item.muadzin?.nama || '-' }}</td>
-              <td class="px-6 py-4">{{ item.tema || '-' }}</td>
-              <td class="px-6 py-4 text-center">
-                <button @click="deleteSchedule(item)" class="text-gray-400 hover:text-red-600 mx-1"><TrashIcon class="w-5 h-5 inline" /></button>
-              </td>
-            </tr>
-            <tr v-if="!schedules.data.length">
-              <td colspan="6" class="px-6 py-12 text-center text-gray-500">Belum ada jadwal</td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="overflow-x-auto" tabindex="0">
+          <table class="w-full text-sm">
+            <thead class="bg-gray-50 text-gray-600 text-xs uppercase">
+              <tr>
+                <th class="px-6 py-3 text-left">Tanggal</th>
+                <th class="px-6 py-3 text-left">Khatib</th>
+                <th class="px-6 py-3 text-left">Imam</th>
+                <th class="px-6 py-3 text-left">Muadzin</th>
+                <th class="px-6 py-3 text-left">Tema</th>
+                <th class="px-6 py-3 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y">
+              <tr v-for="item in schedules.data" :key="item.id" class="hover:bg-gray-50">
+                <td class="px-6 py-4">{{ formatCalendarDate(item.tanggal_jumat, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) }}</td>
+                <td class="px-6 py-4">{{ item.khatib?.nama || '-' }}</td>
+                <td class="px-6 py-4">{{ item.imam?.nama || '-' }}</td>
+                <td class="px-6 py-4">{{ item.muadzin?.nama || '-' }}</td>
+                <td class="px-6 py-4">{{ item.tema || '-' }}</td>
+                <td class="px-6 py-4 text-center">
+                  <button @click="deleteSchedule(item)" class="text-gray-400 hover:text-red-600 mx-1"><TrashIcon class="w-5 h-5 inline" /></button>
+                </td>
+              </tr>
+              <tr v-if="!schedules.data.length">
+                <td colspan="6" class="px-6 py-12 text-center text-gray-500">Belum ada jadwal</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
         <div class="px-6 py-4 border-t">
           <Pagination :links="schedules.links" />
         </div>

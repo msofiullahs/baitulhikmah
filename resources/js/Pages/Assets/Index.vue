@@ -115,7 +115,7 @@ const kondisiBadge = (kondisi) => {
     <Head title="Inventaris & Aset" />
 
     <!-- Header -->
-    <div class="mb-6 flex justify-between items-center">
+    <div class="dashboard-header mb-6 flex justify-between items-center">
       <div>
         <h1 class="text-2xl font-bold text-gray-800">Inventaris & Aset</h1>
         <p class="text-gray-500 text-sm">Kelola aset dan inventaris masjid dengan QR code</p>
@@ -159,42 +159,44 @@ const kondisiBadge = (kondisi) => {
 
     <!-- Table -->
     <div class="bg-white rounded-xl shadow-sm overflow-hidden">
-      <table class="w-full text-sm">
-        <thead class="bg-gray-50 text-gray-600 text-xs uppercase">
-          <tr>
-            <th class="px-6 py-3 text-left">Kode</th>
-            <th class="px-6 py-3 text-left">Nama Aset</th>
-            <th class="px-6 py-3 text-left">Kategori</th>
-            <th class="px-6 py-3 text-center">Jumlah</th>
-            <th class="px-6 py-3 text-right">Harga</th>
-            <th class="px-6 py-3 text-center">Kondisi</th>
-            <th class="px-6 py-3 text-left">Lokasi</th>
-            <th class="px-6 py-3 text-center">Aksi</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y">
-          <tr v-for="asset in assets.data" :key="asset.id" class="hover:bg-gray-50">
-            <td class="px-6 py-4 font-mono text-xs">{{ asset.kode_aset }}</td>
-            <td class="px-6 py-4">
-              <div class="font-medium">{{ asset.nama }}</div>
-              <div class="text-xs text-gray-500">{{ asset.merk }} {{ asset.model }}</div>
-            </td>
-            <td class="px-6 py-4">{{ asset.category?.nama || '-' }}</td>
-            <td class="px-6 py-4 text-center">{{ asset.jumlah }}</td>
-            <td class="px-6 py-4 text-right font-medium">{{ formatCurrency(asset.harga_perolehan) }}</td>
-            <td class="px-6 py-4 text-center" v-html="kondisiBadge(asset.kondisi)"></td>
-            <td class="px-6 py-4">{{ asset.lokasi }}</td>
-            <td class="px-6 py-4 text-center">
-              <button @click="openEdit(asset)" class="text-gray-400 hover:text-primary mx-1" title="Edit"><PencilIcon class="w-5 h-5 inline" /></button>
-              <a :href="route('assets.qr', asset.id)" target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:text-primary mx-1" title="QR Code"><QrCodeIcon class="w-5 h-5 inline" /></a>
-              <button @click="deleteItem(asset)" class="text-gray-400 hover:text-red-600 mx-1" title="Hapus"><TrashIcon class="w-5 h-5 inline" /></button>
-            </td>
-          </tr>
-          <tr v-if="!assets.data.length">
-            <td colspan="8" class="px-6 py-12 text-center text-gray-500">Tidak ada data aset</td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="overflow-x-auto" tabindex="0">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 text-gray-600 text-xs uppercase">
+            <tr>
+              <th class="px-6 py-3 text-left">Kode</th>
+              <th class="px-6 py-3 text-left">Nama Aset</th>
+              <th class="px-6 py-3 text-left">Kategori</th>
+              <th class="px-6 py-3 text-center">Jumlah</th>
+              <th class="px-6 py-3 text-right">Harga</th>
+              <th class="px-6 py-3 text-center">Kondisi</th>
+              <th class="px-6 py-3 text-left">Lokasi</th>
+              <th class="px-6 py-3 text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y">
+            <tr v-for="asset in assets.data" :key="asset.id" class="hover:bg-gray-50">
+              <td class="px-6 py-4 font-mono text-xs">{{ asset.kode_aset }}</td>
+              <td class="px-6 py-4">
+                <div class="font-medium">{{ asset.nama }}</div>
+                <div class="text-xs text-gray-500">{{ asset.merk }} {{ asset.model }}</div>
+              </td>
+              <td class="px-6 py-4">{{ asset.category?.nama || '-' }}</td>
+              <td class="px-6 py-4 text-center">{{ asset.jumlah }}</td>
+              <td class="px-6 py-4 text-right font-medium">{{ formatCurrency(asset.harga_perolehan) }}</td>
+              <td class="px-6 py-4 text-center" v-html="kondisiBadge(asset.kondisi)"></td>
+              <td class="px-6 py-4">{{ asset.lokasi }}</td>
+              <td class="px-6 py-4 text-center">
+                <button @click="openEdit(asset)" class="text-gray-400 hover:text-primary mx-1" title="Edit"><PencilIcon class="w-5 h-5 inline" /></button>
+                <a :href="route('assets.qr', asset.id)" target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:text-primary mx-1" title="QR Code"><QrCodeIcon class="w-5 h-5 inline" /></a>
+                <button @click="deleteItem(asset)" class="text-gray-400 hover:text-red-600 mx-1" title="Hapus"><TrashIcon class="w-5 h-5 inline" /></button>
+              </td>
+            </tr>
+            <tr v-if="!assets.data.length">
+              <td colspan="8" class="px-6 py-12 text-center text-gray-500">Tidak ada data aset</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <div class="px-6 py-4 border-t">
         <Pagination :links="assets.links" />
       </div>

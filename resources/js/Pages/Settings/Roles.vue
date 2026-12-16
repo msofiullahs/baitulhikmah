@@ -25,7 +25,7 @@
 
             <!-- Roles Tab -->
             <div v-if="activeTab === 'roles'" class="space-y-6">
-                <div class="flex justify-between items-center">
+                <div class="dashboard-header flex justify-between items-center">
                     <h2 class="text-lg font-bold">Daftar Roles</h2>
                     <button @click="showRoleModal = true" class="btn-primary">
                         <i class="fas fa-plus mr-2"></i>Tambah Role
@@ -94,7 +94,7 @@
 
             <!-- Permissions Tab -->
             <div v-if="activeTab === 'permissions'" class="space-y-6">
-                <div class="flex justify-between items-center">
+                <div class="dashboard-header flex justify-between items-center">
                     <h2 class="text-lg font-bold">Daftar Permissions</h2>
                     <button @click="showPermissionModal = true" class="btn-primary">
                         <i class="fas fa-plus mr-2"></i>Tambah Permission

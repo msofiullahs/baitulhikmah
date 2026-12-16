@@ -2,7 +2,7 @@
     <AdminLayout title="Undangan">
         <div class="space-y-6">
             <!-- Header -->
-            <div class="flex justify-between items-center">
+            <div class="dashboard-header flex justify-between items-center">
                 <h1 class="text-2xl font-bold text-gray-900">Kelola Undangan</h1>
                 <button @click="showModal = true" class="btn-primary">
                     <i class="fas fa-plus mr-2"></i>Buat Undangan Baru
@@ -54,54 +54,56 @@
 
             <!-- Table -->
             <div class="bg-white rounded-lg shadow overflow-hidden">
-                <table class="min-w-full divide-y divide-gray-200">
-                    <thead class="bg-gray-50">
-                        <tr>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">No. Undangan</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Judul Acara</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Template</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tanggal Acara</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Jumlah Penerima</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody class="bg-white divide-y divide-gray-200">
-                        <tr v-for="inv in filteredInvitations" :key="inv.id">
-                            <td class="px-6 py-4 whitespace-nowrap text-sm font-mono">{{ inv.no_undangan }}</td>
-                            <td class="px-6 py-4">{{ inv.judul_acara }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                <span class="px-2 py-1 text-xs rounded-full bg-purple-100 text-purple-800">
-                                    {{ inv.template }}
-                                </span>
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap">{{ formatJakartaAppointment(inv.tanggal_acara) }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap">{{ inv.jumlah_penerima || 0 }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                <span :class="getStatusClass(inv.status)" class="px-2 py-1 text-xs rounded-full">
-                                    {{ inv.status }}
-                                </span>
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
-                                <button @click="previewInvitation(inv)" class="text-blue-600 hover:text-blue-900" title="Preview">
-                                    <i class="fas fa-eye"></i>
-                                </button>
-                                <button @click="downloadPdf(inv)" class="text-green-600 hover:text-green-900" title="Download PDF">
-                                    <i class="fas fa-file-pdf"></i>
-                                </button>
-                                <button @click="sendWhatsapp(inv)" class="text-emerald-600 hover:text-emerald-900" title="Kirim WA">
-                                    <i class="fab fa-whatsapp"></i>
-                                </button>
-                                <button @click="editInvitation(inv)" class="text-yellow-600 hover:text-yellow-900" title="Edit">
-                                    <i class="fas fa-edit"></i>
-                                </button>
-                                <button @click="deleteInvitation(inv.id)" class="text-red-600 hover:text-red-900" title="Hapus">
-                                    <i class="fas fa-trash"></i>
-                                </button>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+                <div class="overflow-x-auto" tabindex="0">
+                  <table class="min-w-full divide-y divide-gray-200">
+                      <thead class="bg-gray-50">
+                          <tr>
+                              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">No. Undangan</th>
+                              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Judul Acara</th>
+                              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Template</th>
+                              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tanggal Acara</th>
+                              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Jumlah Penerima</th>
+                              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Aksi</th>
+                          </tr>
+                      </thead>
+                      <tbody class="bg-white divide-y divide-gray-200">
+                          <tr v-for="inv in filteredInvitations" :key="inv.id">
+                              <td class="px-6 py-4 whitespace-nowrap text-sm font-mono">{{ inv.no_undangan }}</td>
+                              <td class="px-6 py-4">{{ inv.judul_acara }}</td>
+                              <td class="px-6 py-4 whitespace-nowrap">
+                                  <span class="px-2 py-1 text-xs rounded-full bg-purple-100 text-purple-800">
+                                      {{ inv.template }}
+                                  </span>
+                              </td>
+                              <td class="px-6 py-4 whitespace-nowrap">{{ formatJakartaAppointment(inv.tanggal_acara) }}</td>
+                              <td class="px-6 py-4 whitespace-nowrap">{{ inv.jumlah_penerima || 0 }}</td>
+                              <td class="px-6 py-4 whitespace-nowrap">
+                                  <span :class="getStatusClass(inv.status)" class="px-2 py-1 text-xs rounded-full">
+                                      {{ inv.status }}
+                                  </span>
+                              </td>
+                              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
+                                  <button @click="previewInvitation(inv)" class="text-blue-600 hover:text-blue-900" title="Preview">
+                                      <i class="fas fa-eye"></i>
+                                  </button>
+                                  <button @click="downloadPdf(inv)" class="text-green-600 hover:text-green-900" title="Download PDF">
+                                      <i class="fas fa-file-pdf"></i>
+                                  </button>
+                                  <button @click="sendWhatsapp(inv)" class="text-emerald-600 hover:text-emerald-900" title="Kirim WA">
+                                      <i class="fab fa-whatsapp"></i>
+                                  </button>
+                                  <button @click="editInvitation(inv)" class="text-yellow-600 hover:text-yellow-900" title="Edit">
+                                      <i class="fas fa-edit"></i>
+                                  </button>
+                                  <button @click="deleteInvitation(inv.id)" class="text-red-600 hover:text-red-900" title="Hapus">
+                                      <i class="fas fa-trash"></i>
+                                  </button>
+                              </td>
+                          </tr>
+                      </tbody>
+                  </table>
+                </div>
             </div>
 
             <!-- Pagination -->
