@@ -126,7 +126,7 @@ function remove(photo) {
         </div>
         <div v-else>
           <label for="gallery-image" class="block font-medium text-gray-900">{{ editing ? 'Ganti foto (opsional)' : 'Foto' }}</label>
-          <UploadField id="gallery-image" v-model="form.image" accept="image/jpeg,image/png,image/webp"
+          <UploadField id="gallery-image" :max-mb="10" v-model="form.image" accept="image/jpeg,image/png,image/webp"
             :required="!editing" help-id="gallery-image-help" :error="form.errors.image" />
           <p id="gallery-image-help" class="mt-1 text-xs text-gray-600">JPG, PNG, atau WebP. Maksimal 10 MB dan 26 megapiksel. Foto dikompresi otomatis.</p>
         </div>

@@ -63,6 +63,7 @@ class AssetController extends Controller
             'harga_perolehan' => 'required|numeric|min:0',
             'kondisi' => 'required|in:baik,rusak_ringan,rusak_berat,dihapuskan',
             'lokasi' => 'required|string|max:255',
+            'deskripsi' => 'nullable|string|max:5000',
             'foto' => 'nullable|image|max:2048',
         ]);
 
@@ -121,6 +122,7 @@ class AssetController extends Controller
             'harga_perolehan' => 'required|numeric|min:0',
             'kondisi' => 'required|in:baik,rusak_ringan,rusak_berat,dihapuskan',
             'lokasi' => 'required|string|max:255',
+            'deskripsi' => 'nullable|string|max:5000',
             'foto' => 'nullable|image|max:2048',
         ]);
 

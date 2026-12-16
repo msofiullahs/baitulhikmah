@@ -33,6 +33,7 @@ const form = useForm({
   harga_perolehan: '',
   kondisi: 'baik',
   lokasi: '',
+  deskripsi: '',
   foto: null,
 });
 
@@ -49,6 +50,7 @@ const openEdit = (asset) => {
   form.harga_perolehan = asset.harga_perolehan;
   form.kondisi = asset.kondisi;
   form.lokasi = asset.lokasi;
+  form.deskripsi = asset.deskripsi ?? '';
   modalOpen.value = true;
 };
 
@@ -264,7 +266,15 @@ const kondisiBadge = (kondisi) => {
           <span v-if="form.errors.lokasi" class="text-red-500 text-xs">{{ form.errors.lokasi }}</span>
         </div>
 
-        <div v-if="!editMode">
+        <div>
+          <label for="asset-notes" class="block text-sm font-medium text-gray-700 mb-1">Catatan (opsional)</label>
+          <textarea id="asset-notes" v-model="form.deskripsi" rows="3" maxlength="5000"
+                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none"
+                    placeholder="Tambahkan catatan tentang aset ini"></textarea>
+          <span v-if="form.errors.deskripsi" class="text-red-500 text-xs">{{ form.errors.deskripsi }}</span>
+        </div>
+
+        <div>
           <label for="asset-photo" class="block text-sm font-medium text-gray-700 mb-1">Foto Aset</label>
           <UploadField id="asset-photo" v-model="form.foto" accept="image/*"
                        :saved-path="currentAsset?.foto" :error="form.errors.foto" />

@@ -79,6 +79,25 @@ class DashboardUploadsTest extends TestCase
         $this->assertSame('activities/previous.png', $activity->fresh()->poster);
     }
 
+    public function test_asset_notes_can_be_saved_updated_and_cleared(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $data = [
+            'category_id' => AssetCategory::create(['nama' => 'Peralatan'])->id,
+            'nama' => 'Mikrofon', 'jumlah' => 1, 'tanggal_perolehan' => '2026-11-29',
+            'harga_perolehan' => 100000, 'kondisi' => 'baik', 'lokasi' => 'Masjid',
+        ];
+        $notes = "Kabel cadangan\nDisimpan di lemari";
+        $this->post(route('assets.store'), $data + ['deskripsi' => $notes])->assertSessionHasNoErrors();
+        $asset = Asset::firstOrFail();
+        $this->assertSame($notes, $asset->deskripsi);
+
+        $this->put(route('assets.update', $asset), $data + ['deskripsi' => 'Sudah diperiksa'])->assertSessionHasNoErrors();
+        $this->assertSame('Sudah diperiksa', $asset->refresh()->deskripsi);
+        $this->put(route('assets.update', $asset), $data + ['deskripsi' => ''])->assertSessionHasNoErrors();
+        $this->assertNull($asset->refresh()->deskripsi);
+    }
+
     public function test_asset_photo_saves_and_qr_code_is_available(): void
     {
         $this->actingAs(User::factory()->create());
@@ -92,6 +111,18 @@ class DashboardUploadsTest extends TestCase
             ->assertRedirect(route('assets.index'))->assertSessionHasNoErrors();
         $asset = Asset::firstOrFail();
         $disk->assertExists($asset->foto);
+        $original = $asset->foto;
+        $this->post(route('assets.update', $asset), $data + [
+            '_method' => 'PUT', 'foto' => UploadedFile::fake()->image('camera.jpg'),
+        ])->assertRedirect(route('assets.index'))->assertSessionHasNoErrors();
+        $asset->refresh();
+        $disk->assertMissing($original);
+        $disk->assertExists($asset->foto);
+        $replacement = $asset->foto;
+        $this->put(route('assets.update', $asset), $data + ['foto' => null])->assertSessionHasNoErrors();
+        $this->assertSame($replacement, $asset->refresh()->foto);
+        $disk->assertExists($replacement);
+
         $response = $this->get(route('assets.qr', $asset))->assertOk()->assertHeader('Content-Type', 'image/png');
         $image = imagecreatefromstring($response->streamedContent());
         $this->assertGreaterThan(imagesx($image), imagesy($image));
