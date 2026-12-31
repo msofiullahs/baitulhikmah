@@ -48,11 +48,11 @@ class PublicHomeController extends Controller
                 ->values(),
 
             // Jadwal Khatib Jumat Berikutnya
-            'next_jumat' => JumahSchedule::with('khatib:id,nama')->select(['id', 'tanggal_jumat', 'khatib_id', 'tema', 'image'])
+            'next_jumat' => JumahSchedule::with('khatib:id,nama')
                 ->where('tanggal_jumat', '>=', $today)
                 ->where('status', 'terjadwal')
                 ->orderBy('tanggal_jumat')
-                ->first(),
+                ->first()?->setVisible(['id', 'tanggal_jumat', 'khatib_id', 'tema', 'image', 'khatib']),
 
             'finance_highlight' => [
                 'bulan' => $today->translatedFormat('F Y'),

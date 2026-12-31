@@ -8,7 +8,9 @@ use App\Models\JumahSchedule;
 use App\Models\Khatib;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -16,6 +18,25 @@ use Tests\TestCase;
 class ArticleAndFridayTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_partial_article_migration_can_resume_without_losing_data(): void
+    {
+        $category = ArticleCategory::create(['name' => 'Kitab']);
+        Schema::drop('articles');
+        Schema::table('article_categories', fn (Blueprint $table) => $table->dropUnique(['name']));
+        Schema::dropColumns('jumah_schedules', 'image');
+        $this->get('/')->assertOk();
+
+        $migration = require database_path('migrations/2026_12_31_000001_create_articles.php');
+        $migration->up();
+        $article = Article::create(['category_id' => $category->id, 'title' => 'Pengantar']);
+        $migration->up();
+
+        $this->assertTrue(Schema::hasColumn('jumah_schedules', 'image'));
+        $this->assertTrue(Schema::hasIndex('article_categories', ['name'], 'unique'));
+        $this->assertModelExists($category);
+        $this->assertModelExists($article);
+    }
 
     public function test_articles_require_permission_and_publish_downloadable_files(): void
     {
