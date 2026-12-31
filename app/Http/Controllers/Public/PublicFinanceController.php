@@ -119,8 +119,9 @@ class PublicFinanceController extends Controller
         [$year, $month] = $this->filters($request);
         $transactions = $this->publicTransactions($year, $month)
             ->with('category')
-            ->orderBy('tanggal')
-            ->orderBy('id')
+            ->orderByDesc('tanggal')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->get();
 
         $pemasukan = $transactions->where('jenis', 'pemasukan')->sum('jumlah');
@@ -139,9 +140,7 @@ class PublicFinanceController extends Controller
             'periode' => $month
                 ? Carbon::create($year, $month, 1)->locale('id')->translatedFormat('F Y')
                 : "Tahun {$year}",
-            'masjid' => config('app.name', 'Masjid Baitul Hikmah'),
-            'generated_at' => Carbon::now(config('app.business_timezone'))->locale('id')->translatedFormat('d F Y, H:i'),
-        ]);
+        ])->setPaper('a4', 'landscape');
 
         $filename = 'laporan_keuangan_' . ($month ? "{$year}_{$month}" : $year) . '.pdf';
 

@@ -91,7 +91,8 @@ class PublicScheduleController extends Controller
 
         return Inertia::render('Public/Schedule/Jumat', [
             'schedules' => $schedules->map(fn($s) => [
-                'tanggal' => $s->tanggal_jumat->translatedFormat('l, d F Y'),
+                'image' => $s->image,
+                'tanggal' => $s->tanggal_jumat->locale('id')->translatedFormat('l, d F Y'),
                 'tanggal_short' => $s->tanggal_jumat->translatedFormat('d M Y'),
                 'tema' => $s->tema,
                 'judul_khutbah' => $s->judul_khutbah,

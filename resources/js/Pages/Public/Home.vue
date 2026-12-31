@@ -229,30 +229,15 @@ const sholatTimes = [
       </div>
     </section>
 
-    <!-- Jadwal Khatib Jumat -->
-    <section v-if="next_jumat" class="max-w-7xl mx-auto px-4 py-16">
-      <div class="bg-gradient-to-r from-[#0d5c3e] to-[#1a7a52] rounded-2xl p-8 md:p-12 text-white">
-        <div class="flex items-center gap-2 mb-4">
-          <MegaphoneIcon class="w-6 h-6" />
-          <span class="text-sm font-semibold uppercase tracking-wider">Khatib Jumat Berikutnya</span>
+    <section v-if="next_jumat" class="mx-auto max-w-7xl px-4 py-6">
+      <Link :href="route('public.schedule.jumat')" class="flex items-center gap-4 rounded-xl border bg-white p-5 hover:border-emerald-700">
+        <img v-if="next_jumat.image" :src="'/storage/'+next_jumat.image" class="h-20 w-20 rounded-lg object-cover" alt="">
+        <div>
+          <h2 class="font-bold text-[#0d5c3e]">Jadwal Jumat · {{ new Date(next_jumat.tanggal_jumat+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}) }}</h2>
+          <p>Khatib {{ next_jumat.khatib?.nama }} <span v-if="next_jumat.tema">· {{ next_jumat.tema }}</span></p>
         </div>
-        <h2 class="text-3xl font-bold mb-2">{{ next_jumat.tanggal_jumat }}</h2>
-        <p class="text-xl opacity-90 mb-6">Tema: {{ next_jumat.tema || 'Belum ditentukan' }}</p>
-        <div class="grid md:grid-cols-3 gap-6 mt-8 pt-8 border-t border-white/20">
-          <div>
-            <p class="text-sm opacity-75">Khatib</p>
-            <p class="font-bold text-lg">{{ next_jumat.khatib?.nama || '-' }}</p>
-          </div>
-          <div>
-            <p class="text-sm opacity-75">Imam</p>
-            <p class="font-bold text-lg">{{ next_jumat.imam?.nama || '-' }}</p>
-          </div>
-          <div>
-            <p class="text-sm opacity-75">Muadzin</p>
-            <p class="font-bold text-lg">{{ next_jumat.muadzin?.nama || '-' }}</p>
-          </div>
-        </div>
-      </div>
+        <span class="ml-auto text-emerald-800">→</span>
+      </Link>
     </section>
 
     <!-- Pengumuman -->

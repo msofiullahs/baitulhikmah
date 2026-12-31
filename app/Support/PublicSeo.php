@@ -18,7 +18,8 @@ class PublicSeo
             'public.schedule.sholat' => ['Jadwal Sholat Sidoarjo', "Lihat waktu Subuh, Zuhur, Asar, Magrib, dan Isya untuk wilayah Sidoarjo di situs {$siteName}."],
             'public.schedule.pengajian' => ['Jadwal Pengajian', "Lihat jadwal pengajian dan kegiatan yang diselenggarakan di {$siteName}."],
             'public.schedule.jumat' => ['Jadwal Sholat Jumat', "Lihat jadwal dan petugas sholat Jumat di {$siteName}."],
-            'public.jumat-berkah' => ['Jumat Berkah', "Lihat laporan program Jumat Berkah di {$siteName}."],
+            'public.articles' => ['Artikel', "Baca artikel dan unduh materi dari {$siteName}."],
+            'public.articles.show' => [$request->route('article')->title, "Artikel dari {$siteName}."],
             'public.announcements' => ['Pengumuman', "Baca pengumuman terbaru dan informasi kegiatan dari {$siteName}."],
             'public.announcements.show' => [$announcement['judul'], "Baca pengumuman terbaru dari {$siteName}."],
             'public.gallery' => ['Galeri', "Lihat foto dan video kegiatan {$siteName}."],
@@ -30,7 +31,10 @@ class PublicSeo
             return null;
         }
 
-        $parameters = [];
+        $parameters = $request->route()->parameters();
+        if ($route === 'public.articles' && $request->filled('category')) {
+            $parameters['category'] = $request->integer('category');
+        }
         if ($announcement !== null) {
             $parameters['announcement'] = $announcement['id'];
             $body = html_entity_decode(strip_tags($announcement['isi'] ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8');

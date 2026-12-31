@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class JumahSchedule extends Model
 {
-    protected $fillable = ['tanggal_jumat', 'khatib_id', 'tema', 'judul_khutbah', 'imam_id', 'muadzin_id', 'status'];
+    protected $fillable = ['tanggal_jumat', 'khatib_id', 'tema', 'judul_khutbah', 'imam_id', 'muadzin_id', 'status', 'image'];
 
     protected $casts = ['tanggal_jumat' => 'date:Y-m-d'];
 

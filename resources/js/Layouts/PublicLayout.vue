@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { Bars3Icon, XMarkIcon, PhoneIcon, MapPinIcon, EnvelopeIcon, ArrowRightOnRectangleIcon } from '@heroicons/vue/24/outline';
+import ArticleMenu from '@/Components/ArticleMenu.vue';
 import PublicSocialLinks from '@/Components/PublicSocialLinks.vue';
 
 const logoSrc = '/assets/mbh-horizontal.png';
@@ -16,8 +17,8 @@ const navItems = [
   { name: 'Keuangan', href: 'public.finance' },
   { name: 'Inventaris', href: 'public.inventory' },
   { name: 'Jadwal Sholat', href: 'public.schedule.sholat' },
-  { name: 'Jumat Berkah', href: 'public.jumat-berkah' },
-  { name: 'Jadwal', href: 'public.schedule.pengajian' },
+  { name: 'Jadwal Jumat', href: 'public.schedule.jumat' },
+  { name: 'Pengajian', href: 'public.schedule.pengajian' },
   { name: 'Pengumuman', href: 'public.announcements' },
   { name: 'Galeri', href: 'public.gallery' },
   { name: 'Kontak', href: 'public.contact' },
@@ -76,6 +77,7 @@ const navItems = [
             >
               {{ item.name }}
             </Link>
+            <ArticleMenu />
           </div>
 
           <!-- Mobile Menu Button -->
@@ -93,7 +95,7 @@ const navItems = [
         </div>
 
         <!-- Mobile Menu -->
-        <div v-show="mobileMenuOpen" id="public-mobile-menu" class="xl:hidden py-4 border-t">
+        <div v-show="mobileMenuOpen" id="public-mobile-menu" class="max-h-[75vh] overflow-y-auto xl:hidden py-4 border-t">
           <Link
             v-for="item in navItems"
             :key="item.name"
@@ -103,6 +105,7 @@ const navItems = [
           >
             {{ item.name }}
           </Link>
+            <ArticleMenu />
         </div>
       </div>
     </nav>
@@ -125,6 +128,7 @@ const navItems = [
             <div>
               <h4 class="font-semibold mb-4">Menu</h4>
               <ul class="space-y-2 text-sm text-gray-300">
+                <li><Link :href="route('public.articles')">Artikel</Link></li>
                 <li v-for="item in navItems" :key="item.href"><Link :href="route(item.href)" class="hover:text-[#c9a96e] transition">{{ item.name }}</Link></li>
               </ul>
             </div>

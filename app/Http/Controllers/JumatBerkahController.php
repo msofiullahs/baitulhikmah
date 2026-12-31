@@ -15,15 +15,6 @@ use Symfony\Component\HttpFoundation\Response as DownloadResponse;
 
 class JumatBerkahController extends Controller
 {
-    public function publicReport(Request $request): Response
-    {
-        $friday = $this->selectedFriday($request);
-
-        $mealFriday = CarbonImmutable::parse($friday, config('app.business_timezone'))->subWeek()->toDateString();
-
-        return Inertia::render('Public/JumatBerkah', $this->report($friday, $mealFriday));
-    }
-
     public function index(Request $request): Response
     {
         $friday = $this->selectedFriday($request);

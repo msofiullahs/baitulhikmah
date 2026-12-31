@@ -1,9 +1,13 @@
 <?php
+
 namespace App\Http\Controllers;
 
-use App\Models\Khatib;
 use App\Models\JumahSchedule;
+use App\Models\Khatib;
+use App\Support\PublicUploads;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class JumahController extends Controller
@@ -28,6 +32,7 @@ class JumahController extends Controller
             'tipe' => 'required|in:internal,tamu',
         ]);
         Khatib::create($validated);
+
         return back()->with('success', 'Data khatib berhasil ditambahkan.');
     }
 
@@ -41,31 +46,39 @@ class JumahController extends Controller
             'tipe' => 'required|in:internal,tamu',
         ]);
         $khatib->update($validated);
+
         return back()->with('success', 'Data khatib berhasil diperbarui.');
     }
 
     public function destroyKhatib(Khatib $khatib)
     {
         $khatib->delete();
+
         return back()->with('success', 'Data khatib berhasil dihapus.');
     }
 
-    public function storeSchedule(Request $request)
+    public function storeSchedule(Request $request, ?JumahSchedule $schedule = null)
     {
         $validated = $request->validate([
-            'tanggal_jumat' => 'required|date|unique:jumah_schedules,tanggal_jumat',
+            'tanggal_jumat' => ['required', 'date', Rule::unique('jumah_schedules')->ignore($schedule?->id)],
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
             'khatib_id' => 'required|exists:khatibs,id',
             'imam_id' => 'nullable|exists:khatibs,id',
             'muadzin_id' => 'nullable|exists:khatibs,id',
             'tema' => 'nullable|string|max:255',
         ]);
-        JumahSchedule::create($validated);
-        return back()->with('success', 'Jadwal Jumat berhasil ditambahkan.');
+        PublicUploads::save($schedule ?? new JumahSchedule, $validated, ['image' => 'jumat']);
+
+        return back()->with('success', 'Jadwal Jumat berhasil disimpan.');
     }
 
     public function destroySchedule(JumahSchedule $schedule)
     {
         $schedule->delete();
+        if ($schedule->image) {
+            Storage::disk('public')->delete($schedule->image);
+        }
+
         return back()->with('success', 'Jadwal berhasil dihapus.');
     }
 }

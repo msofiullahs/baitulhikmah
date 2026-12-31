@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\ArticleController;
 use App\Http\Middleware\RecordDashboardActivity;
 use App\Http\Controllers\PasswordRecoveryController;
 use Illuminate\Foundation\Application;
@@ -62,7 +63,9 @@ Route::get('/jadwal-sholat', [PublicScheduleController::class, 'sholat'])->name(
 Route::get('/pengajian', [PublicScheduleController::class, 'pengajian'])->name('public.schedule.pengajian');
 Route::get('/jumat', [PublicScheduleController::class, 'jumat'])->name('public.schedule.jumat');
 
-Route::get('/jumat-berkah', [JumatBerkahController::class, 'publicReport'])->name('public.jumat-berkah');
+Route::get('/artikel', [ArticleController::class, 'browse'])->name('public.articles');
+Route::get('/artikel/{article}', [ArticleController::class, 'show'])->name('public.articles.show');
+Route::get('/artikel/{article}/unduh/{file}', [ArticleController::class, 'download'])->name('public.articles.download');
 
 Route::get('/galeri', [GalleryController::class, 'publicIndex'])->name('public.gallery');
 
@@ -90,6 +93,14 @@ Route::middleware([
     RecordDashboardActivity::class,
 ])->prefix('admin/')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
+    Route::middleware('can:manage-articles')->controller(ArticleController::class)->group(function () {
+        Route::get('artikel', 'index')->name('articles.index');
+        Route::post('artikel/{article?}', 'save')->name('articles.save');
+        Route::delete('artikel/{article}', 'destroy')->name('articles.destroy');
+        Route::post('kategori-artikel/{category?}', 'category')->name('articles.category');
+        Route::delete('kategori-artikel/{category}', 'removeCategory')->name('articles.removeCategory');
+    });
 
     Route::middleware('can:manage-gallery')->group(function () {
         Route::resource('galeri', GalleryController::class)
@@ -127,7 +138,7 @@ Route::middleware([
     Route::post('jumah/khatib', [JumahController::class, 'storeKhatib'])->name('jumah.khatib.store');
     Route::put('jumah/khatib/{khatib}', [JumahController::class, 'updateKhatib'])->name('jumah.khatib.update');
     Route::delete('jumah/khatib/{khatib}', [JumahController::class, 'destroyKhatib'])->name('jumah.khatib.destroy');
-    Route::post('jumah/schedule', [JumahController::class, 'storeSchedule'])->name('jumah.schedule.store');
+    Route::post('jumah/schedule/{schedule?}', [JumahController::class, 'storeSchedule'])->name('jumah.schedule.store');
     Route::delete('jumah/schedule/{schedule}', [JumahController::class, 'destroySchedule'])->name('jumah.schedule.destroy');
 
     // TPQ

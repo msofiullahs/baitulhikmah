@@ -18,7 +18,7 @@ const search = ref(props.filters?.search || '');
 const modalOpen = ref(false);
 const scheduleModalOpen = ref(false);
 const editingItem = ref(null);
-const activeTab = ref('khatib');
+const activeTab = ref('schedule');
 
 const form = useForm({
   nama: '',
@@ -28,7 +28,9 @@ const form = useForm({
   tipe: 'internal',
 });
 
+const schedule = ref(null);
 const scheduleForm = useForm({
+  image: null,
   tanggal_jumat: '',
   khatib_id: '',
   imam_id: '',
@@ -66,7 +68,7 @@ const submitKhatib = () => {
 };
 
 const submitSchedule = () => {
-  scheduleForm.post(route('jumah.schedule.store'), {
+  scheduleForm.post(route('jumah.schedule.store', schedule.value?.id ?? {}), {
     onSuccess: () => { scheduleModalOpen.value = false; scheduleForm.reset(); },
   });
 };
@@ -87,8 +89,11 @@ const doSearch = () => {
   router.get(route('jumah.index'), { search: search.value }, { preserveState: true });
 };
 
-const openScheduleModal = () => {
+const openScheduleModal = (item = null) => {
+  schedule.value = item;
   scheduleForm.reset();
+  scheduleForm.clearErrors();
+  if (item) for (const key of ['tanggal_jumat','khatib_id','imam_id','muadzin_id','tema']) scheduleForm[key] = item[key] ?? '';
   scheduleModalOpen.value = true;
 };
 </script>
@@ -191,7 +196,7 @@ const openScheduleModal = () => {
           <h2 class="text-lg font-semibold text-gray-700">Jadwal Shalat Jumat</h2>
           <p class="text-gray-500 text-sm">Atur jadwal khatib, imam, dan muadzin</p>
         </div>
-        <button @click="openScheduleModal" class="bg-primary hover:bg-primary-light text-white px-4 py-2 rounded-lg flex items-center gap-2 transition shadow-md">
+        <button @click="openScheduleModal()" class="bg-primary hover:bg-primary-light text-white px-4 py-2 rounded-lg flex items-center gap-2 transition shadow-md">
           <PlusIcon class="w-5 h-5" /> Tambah Jadwal
         </button>
       </div>
@@ -218,6 +223,7 @@ const openScheduleModal = () => {
                 <td class="px-6 py-4">{{ item.muadzin?.nama || '-' }}</td>
                 <td class="px-6 py-4">{{ item.tema || '-' }}</td>
                 <td class="px-6 py-4 text-center">
+                  <button @click="openScheduleModal(item)" title="Ubah jadwal" class="text-emerald-800"><PencilIcon class="w-5 h-5 inline" /></button>
                   <button @click="deleteSchedule(item)" class="text-gray-400 hover:text-red-600 mx-1"><TrashIcon class="w-5 h-5 inline" /></button>
                 </td>
               </tr>
@@ -270,7 +276,7 @@ const openScheduleModal = () => {
     </Modal>
 
     <!-- Modal Schedule -->
-    <Modal :show="scheduleModalOpen" title="Tambah Jadwal Jumat" @close="scheduleModalOpen = false">
+    <Modal :show="scheduleModalOpen" :title="schedule ? 'Ubah Jadwal Jumat' : 'Tambah Jadwal Jumat'" @close="scheduleModalOpen = false">
       <form @submit.prevent="submitSchedule" class="space-y-4">
         <div>
           <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal Jumat</label>
@@ -302,6 +308,11 @@ const openScheduleModal = () => {
           </div>
         </div>
         <div>
+          <label class="block mb-4 text-sm">Gambar (JPG, PNG, WebP · maks. 5 MB)
+            <img v-if="schedule?.image" :src="'/storage/'+schedule.image" class="my-2 h-16">
+            <input type="file" class="block w-full mt-2" accept="image/jpeg,image/png,image/webp" @change="scheduleForm.image=$event.target.files[0]">
+            <span class="text-red-600">{{ scheduleForm.errors.image }}</span>
+          </label>
           <label class="block text-sm font-medium text-gray-700 mb-1">Tema Khutbah (Opsional)</label>
           <input v-model="scheduleForm.tema" type="text" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none" placeholder="Tema khutbah...">
         </div>

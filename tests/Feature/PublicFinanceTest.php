@@ -83,9 +83,10 @@ class PublicFinanceTest extends TestCase
             ->with('public.finance.report', Mockery::on(fn (array $data) =>
                 $data['periode'] === 'Desember 2025'
                 && $data['saldo'] === 975.0
-                && $data['transactions']->pluck('no_transaksi')->all() === ['PUBLIC-IN', 'LEGACY-IN', 'PUBLIC-OUT']
+                && $data['transactions']->pluck('no_transaksi')->all() === ['PUBLIC-OUT', 'LEGACY-IN', 'PUBLIC-IN']
             ))
             ->andReturnSelf();
+        Pdf::shouldReceive('setPaper')->once()->with('a4', 'landscape')->andReturnSelf();
         Pdf::shouldReceive('download')->once()->with('laporan_keuangan_2025_12.pdf')
             ->andReturn(response('PDF'));
 

@@ -47,25 +47,22 @@ class JumatBerkahTest extends TestCase
         $this->assertStringStartsWith('%PDF-', $pdf->getContent());
         $this->get(route('jumat-berkah.export.pdf', ['week' => '2026-11-26']))->assertNotFound();
 
-        $this->get(route('public.jumat-berkah'))->assertInertia(fn (Assert $page) => $page
+        $this->get(route('jumat-berkah.index'))->assertInertia(fn (Assert $page) => $page
             ->where('friday', $current)
             ->where('summary.opening', 130000)
             ->where('summary.closing', 180000)
-            ->where('mealFriday', $previous)
-            ->where('meals', [['item' => 'Es teh', 'unit' => 'cup', 'quantity' => 60]])
-            ->missing('entries'))->assertDontSee('Donatur Rahasia');
-
-        $this->get(route('public.jumat-berkah', ['week' => $past]))->assertInertia(fn (Assert $page) => $page
-            ->where('summary.incoming', 200000)->where('summary.expenses', 70000)
-            ->where('mealFriday', '2026-11-13')->has('meals', 0));
+            ->where('mealFriday', $current));
+        $this->get('/jumat-berkah')->assertNotFound();
+        $this->get(route('jumat-berkah.index', ['week' => $previous]))->assertInertia(fn (Assert $page) => $page
+            ->where('meals', [['item' => 'Es teh', 'unit' => 'cup', 'quantity' => 60]]));
 
         $pastExpense = JumatBerkahEntry::where('type', 'expense')->firstOrFail();
         $this->put(route('jumat-berkah.update', $pastExpense), ['friday' => $past, 'type' => 'expense', 'quantity' => 80000])
             ->assertSessionHasNoErrors();
-        $this->get(route('public.jumat-berkah'))->assertInertia(fn (Assert $page) => $page->where('summary.opening', 120000));
+        $this->get(route('jumat-berkah.index'))->assertInertia(fn (Assert $page) => $page->where('summary.opening', 120000));
 
         $this->delete(route('jumat-berkah.destroy', $pastExpense))->assertRedirect();
-        $this->get(route('public.jumat-berkah'))->assertInertia(fn (Assert $page) => $page->where('summary.opening', 200000));
+        $this->get(route('jumat-berkah.index'))->assertInertia(fn (Assert $page) => $page->where('summary.opening', 200000));
     }
 
     public function test_manager_must_enter_a_friday_and_meal_details_and_other_users_cannot_write(): void
@@ -74,7 +71,7 @@ class JumatBerkahTest extends TestCase
         $this->actingAs($user)->post(route('jumat-berkah.store'))->assertForbidden();
         $this->get(route('jumat-berkah.index'))->assertForbidden();
         $this->get(route('jumat-berkah.export.pdf'))->assertForbidden();
-        $this->get(route('public.jumat-berkah', ['week' => '2026-02-31']))->assertNotFound();
+        $this->get('/jumat-berkah?week=2026-02-31')->assertNotFound();
 
         $user->assignRole(Role::create(['name' => 'Ketua', 'guard_name' => 'web'])->givePermissionTo('manage-jumat-berkah'));
         $this->post(route('jumat-berkah.store'), ['friday' => '2025-10-02', 'type' => 'meal', 'quantity' => 1, 'donation_date' => '2999-01-01'])

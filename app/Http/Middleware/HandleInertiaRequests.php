@@ -33,6 +33,7 @@ class HandleInertiaRequests extends Middleware
                     'name' => $request->user()->name,
                     'username' => $request->user()->username,
                     'email' => $request->user()->email,
+                    'canManageArticles' => $request->user()->can('manage-articles'),
                     'canManageGallery' => $request->user()->can('manage-gallery'),
                     'canManageJumatBerkah' => $request->user()->can('manage-jumat-berkah'),
                     'roles' => $request->user()->roles->map(fn($role) => [
@@ -42,6 +43,7 @@ class HandleInertiaRequests extends Middleware
                 ] : null,
             ],
             ...($request->routeIs('public.*') ? [
+                'articleCategories' => fn () => \App\Models\ArticleCategory::orderBy('name')->get(['id','name']),
                 'mosqueProfile' => $profile,
                 'seo' => fn () => PublicSeo::forPage(
                     $request,

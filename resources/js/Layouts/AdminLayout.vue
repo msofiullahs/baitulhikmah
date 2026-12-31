@@ -58,6 +58,7 @@ const allMenus = [
   { name: 'ZISWAF', href: 'ziswaf.donations.index', icon: CurrencyDollarIcon, roles: ['Ketua', 'Wakil Ketua', 'Bendahara'] },
   { name: 'Jumat Berkah', href: 'jumat-berkah.index', icon: CurrencyDollarIcon, permission: 'canManageJumatBerkah' },
   { name: 'Jadwal Jumat', href: 'jumah.index', icon: CalendarIcon, roles: ['Ketua', 'Wakil Ketua', 'Sekretaris', 'Sie Peribadatan & Dakwah'] },
+  { name: 'Artikel', href: 'articles.index', icon: BookOpenIcon, permission: 'canManageArticles' },
   { name: 'Galeri', href: 'gallery.index', icon: PhotoIcon, permission: 'canManageGallery' },
   { name: 'Pengumuman', href: 'announcements.index', icon: MegaphoneIcon, roles: ['all'] },
   // { name: 'Laporan', href: 'reports.index', icon: DocumentChartBarIcon, roles: ['Ketua', 'Wakil Ketua', 'Sekretaris', 'Bendahara'] },
