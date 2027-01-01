@@ -1,0 +1,1 @@
+import{L as e,T as t,rt as n,z as r}from"./app-Bpuc5o2Y.js";var i={class:`block font-medium text-sm text-gray-700`},a={key:0},o={key:1},s={__name:`InputLabel`,props:{value:String},setup(s){return(c,l)=>(e(),t(`label`,i,[s.value?(e(),t(`span`,a,n(s.value),1)):(e(),t(`span`,o,[r(c.$slots,`default`)]))]))}};export{s as t};

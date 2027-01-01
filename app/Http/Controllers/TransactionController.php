@@ -7,6 +7,8 @@ use App\Models\Cashbox;
 use App\Models\TransactionCategory;
 use App\Models\Jamaah;
 use App\Support\CashBalance;
+use App\Support\CashFlow;
+use Carbon\CarbonImmutable;
 use App\Support\PublicUploads;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -39,12 +41,7 @@ class TransactionController extends Controller
         $cashboxes = Cashbox::where('is_active', true)->get(['id', 'nama', 'kode']);
         $categories = TransactionCategory::get(['id', 'nama', 'tipe', 'warna']);
 
-        // Statistik ringkas
-        $stats = [
-            'total_saldo' => Cashbox::sum('saldo_awal') + Transaction::where('jenis', 'pemasukan')->where('status', 'approved')->sum('jumlah') - Transaction::where('jenis', 'pengeluaran')->where('status', 'approved')->sum('jumlah'),
-            'pemasukan_bulan_ini' => Transaction::where('jenis', 'pemasukan')->where('status', 'approved')->whereMonth('tanggal', now(config('app.business_timezone'))->month)->sum('jumlah'),
-            'pengeluaran_bulan_ini' => Transaction::where('jenis', 'pengeluaran')->where('status', 'approved')->whereMonth('tanggal', now(config('app.business_timezone'))->month)->sum('jumlah'),
-        ];
+        $stats = CashFlow::summary(CarbonImmutable::today(config('app.business_timezone')));
 
         return Inertia::render('Transactions/Index', [
             'transactions' => $transactions,

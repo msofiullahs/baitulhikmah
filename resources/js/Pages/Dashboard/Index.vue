@@ -12,7 +12,6 @@ import {
   CategoryScale,
   LinearScale,
   BarElement,
-  Title,
   Tooltip,
   Legend,
   PointElement,
@@ -20,7 +19,7 @@ import {
 } from 'chart.js';
 import { Bar } from 'vue-chartjs';
 
-ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend, PointElement, LineElement);
+ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend, PointElement, LineElement);
 
 const props = defineProps({
   stats: Object,
@@ -36,7 +35,6 @@ const chartOptions = {
   maintainAspectRatio: false,
   plugins: {
     legend: { position: 'top' },
-    title: { display: true, text: 'Grafik Keuangan 2026' },
   },
 };
 
@@ -46,12 +44,12 @@ const chartData = {
     {
       label: 'Pemasukan',
       backgroundColor: '#10b981',
-      data: props.chart_data.labels.map((_, i) => props.chart_data.pemasukan[i + 1] || 0),
+      data: props.chart_data.pemasukan,
     },
     {
       label: 'Pengeluaran',
       backgroundColor: '#ef4444',
-      data: props.chart_data.labels.map((_, i) => props.chart_data.pengeluaran[i + 1] || 0),
+      data: props.chart_data.pengeluaran,
     },
   ],
 };
@@ -69,7 +67,7 @@ const chartData = {
     <!-- Stats Grid -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
       <StatCard title="Total Jamaah Aktif" :value="stats.total_jamaah" :icon="UsersIcon" color="primary" />
-      <StatCard title="Saldo Kas" :value="formatRupiah(stats.saldo_kas)" :icon="CurrencyDollarIcon" color="blue" />
+      <StatCard title="Saldo Kas" :value="formatRupiah(stats.total_saldo)" :icon="CurrencyDollarIcon" color="blue" />
       <StatCard title="Pemasukan Bulan Ini" :value="formatRupiah(stats.pemasukan_bulan_ini)" :icon="ArrowTrendingUpIcon" color="green" />
       <StatCard title="Pengeluaran Bulan Ini" :value="formatRupiah(stats.pengeluaran_bulan_ini)" :icon="ArrowTrendingDownIcon" color="red" />
     </div>
@@ -77,7 +75,7 @@ const chartData = {
     <!-- Chart & Recent Transactions -->
     <div class="grid lg:grid-cols-3 gap-6 mb-8">
       <div class="lg:col-span-2 bg-white rounded-xl shadow-sm p-6">
-        <h2 class="font-bold text-lg mb-4">Grafik Keuangan</h2>
+        <h2 class="font-bold text-lg mb-4">Grafik Keuangan · 12 Bulan Terakhir</h2>
         <div class="h-80">
           <Bar :data="chartData" :options="chartOptions" />
         </div>

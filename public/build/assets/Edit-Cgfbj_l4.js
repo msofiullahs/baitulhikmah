@@ -1,1 +1,0 @@
-import{C as e,L as t}from"./app-euz0HmFi.js";import n from"./Create-qJ54SZVD.js";var r={__name:`Edit`,props:{user:Object,roles:Array},setup(r){return(i,a)=>(t(),e(n,{user:r.user,roles:r.roles},null,8,[`user`,`roles`]))}};export{r as default};
