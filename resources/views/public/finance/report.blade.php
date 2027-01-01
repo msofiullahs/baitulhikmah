@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <style>
-@page { margin: 127pt 30pt 35pt; }
+@page { margin: 141pt 30pt 35pt; }
 body { margin:0; font:10pt Helvetica,sans-serif; color:#374151 }
-header {position:fixed; top:-110pt; left:0; right:0; text-align:center}
-h1 {margin:0 0 3pt; font-size:17pt; color:#0d5c3e}
+header {position:fixed; top:-124pt; left:0; right:0; text-align:center}
+.logo {position:absolute; top:0; height:46pt}
+.mosque {font-size:15pt; font-weight:bold; color:#004331; padding-bottom:9pt}
+h1 {margin:0; font-size:17pt; color:#0d5c3e}
 table {width:100%; border-collapse:collapse; table-layout:fixed}
 header table {margin-top:10pt; border-collapse:separate; border-spacing:5pt 0}
 header td {border:1pt solid #e5e7eb; border-radius:7pt; padding:7pt; color:#687385; font-size:9pt}
@@ -31,8 +33,10 @@ span {padding:3pt 6pt; border-radius:10pt; font-size:9pt; font-weight:bold}
     ];
 @endphp
 <header>
+<img class="logo" style="left:5pt" src="{{ public_path('assets/mbh-original.png') }}" alt="">
+<img class="logo" style="right:5pt" src="{{ public_path('assets/mbh-original.png') }}" alt="">
 <h1>Laporan Keuangan {{ $periode }}</h1>
-Masjid Baitul Hikmah
+<div class="mosque">Masjid Baitul Hikmah</div>
 <table><tr>
 @foreach($cards as [$label,$value,$color])
 <td style="border-left:3pt solid {{ $color }}">{{ $label }}<strong style="color:{{ $color }}">{{ is_null($value) ? '-' : $rp($value) }}</strong></td>
