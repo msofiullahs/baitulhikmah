@@ -27,8 +27,9 @@ class PublicFinanceController extends Controller
         ];
         $stats['saldo'] = $stats['total_pemasukan'] - $stats['total_pengeluaran'];
 
+        $stats['opening_label'] = $this->openingLabel($year, $month);
         $stats['saldo_bulan_lalu'] = $this->previousBalance($year, $month);
-        $stats['total_saldo'] = round($stats['saldo'] + ($stats['saldo_bulan_lalu'] ?? 0), 2);
+        $stats['total_saldo'] = round($stats['saldo'] + $stats['saldo_bulan_lalu'], 2);
 
         // === GRAFIK BULANAN (12 bulan) ===
         $monthlyChart = $this->publicTransactions($year)
@@ -135,8 +136,9 @@ class PublicFinanceController extends Controller
             'pemasukan' => $pemasukan,
             'pengeluaran' => $pengeluaran,
             'saldo' => $pemasukan - $pengeluaran,
+            'opening_label' => $this->openingLabel($year, $month),
             'saldo_bulan_lalu' => $previousBalance,
-            'total_saldo' => round($pemasukan - $pengeluaran + ($previousBalance ?? 0), 2),
+            'total_saldo' => round($pemasukan - $pengeluaran + $previousBalance, 2),
             'periode' => $month
                 ? Carbon::create($year, $month, 1)->locale('id')->translatedFormat('F Y')
                 : "Tahun {$year}",
@@ -147,13 +149,16 @@ class PublicFinanceController extends Controller
         return $pdf->download($filename);
     }
 
-    private function previousBalance(int $year, ?int $month): ?float
+    private function openingLabel(int $year, ?int $month): string
     {
-        if ($month === null) {
-            return null;
-        }
+        $previous = Carbon::create($year, $month ?? 1, 1)->subMonth()->locale('id');
 
-        $start = Carbon::create($year, $month, 1)->toDateString();
+        return 'Saldo Akhir '.$previous->translatedFormat($month ? 'F Y' : 'Y');
+    }
+
+    private function previousBalance(int $year, ?int $month): float
+    {
+        $start = Carbon::create($year, $month ?? 1, 1)->toDateString();
         $earlier = $this->publicTransactions()->where('tanggal', '<', $start);
 
         return round(Cashbox::sum('saldo_awal')
@@ -171,10 +176,7 @@ class PublicFinanceController extends Controller
         ]);
 
         if ($year === false) {
-            $latestDate = $this->publicTransactions()->max('tanggal');
-            $year = $latestDate
-                ? Carbon::parse($latestDate)->year
-                : Carbon::now(config('app.business_timezone'))->year;
+            $year = Carbon::now(config('app.business_timezone'))->year;
         }
 
         return [$year, $month ?: null];
@@ -182,7 +184,8 @@ class PublicFinanceController extends Controller
 
     private function publicTransactions(?int $year = null, ?int $month = null): Builder
     {
-        $query = Transaction::approved();
+        $query = Transaction::approved()
+            ->where('tanggal', '<=', Carbon::today(config('app.business_timezone'))->toDateString());
 
         if ($year !== null) {
             $start = Carbon::create($year, $month ?? 1, 1)->startOfDay();

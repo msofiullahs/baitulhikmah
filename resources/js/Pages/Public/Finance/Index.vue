@@ -106,10 +106,9 @@ const pengeluaranChart = computed(() => ({
       </div>
 
       <!-- Stats -->
-      <div class="mb-8 grid gap-4 sm:grid-cols-2"
-        :class="stats.saldo_bulan_lalu === null ? 'lg:grid-cols-3' : 'lg:grid-cols-4'">
-        <div v-if="stats.saldo_bulan_lalu !== null" class="rounded-xl border-l-4 border-gray-400 bg-white p-6 shadow-sm">
-          <p class="text-sm text-gray-500">Saldo Bulan Lalu</p>
+      <div class="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="rounded-xl border-l-4 border-gray-400 bg-white p-6 shadow-sm">
+          <p class="text-sm text-gray-500">{{ stats.opening_label }}</p>
           <p class="mt-1 break-words text-2xl font-bold text-gray-700 sm:text-3xl">{{ formatRupiah(stats.saldo_bulan_lalu) }}</p>
         </div>
         <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-[#0d5c3e]">

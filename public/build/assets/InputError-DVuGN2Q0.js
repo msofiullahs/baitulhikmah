@@ -1,0 +1,1 @@
+import{L as e,S as t,T as n,g as r,q as i,rt as a}from"./app-IzubT_xq.js";var o={class:`text-sm text-red-600`},s={__name:`InputError`,props:{message:String},setup(s){return(c,l)=>i((e(),n(`div`,null,[t(`p`,o,a(s.message),1)],512)),[[r,s.message]])}};export{s as t};

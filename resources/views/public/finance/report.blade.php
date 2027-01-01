@@ -24,7 +24,7 @@ span {padding:3pt 6pt; border-radius:10pt; font-size:9pt; font-weight:bold}
 @php
     $rp = fn($value) => 'Rp '.number_format($value,0,',','.');
     $cards = [
-        ['Saldo Bulan Lalu',$saldo_bulan_lalu,'#374151'],
+        [$opening_label,$saldo_bulan_lalu,'#374151'],
         ['Total Pemasukan',$pemasukan,'#0d5c3e'],
         ['Total Pengeluaran',$pengeluaran,'#c9a363'],
         ['Total Saldo',$total_saldo,'#374151'],

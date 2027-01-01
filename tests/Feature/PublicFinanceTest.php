@@ -61,6 +61,11 @@ class PublicFinanceTest extends TestCase
             ->where('filters.years', [2026, 2025, 2024])
             ->where('stats.jumlah_transaksi', 0));
 
+        $this->get(route('public.finance', ['year' => 2026]))->assertInertia(fn (Assert $page) => $page
+            ->where('stats.saldo_bulan_lalu', 975)
+            ->where('stats.total_pengeluaran', 25)
+            ->where('stats.total_saldo', 1650));
+
         $period = ['year' => 2025, 'month' => 12];
         $this->get(route('public.finance', $period))->assertInertia(fn (Assert $page) => $page
             ->where('stats.bulan', 'Desember')
@@ -114,6 +119,14 @@ class PublicFinanceTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $this->get(route('public.finance'))->assertInertia(fn (Assert $page) => $page
+            ->where('filters.selected_year', 2026)
+            ->where('stats.opening_label', 'Saldo Akhir 2025')
+            ->where('stats.saldo_bulan_lalu', 125)
+            ->where('stats.total_pemasukan', 0)
+            ->where('stats.total_saldo', 125)
+            ->where('stats.jumlah_transaksi', 0));
+
+        $this->get(route('public.finance', ['year' => 2025]))->assertInertia(fn (Assert $page) => $page
             ->where('filters.selected_year', 2025)
             ->where('stats.jumlah_transaksi', 1));
 

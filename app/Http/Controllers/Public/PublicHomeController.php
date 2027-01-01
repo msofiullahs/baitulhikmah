@@ -8,6 +8,7 @@ use App\Models\Activity;
 use App\Models\JumahSchedule;
 use App\Models\SholatSchedule;
 use App\Models\Transaction;
+use App\Models\Cashbox;
 use App\Services\SihatPrayerSchedule;
 use Inertia\Inertia;
 use Carbon\Carbon;
@@ -58,7 +59,8 @@ class PublicHomeController extends Controller
                 'bulan' => $today->translatedFormat('F Y'),
                 'total_pemasukan' => (clone $monthTransactions)->where('jenis', 'pemasukan')->sum('jumlah'),
                 'total_pengeluaran' => (clone $monthTransactions)->where('jenis', 'pengeluaran')->sum('jumlah'),
-                'total_saldo' => (clone $publicTransactions)->where('jenis', 'pemasukan')->sum('jumlah')
+                'total_saldo' => Cashbox::sum('saldo_awal')
+                    + (clone $publicTransactions)->where('jenis', 'pemasukan')->sum('jumlah')
                     - (clone $publicTransactions)->where('jenis', 'pengeluaran')->sum('jumlah'),
             ],
         ]);
